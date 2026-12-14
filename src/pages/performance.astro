@@ -82,6 +82,7 @@ const TABS = [
         <header class="v-card__head">
           <div class="v-card__titles">
             <h2 class="v-card__title">Ressources</h2>
+            <p class="v-card__desc">Choisir la mesure à tracer.</p>
           </div>
           <span class="v-status v-status--good live">En direct</span>
           <span class="v-status v-status--warning pbadge">En pause</span>
@@ -109,10 +110,10 @@ const TABS = [
                 <p class="v-card__desc">{cores} cœurs · {arch}</p>
               </div>
             </header>
-            <dl class="v-stats">
-              <div class="v-stat"><dt class="v-stat__l">Utilisation</dt><dd class="v-stat__v" id="cpu-use">{cpuPercent != null ? `${num(cpuPercent, 0)} %` : '-'}</dd></div>
-              <div class="v-stat"><dt class="v-stat__l">Durée de fonctionnement</dt><dd class="v-stat__v">{duration(uptime)}</dd></div>
-              <div class="v-stat"><dt class="v-stat__l">Charge moyenne (1 · 5 · 15 min)</dt><dd class="v-stat__v v-stat__v--sm" id="cpu-load">{loadLine}</dd></div>
+            <dl class="stats">
+              <div class="stat"><dt class="stat__l">Utilisation</dt><dd class="stat__v" id="cpu-use">{cpuPercent != null ? `${num(cpuPercent, 0)} %` : '-'}</dd></div>
+              <div class="stat"><dt class="stat__l">Durée de fonctionnement</dt><dd class="stat__v">{duration(uptime)}</dd></div>
+              <div class="stat"><dt class="stat__l">Charge moyenne (1 · 5 · 15 min)</dt><dd class="stat__v stat__v--sm" id="cpu-load">{loadLine}</dd></div>
             </dl>
             <div class="graph">
               <p class="cap"><span>% d’utilisation sur 3 minutes</span><span>100 %</span></p>
@@ -150,11 +151,11 @@ const TABS = [
                 <p class="v-card__desc">{mem ? `${bytes(mem.totalBytes)} installés` : ''}</p>
               </div>
             </header>
-            <dl class="v-stats">
-              <div class="v-stat"><dt class="v-stat__l">En cours d’utilisation</dt><dd class="v-stat__v" id="mem-used">{mem ? bytes(mem.usedBytes) : '-'}</dd></div>
-              <div class="v-stat"><dt class="v-stat__l">Disponible</dt><dd class="v-stat__v" id="mem-avail">{mem ? bytes(mem.availableBytes) : '-'}</dd></div>
-              <div class="v-stat"><dt class="v-stat__l">Utilisée</dt><dd class="v-stat__v" id="mem-pct">{num(memPct, 0)} %</dd></div>
-              <div class="v-stat"><dt class="v-stat__l">Fichier d’échange</dt><dd class="v-stat__v v-stat__v--sm" id="mem-swap">{mem ? `${bytes(mem.swapUsedBytes)} / ${bytes(mem.swapTotalBytes)}` : '-'}</dd></div>
+            <dl class="stats">
+              <div class="stat"><dt class="stat__l">En cours d’utilisation</dt><dd class="stat__v" id="mem-used">{mem ? bytes(mem.usedBytes) : '-'}</dd></div>
+              <div class="stat"><dt class="stat__l">Disponible</dt><dd class="stat__v" id="mem-avail">{mem ? bytes(mem.availableBytes) : '-'}</dd></div>
+              <div class="stat"><dt class="stat__l">Utilisée</dt><dd class="stat__v" id="mem-pct">{num(memPct, 0)} %</dd></div>
+              <div class="stat"><dt class="stat__l">Fichier d’échange</dt><dd class="stat__v stat__v--sm" id="mem-swap">{mem ? `${bytes(mem.swapUsedBytes)} / ${bytes(mem.swapTotalBytes)}` : '-'}</dd></div>
             </dl>
             <div class="graph">
               <p class="cap"><span>Utilisation de la mémoire</span><span>{mem ? bytes(mem.totalBytes) : '100 %'}</span></p>
@@ -178,9 +179,9 @@ const TABS = [
                 <p class="v-card__desc">{disks.length > 1 ? `${disks.length} systèmes de fichiers` : disks[0]?.label ?? ''}</p>
               </div>
             </header>
-            <dl class="v-stats">
-              <div class="v-stat"><dt class="v-stat__l">Vitesse de lecture</dt><dd class="v-stat__v" id="disk-read">-</dd></div>
-              <div class="v-stat"><dt class="v-stat__l">Vitesse d’écriture</dt><dd class="v-stat__v" id="disk-write">-</dd></div>
+            <dl class="stats">
+              <div class="stat"><dt class="stat__l">Vitesse de lecture</dt><dd class="stat__v" id="disk-read">-</dd></div>
+              <div class="stat"><dt class="stat__l">Vitesse d’écriture</dt><dd class="stat__v" id="disk-write">-</dd></div>
             </dl>
             <div class="graph">
               <p class="cap"><span class="keys"><span class="key"><i class="sw"></i>Lecture</span><span class="key"><i class="sw sw--dash"></i>Écriture</span></span><span id="disk-scale"></span></p>
@@ -225,9 +226,9 @@ const TABS = [
                 <p class="v-card__desc">Toutes les cartes réseau</p>
               </div>
             </header>
-            <dl class="v-stats">
-              <div class="v-stat"><dt class="v-stat__l">Réception</dt><dd class="v-stat__v" id="net-rx">-</dd></div>
-              <div class="v-stat"><dt class="v-stat__l">Envoi</dt><dd class="v-stat__v" id="net-tx">-</dd></div>
+            <dl class="stats">
+              <div class="stat"><dt class="stat__l">Réception</dt><dd class="stat__v" id="net-rx">-</dd></div>
+              <div class="stat"><dt class="stat__l">Envoi</dt><dd class="stat__v" id="net-tx">-</dd></div>
             </dl>
             <div class="graph">
               <p class="cap"><span class="keys"><span class="key"><i class="sw"></i>Réception</span><span class="key"><i class="sw sw--dash"></i>Envoi</span></span><span id="net-scale"></span></p>
@@ -267,12 +268,12 @@ const TABS = [
 
   /* metric-list-03 : une ligne par ressource, sa courbe à côté */
   .tm__list { display: flex; flex-direction: column; gap: 0.25rem; padding-inline: 0.75rem; }
-  .tile { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.5rem 0.75rem 0.5rem 0.5rem; border: 1px solid transparent; border-left: 3px solid var(--c); border-radius: var(--radius-control); background: transparent; color: var(--text-primary); text-align: left; cursor: pointer; transition: background-color 150ms, border-color 150ms; }
+  .tile { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.5rem 0.75rem 0.5rem 0.5rem; border: 1px solid transparent; border-left: 3px solid var(--c); border-radius: 0.5rem; background: transparent; color: var(--text-primary); text-align: left; cursor: pointer; transition: background-color 150ms, border-color 150ms; }
   .tile:hover { background: var(--bg-hover); }
   .tile:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
   .tile[aria-selected='true'] { background: var(--bg-hover); border-color: var(--border); border-left-color: var(--c); }
   .tile[aria-selected='true'] .v-who__name { font-weight: 600; }
-  .spark { width: 5rem; height: 2.75rem; flex: none; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+  .spark { width: 5rem; height: 2.75rem; flex: none; border-radius: 0.375rem; border: 1px solid var(--border); }
   .tile .v-who__sub { font-variant-numeric: tabular-nums; }
 
   /* En direct / En pause */
@@ -282,12 +283,18 @@ const TABS = [
   .ttl::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; margin-right: 0.5rem; border-radius: 50%; background: var(--c); }
 
   /* stat-group-01 */
-  .v-stat__v--sm { font-size: 1.25rem; line-height: 1.6; font-weight: 400; letter-spacing: 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1.5rem 0; margin: 0; }
+  .v-card > .stats { padding-inline: 0; }
+  .stat { display: flex; flex-direction: column; gap: 0.25rem; padding-inline: 1.5rem; min-width: 0; }
+  .stat + .stat { border-left: 1px solid var(--border); }
+  .stat__l { font-size: 0.875rem; color: var(--text-secondary); }
+  .stat__v { margin: 0; font-size: 2rem; line-height: 1.1; font-weight: 300; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--text-primary); overflow-wrap: anywhere; }
+  .stat__v--sm { font-size: 1.25rem; line-height: 1.6; font-weight: 400; letter-spacing: 0; }
 
   /* realtime-02 */
   .graph { display: flex; flex-direction: column; gap: 0.5rem; }
-  .cap { margin: 0; display: flex; justify-content: space-between; gap: 0.5rem; font-size: var(--micro-size); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-  .big { display: block; width: 100%; height: clamp(200px, 38vh, 340px); cursor: crosshair; border: 1px solid var(--border); border-radius: var(--radius-control); }
+  .cap { margin: 0; display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.75rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .big { display: block; width: 100%; height: clamp(200px, 38vh, 340px); cursor: crosshair; border: 1px solid var(--border); border-radius: 0.5rem; }
   .keys { display: inline-flex; gap: 1rem; }
   .key { display: inline-flex; align-items: center; gap: 0.375rem; }
   .sw { width: 1.25rem; height: 0; border-top: 2px solid var(--c); }
@@ -295,19 +302,19 @@ const TABS = [
 
   /* par cœur */
   .cores { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); gap: 0.75rem 1.5rem; }
-  .core { display: flex; align-items: center; gap: 0.5rem; font-size: var(--micro-size); font-variant-numeric: tabular-nums; }
+  .core { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
   .core__label { color: var(--text-secondary); width: 3.25rem; flex: none; }
-  .core__track { flex: 1; height: 0.375rem; border-radius: var(--radius-full); background: var(--bg-hover); overflow: hidden; }
+  .core__track { flex: 1; height: 0.375rem; border-radius: 999px; background: var(--bg-hover); overflow: hidden; }
   .core__fill { height: 100%; border-radius: inherit; background: var(--res-cpu); transition: width 200ms; }
   .core__pct { width: 2.5rem; text-align: right; flex: none; }
 
   /* settings : libellé à gauche, valeur à droite */
-  .val { margin-left: auto; font-size: var(--dense-size); font-variant-numeric: tabular-nums; color: var(--text-primary); }
+  .val { margin-left: auto; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--text-primary); }
 
   /* usage-meter-05 : espace disque */
   .drives > li { flex-direction: column; align-items: stretch; gap: 0.375rem; padding: 0.75rem 0; }
   .drive__top { display: flex; justify-content: space-between; gap: 0.5rem; }
-  .bar { height: 0.5rem; border-radius: var(--radius-full); background: var(--bg-hover); overflow: hidden; }
+  .bar { height: 0.5rem; border-radius: 999px; background: var(--bg-hover); overflow: hidden; }
   .bar > i { display: block; height: 100%; border-radius: inherit; background: var(--res-disk); }
   .bar--hot > i { background: var(--danger); }
 
@@ -317,6 +324,6 @@ const TABS = [
     .tm__list { flex-direction: row; overflow-x: auto; }
     .tile { width: auto; flex: 0 0 auto; }
     .tile .v-who { max-width: 12rem; }
-    .v-stat { padding-inline: 1rem; }
+    .stat { padding-inline: 1rem; }
   }
 </style>

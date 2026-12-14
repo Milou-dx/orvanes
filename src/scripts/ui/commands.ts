@@ -1,4 +1,4 @@
-import type { IconName } from '../../components/ui/glyphs';
+import type { IconName } from '../../components/ui/lucide';
 
 export interface Command {
   id: string;

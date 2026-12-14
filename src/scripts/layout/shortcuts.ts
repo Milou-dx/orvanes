@@ -3,7 +3,7 @@ import { openModal } from '../ui/dialog';
 import { esc } from '../ui/html';
 import { isPaletteOpen, openPalette } from './palette';
 import { focusSearch } from './search';
-import { logout, setTheme } from './shell';
+import { logout, setTheme, toggleNav } from './shell';
 
 function typing(el: Element | null) {
   if (!el) return false;
@@ -12,6 +12,10 @@ function typing(el: Element | null) {
 }
 const exempt = (el: Element | null) => Boolean(el?.closest('.xterm, [data-no-shortcuts]'));
 const isClaude = () => Boolean(document.getElementById('agent'));
+
+export function openGlobalPalette(): void {
+  if (!isPaletteOpen()) openPalette();
+}
 
 let helpOpen = false;
 async function showShortcuts() {
@@ -41,6 +45,7 @@ registerCommands([
   { id: 'theme-light', title: 'Thème clair', icon: 'sun', keywords: ['apparence', 'light'], run: () => setTheme('light') },
   { id: 'theme-dark', title: 'Thème sombre', icon: 'moon', keywords: ['apparence', 'dark', 'nuit'], run: () => setTheme('dark') },
   { id: 'theme-system', title: 'Thème du système', icon: 'theme', keywords: ['apparence', 'auto'], run: () => setTheme('system') },
+  { id: 'nav-toggle', title: 'Réduire ou afficher le menu', icon: 'panelLeft', keywords: ['volet', 'barre latérale', 'sidebar'], run: () => toggleNav() },
   { id: 'shortcuts', title: 'Raccourcis clavier', icon: 'keyboard', shortcut: '?', keywords: ['aide', 'clavier'], run: () => void showShortcuts() },
 ], 'global');
 
@@ -64,10 +69,8 @@ document.addEventListener('keydown', (e) => {
   }
   if (isPaletteOpen() || document.querySelector('.dlg-overlay')) return;
 
-  const slash = matchKeys(e, '/') && !typing(target);
-  if (!isClaude() && (matchKeys(e, 'Mod+F') || slash)) {
+  if (!isClaude() && (matchKeys(e, 'Mod+F') || (matchKeys(e, '/') && !typing(target)))) {
     if (focusSearch()) e.preventDefault();
-    else if (slash) { e.preventDefault(); openPalette(); }
     return;
   }
 
