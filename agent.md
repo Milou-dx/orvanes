@@ -2,7 +2,7 @@
 
 - `npm install`, puis `npm run dev`. `npm run build` crée `dist/`, `npm test` teste ce dossier : construire avant de tester.
 - `npm run affiches` redessine les images de `public/affiches/`.
-- Mise en ligne (Worker Cloudflare `orvanes`, fichiers statiques, adresse workers.dev tant que Coolify occupe orvanes.tech) : `npm run build && npx wrangler@4 deploy`.
+- Chaque push sur `seconde/awesome-edison-dt5r8y` met le site en ligne tout seul (Workers Builds, Worker `orvanes`) sur https://orvanes.general-orvanes.workers.dev. Coolify occupe encore orvanes.tech : ne pas y relier le Worker avant de l'avoir déplacé.
 
 ## Où est quoi
 
