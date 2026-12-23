@@ -1,8 +1,8 @@
-// Tout ce qui se modifie sans toucher au code : textes, services, offres, coordonnées.
+// Tout ce qui se modifie sans toucher au code : textes, services, offres, coordonnées.
 
 export const societe = {
   nom: 'Orvanes',
-  // À VÉRIFIER avant la mise en ligne : cette boîte doit exister et être relevée.
+  // À VÉRIFIER avant la mise en ligne : cette boîte doit exister et être relevée.
   mail: 'general@orvanes.tech',
 }
 
@@ -12,25 +12,34 @@ export const menu = [
   ['Services', '#services'],
   ['Montage PC', '#montage'],
   ['Entreprises', '#entreprises'],
-  ['Offres', '#offres'],
+  ['Tarifs', '#offres'],
   ['Contact', '#contact'],
 ]
 
+// Chaque service a son prix. `des` : le prix d'entrée, repris d'une ligne de `tarifs`. Vérifié par tests/unit.mjs.
+// Prix proposés le 2026-12-23 d'après le marché, à confirmer par Diamilou.
 export const particuliers = [
-  ['Dépannage', 'PC lent, logiciel qui plante, virus courant, Windows qui ne démarre plus. À distance ou sur place.'],
-  ['Montage PC', 'PC gamer ou bureautique : pièces choisies avec vous, montage, installation de Windows et tests.'],
-  ['Amélioration', 'Ajout d’un SSD ou de RAM, changement de carte graphique, nettoyage.'],
-  ['Installation', 'Nouveau PC, imprimante, box, et reprise de vos fichiers.'],
-  ['Wi-Fi maison', 'Réglage de la box, répéteur, ou câble réseau là où le signal manque.'],
-  ['Sauvegarde', 'Copie automatique de vos fichiers. Récupération si le disque est encore lisible.'],
-  ['Prise en main', 'Mails, mots de passe, et les réflexes pour repérer les arnaques.'],
+  { nom: 'Dépannage', detail: 'Votre PC rame, plante ou ne démarre plus. On cherche la panne et on vous dit si la réparation vaut le coup.', des: '35 €', action: 'Décrire ma panne',
+    tarifs: [['Diagnostic', '35 €'], ['Aide à distance', '35 € / h'], ['Dépannage chez vous', '49 € / h'], ['Virus et logiciels indésirables retirés', '59 €'], ['Windows réinstallé', '79 €']] },
+  { nom: 'Montage PC', detail: 'Pour jouer ou pour travailler. Vous validez la liste des pièces, on monte le PC et on le teste.', des: '99 €', action: 'Parler de mon PC',
+    tarifs: [['Montage, Windows et tests', '99 €'], ['Avec watercooling', '129 €']] },
+  { nom: 'Amélioration', detail: 'Avant de racheter un PC, voyez ce qu’un SSD ou un peu de mémoire peut faire pour le vôtre.', des: '39 €', action: 'Améliorer mon PC',
+    tarifs: [['SSD ou mémoire ajoutés', '39 €'], ['Ancien disque copié sur le nouveau', '39 €'], ['Carte graphique remplacée', '39 €'], ['Nettoyage et pâte thermique', '59 €']] },
+  { nom: 'Installation', detail: 'On branche, on règle, et on vérifie avec vous que tout marche avant de partir.', des: '49 €', action: 'Faire installer',
+    tarifs: [['Imprimante', '49 €'], ['Box internet', '49 €'], ['Nouveau PC, avec vos anciens fichiers', '89 €']] },
+  { nom: 'Wi-Fi maison', detail: 'On repère les pièces où ça ne capte pas, puis on règle la box, on pose un répéteur ou on tire un câble.', des: '59 €', action: 'Améliorer mon Wi-Fi',
+    tarifs: [['Box et Wi-Fi réglés', '59 €'], ['Répéteur posé', '59 €'], ['Borne Wi-Fi posée', '79 €'], ['Câble réseau tiré', 'dès 89 €']] },
+  { nom: 'Sauvegarde', detail: 'Vos photos et vos papiers sont copiés tout seuls. Et si le disque se lit encore, on récupère vos fichiers.', des: '59 €', action: 'Protéger mes fichiers',
+    tarifs: [['Sauvegarde automatique mise en place', '59 €'], ['Fichiers récupérés', 'dès 79 €']] },
+  { nom: 'Prise en main', detail: 'Les mails, les mots de passe, les arnaques à repérer. On prend le temps, sur votre propre PC.', des: '35 € / h', action: 'Demander une séance',
+    tarifs: [['Séance à distance', '35 € / h'], ['Séance chez vous', '49 € / h']] },
 ]
 
 export const montage = [
-  ['Choisir les pièces', 'Selon votre usage et votre budget : jeu, bureautique, ou les deux.'],
-  ['Assembler', 'Montage complet, câbles rangés, Windows installé.'],
-  ['Choisir l’éclairage', 'Un PC discret sous le bureau, ou qui se voit de loin.'],
-  ['Tester', 'Températures, stabilité et mises à jour, avant de vous rendre le PC.'],
+  ['Choisir les pièces', 'Donnez-nous un budget et vos jeux ou logiciels. On propose une liste, vous la validez.'],
+  ['Assembler', 'On monte, on range les câbles, on installe Windows. 99 €, hors pièces et licence.'],
+  ['Choisir l’éclairage', 'Bleu, rouge, multicolore, ou rien du tout si le PC reste sous le bureau.'],
+  ['Tester', 'On le fait tourner à fond et on relève les températures avant de vous le rendre.'],
 ]
 export const eclairages = [['Bleu', '#2f8fff'], ['Rouge', '#d22a26'], ['Multicolore', 'conic-gradient(#ff4d6d, #ffb13d, #3ddc84, #2f8fff, #a45cff, #ff4d6d)']]
 
@@ -44,44 +53,49 @@ export const wifi = [
 
 // Seulement ce que Diamilou pratique (portfolio) : pas de plateforme de tickets, pas de supervision, pas d'astreinte.
 export const entreprises = [
-  ['Support', 'dépannage des postes et des utilisateurs, à distance ou sur place'],
-  ['Postes', 'PC Windows 11 prêts à l’emploi, logiciels, arrivée d’un salarié'],
-  ['Comptes et droits', 'Active Directory, comptes Microsoft 365, accès aux dossiers'],
-  ['Réseau', 'switch, VLAN, Wi-Fi et imprimantes, pour un petit bureau'],
-  ['Serveurs', 'Windows Server, Linux et NAS, pour une petite structure'],
-  ['Sauvegarde', 'copies automatiques et restauration testée'],
-  ['Sécurité', 'mises à jour, double authentification, accès à distance par VPN'],
+  { nom: 'Forfait maintenance', fort: true, detail: 'On suit vos PC tous les mois. Les visites sur place passent à 49 € de l’heure.', des: '39 € / mois', action: 'Demander le forfait',
+    tarifs: [['Par PC : mises à jour, sauvegardes vérifiées et 30 min d’aide à distance', '39 € / mois'], ['Visite sur place au forfait', '49 € / h']] },
+  { nom: 'Support', detail: 'Un poste bloqué, un logiciel qui refuse de s’ouvrir. On intervient à distance ou au bureau, sans abonnement.', des: '59 € / h', action: 'Demander de l’aide',
+    tarifs: [['À distance ou sur place', '59 € / h']] },
+  { nom: 'Postes', detail: 'Le PC du nouveau salarié est prêt le jour de son arrivée.', des: '39 €', action: 'Préparer un poste',
+    tarifs: [['PC Windows 11 préparé, logiciels compris', '79 €'], ['Fichiers de l’ancien PC repris', '39 €']] },
+  { nom: 'Comptes et droits', detail: 'Chacun ouvre les dossiers dont il a besoin, et pas les autres.', des: '29 €', action: 'Gérer nos comptes',
+    tarifs: [['Compte créé ou fermé, avec ses accès', '29 €'], ['Microsoft 365 mis en place, jusqu’à 5 comptes', 'dès 249 €'], ['Active Directory installé', 'dès 490 €']] },
+  { nom: 'Réseau', detail: 'Le câblage, le Wi-Fi et les imprimantes d’un petit bureau.', des: '59 €', action: 'Parler du réseau',
+    tarifs: [['Imprimante réseau installée', '59 €'], ['Switch ou borne Wi-Fi posés', '89 €'], ['Réseau séparé pour les invités (VLAN)', 'dès 190 €']] },
+  { nom: 'Serveurs', detail: 'Un endroit commun pour vos fichiers, sur un NAS ou un petit serveur.', des: '249 €', action: 'Parler du serveur',
+    tarifs: [['NAS installé, dossiers partagés', 'dès 249 €'], ['Windows Server ou Linux installé', 'dès 490 €']] },
+  { nom: 'Sauvegarde', detail: 'On copie vos fichiers à deux endroits, puis on essaie d’en récupérer un.', des: '59 €', action: 'Sauvegarder nos fichiers',
+    tarifs: [['Test de restauration', '59 €'], ['Sauvegarde automatique mise en place', 'dès 149 €']] },
+  { nom: 'Sécurité', detail: 'Les mises à jour, la double authentification et un accès sûr depuis la maison.', des: '149 €', action: 'Sécuriser nos postes',
+    tarifs: [['Mises à jour et double authentification, jusqu’à 5 PC', '149 €'], ['Accès à distance par VPN', 'dès 190 €']] },
 ]
 
-// Exemples de demandes par mail, affichés « Exemple » à l'écran. `service` : rang dans `entreprises`.
+// Exemples de demandes par mail, affichés « Exemple » à l'écran. `service` : rang dans `entreprises`.
 export const echanges = [
-  { dit: "L'imprimante du 2e ne répond plus.", affiche: 4, outil: 'À distance', detail: 'Adresse IP en double', repond: "C'est réglé, vous pouvez imprimer.",
-    service: 3, taches: ['Switch et câblage des postes', 'Réseau séparé pour les invités', 'Imprimantes partagées', 'Wi-Fi du bureau'] },
+  { dit: 'L’imprimante du 2e ne marche plus.', affiche: 4, outil: 'À distance', detail: 'Adresse IP en double', repond: 'C’est bon, vous pouvez imprimer.',
+    service: 4, taches: ['Switch et câblage des postes', 'Réseau séparé pour les invités', 'Imprimantes partagées', 'Wi-Fi du bureau'] },
   { dit: 'Une collègue arrive lundi.', affiche: 10, outil: 'Préparation du poste', detail: 'Windows 11, compte, logiciels', repond: 'Son PC et son compte sont prêts.',
-    service: 1, taches: ['PC installé et mis à jour', 'Logiciels du métier ajoutés', 'Fichiers de l’ancien PC repris', 'Vérification avec la personne'] },
-  { dit: 'Elle n’ouvre pas le dossier Compta.', affiche: 11, outil: 'Comptes et droits', detail: 'Groupe Active Directory', repond: 'Elle y a accès maintenant.',
-    service: 2, taches: ['Comptes créés et fermés à temps', 'Droits donnés par groupe', 'Comptes Microsoft 365', 'Double authentification'] },
-  { dit: 'Nos sauvegardes marchent ?', affiche: 6, outil: 'Test de restauration', detail: 'Un fichier repris au hasard', repond: 'Oui, le fichier est bien revenu.',
-    service: 5, taches: ['Copie automatique sur un NAS', 'Deuxième copie hors du bureau', 'Restauration essayée pour de vrai', 'Marche à suivre expliquée'] },
+    service: 2, taches: ['PC installé et mis à jour', 'Vos logiciels installés', 'Fichiers de l’ancien PC repris', 'Premier démarrage fait ensemble'] },
+  { dit: 'Elle n’a pas accès à la compta.', affiche: 11, outil: 'Comptes et droits', detail: 'Groupe Active Directory', repond: 'C’est fait, elle peut essayer.',
+    service: 3, taches: ['Arrivées et départs suivis', 'Droits réglés par équipe', 'Comptes Microsoft 365', 'Double authentification'] },
+  { dit: 'Nos sauvegardes marchent bien ?', affiche: 6, outil: 'Test de restauration', detail: 'Un fichier repris au hasard', repond: 'Oui, on a récupéré le fichier.',
+    service: 6, taches: ['Copie automatique sur un NAS', 'Deuxième copie hors du bureau', 'Un fichier récupéré pour vérifier', 'Marche à suivre expliquée'] },
 ]
 
-export const web = {
-  // [libellé, largeur / hauteur du cadre]
-  sites: [['Site vitrine', 16 / 9], ['Hébergement', 4 / 3], ['Mails pro', 1]],
-  outils: [['CRM', 3 / 4], ['Tâches automatisées', 9 / 16]],
-}
+// `cadre` : largeur / hauteur du cadre dans la scène.
+export const web = [
+  { nom: 'Site vitrine', cadre: 16 / 9, detail: 'Vos services, vos horaires et vos photos, lisibles sur téléphone.', des: '790 €', action: 'Parler de mon site',
+    tarifs: [['Site jusqu’à 5 pages', 'dès 790 €']] },
+  { nom: 'Hébergement', cadre: 4 / 3, detail: 'On garde le site en ligne et à jour.', des: '10 € / mois', action: 'Héberger mon site',
+    tarifs: [['Hébergement et nom de domaine', '10 € / mois'], ['Modification du site', '49 € / h']] },
+  { nom: 'Mails pro', cadre: 1, detail: 'Des adresses au nom de votre entreprise, réglées sur vos PC et vos téléphones.', des: '79 €', action: 'Créer mes adresses',
+    tarifs: [['Mise en place, jusqu’à 5 adresses, hors abonnement', '79 €']] },
+  { nom: 'CRM', cadre: 3 / 4, detail: 'Vos clients, vos devis et vos relances au même endroit.', des: '990 €', action: 'Parler de mon CRM',
+    tarifs: [['CRM fait pour vous', 'dès 990 €']] },
+  { nom: 'Tâches automatisées', cadre: 9 / 16, detail: 'Un export, un rapport ou un renommage de fichiers que vous refaites à la main chaque semaine.', des: '190 €', action: 'Décrire la tâche',
+    tarifs: [['Une tâche automatisée', 'dès 190 €']] },
+]
 
-// Prix TTC, posés le 2026-12-23 d'après les concurrents de la Côte d'Opale. Un point s'écrit 'texte' ou ['texte', 'prix'].
-export const zone = 'Prix TTC, hors pièces. Déplacement compris jusqu’à 15 km autour de Merlimont, au-delà sur devis.'
-export const offres = {
-  Particuliers: [
-    { nom: 'Dépannage', promesse: 'Ça remarche', prix: '49 €', par: '/ heure', note: 'Chez vous. À distance : 35 € / heure', points: [['Diagnostic seul', '35 €'], ['Virus courants et nettoyage', '59 €'], ['Windows réinstallé', '79 €'], ['Aide mails et mots de passe', '49 € / h'], ['Fichiers à récupérer', 'sur devis']], action: 'Décrire ma panne' },
-    { nom: 'Montage PC', promesse: 'Un PC à votre mesure', prix: '99 €', par: '', note: 'Montage, Windows et tests, hors licence', points: [['Avec watercooling', '129 €'], ['Ajout de SSD ou de RAM', '39 €'], ['Copie de l’ancien disque', '39 €'], ['Carte graphique remplacée', '39 €'], ['Nettoyage et pâte thermique', '59 €']], action: 'Parler de mon PC' },
-    { nom: 'Wi-Fi et sauvegarde', promesse: 'La maison en ordre', prix: '59 €', par: '', note: 'Box et Wi-Fi réglés chez vous', points: [['Répéteur installé', '59 €'], ['Imprimante installée', '49 €'], ['Sauvegarde automatique', '59 €'], ['Nouveau PC, fichiers repris', '89 €'], ['Câble réseau tiré', 'sur devis']], action: 'Équiper ma maison' },
-  ],
-  Entreprises: [
-    { nom: 'Intervention', promesse: 'Un problème, une visite', prix: '59 €', par: '/ heure', note: 'À distance ou sur place', points: [['PC Windows 11 préparé', '79 €'], ['Imprimante réseau installée', '59 €'], 'Dépannage de postes', 'Comptes et accès', 'Réseau et Wi-Fi'], action: 'Demander une visite' },
-    { nom: 'Projet', promesse: 'Installer ou remplacer', prix: null, par: '', note: 'Selon votre besoin', points: [['Site vitrine', 'dès 790 €'], 'Active Directory ou NAS', 'Remplacement de plusieurs PC', 'Mails à votre nom', 'Petit outil sur mesure'], action: 'Présenter mon projet' },
-    { nom: 'Forfait de maintenance', promesse: 'Un suivi régulier', prix: '29 €', par: '/ mois par PC', note: 'Facturé chaque mois', fort: true, points: ['1 h d’aide à distance par PC', 'Mises à jour des PC', 'Sauvegardes vérifiées', 'Liste de vos PC à jour', ['Passage sur place', '49 € / h']], action: 'Choisir le forfait' },
-  ],
-}
+export const zone = 'Prix TTC, hors pièces, licences et matériel. Déplacement compris jusqu’à 15 km autour de Merlimont, puis 0,60 € du kilomètre. « Dès » : le prix exact dépend de votre installation, vous l’avez par écrit avant le début.'
+export const offres = { Particuliers: particuliers, Entreprises: entreprises, 'Sites et outils': web }

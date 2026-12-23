@@ -1,6 +1,6 @@
 import Lenis from 'lenis'
 import { RYTHME, S, borne, part, doux, mix, etape, milieu } from './temps.js'
-import { particuliers, wifi as reglagesWifi, echanges } from '../contenu.js'
+import { particuliers, wifi as reglagesWifi, echanges, web } from '../contenu.js'
 
 const $ = (q, r = document) => r.querySelector(q)
 const $$ = (q, r = document) => [...r.querySelectorAll(q)]
@@ -25,7 +25,7 @@ const reposer = () => Object.values(choix).forEach((c) => c.poser(+c.el.dataset.
 document.fonts.ready.then(reposer)
 addEventListener('resize', reposer)
 
-choix.offres.el.addEventListener('choix', (e) => $$('.plans').forEach((p, i) => { p.hidden = i !== e.detail }))
+choix.offres.el.addEventListener('choix', (e) => $$('.tarifs').forEach((p, i) => { p.hidden = i !== e.detail }))
 
 const couleurs = $$('[data-couleur]'), photos = $$('.montage__photo')
 // Photos du montage : pièces, assemblage, trois éclairages, test.
@@ -42,6 +42,9 @@ const montrerWifi = (i) => {
   $('output', signal).textContent = reglagesWifi[i][1] + ' %'
 }
 choix.wifi.el.addEventListener('choix', (e) => montrerWifi(e.detail))
+
+const montrerWeb = (i) => { $('.web__detail').textContent = web[i].detail; $('.web__prix').textContent = `Dès\u00a0${web[i].des}` }
+choix.web.el.addEventListener('choix', (e) => montrerWeb(e.detail))
 
 if (vif) recit()
 
@@ -153,7 +156,7 @@ function recit() {
         fleche.style.transform = `translateY(${y - decale}px)`
         detail.style.opacity = 0
         clearTimeout(memo.minuteur)
-        memo.minuteur = setTimeout(() => { detail.textContent = particuliers[i][1]; detail.style.opacity = 1 }, 220)
+        memo.minuteur = setTimeout(() => { detail.textContent = `${particuliers[i].detail} Dès\u00a0${particuliers[i].des}.`; detail.style.opacity = 1 }, 220)
       })
       graduer(rServices, part(p, ...S.services))
     }
@@ -210,7 +213,7 @@ function recit() {
 
     if (p > 47.4 && p < 52) {
       montrer(formes, p > 47.9 && p < 51.4)
-      change('web', etape(p, ...S.web, 5), (i) => { webForce = -1; choix.web.poser(i) })
+      change('web', etape(p, ...S.web, 5), (i) => { webForce = -1; choix.web.poser(i); montrerWeb(i) })
       etat.web = webForce >= 0 ? webForce : memo.web ?? 0
       etat.cadreWeb = memo.cadreWeb ??= formes.getBoundingClientRect()
     }

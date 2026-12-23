@@ -2,11 +2,11 @@
 import Base from '../layouts/Base.astro'
 import Bouton from '../components/Bouton.astro'
 ---
-<Base titre="Page introuvable | Orvanes" description="Cette page n'existe pas.">
+<Base titre="Page introuvable | Orvanes" description="Cette page n’existe pas.">
   <main id="contenu" class="perdu">
     <h1 class="grand">Page introuvable</h1>
-    <p>L'adresse a changé, ou contient une faute de frappe.</p>
-    <Bouton texte="Retour à l'accueil" href="/" />
+    <p>Vérifiez l’adresse, ou repartez de l’accueil.</p>
+    <Bouton texte="Retour à l’accueil" href="/" />
     <div class="perdu__film" aria-hidden="true">{[1, 2, 3, 4, 0, 5, 6, 7, 8].map((i) => (i ? <img src={`/affiches/${i}.webp`} alt="" /> : <i />))}</div>
   </main>
 </Base>

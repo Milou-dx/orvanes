@@ -91,11 +91,11 @@
 .wifi h2 { position: absolute; top: 3.75rem; left: calc(var(--marge) - .1875rem) }
 .wifi__reglages { position: absolute; bottom: 3.75rem; left: var(--marge); display: flex; align-items: center; gap: 1.375rem }
 .wifi__signal { position: relative; width: 17.6875rem; height: 4.25rem; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; border-radius: var(--r-pilule); background: var(--blanc); color: var(--encre); box-shadow: var(--ombre-s); overflow: hidden; font-weight: 500; font-size: var(--commande) }
-.wifi__signal i { position: absolute; top: .4375rem; bottom: .4375rem; left: .4375rem; width: calc((100% - .875rem) * var(--plein, .28)); border-radius: var(--r-pilule); background: var(--champ); transition: width .6s var(--sortie) }
+.wifi__signal i { position: absolute; top: .4375rem; bottom: .4375rem; left: .4375rem; right: .4375rem; clip-path: inset(0 calc(100% * (1 - var(--plein, .28))) 0 0 round 999px); background: var(--champ); transition: clip-path .6s var(--sortie) }
 .wifi__signal span, .wifi__signal output { position: relative }
 .wifi__signal output { font-size: 1.3125rem; font-weight: 600; font-variant-numeric: tabular-nums }
 @media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { .wifi h2 { top: 3rem; left: var(--marge) } .wifi__reglages { bottom: 3rem } }
-@media (width < 1000px) { .wifi__signal { width: 10rem; height: 2.4375rem; padding: 0 .8125rem; font-size: var(--label) } .wifi__signal i { top: .1875rem; bottom: .1875rem; left: .1875rem; width: calc((100% - .375rem) * var(--plein, .28)) } .wifi__signal output { font-size: .75rem } }
+@media (width < 1000px) { .wifi__signal { width: 10rem; height: 2.4375rem; padding: 0 .8125rem; font-size: var(--label) } .wifi__signal i { top: .1875rem; bottom: .1875rem; left: .1875rem; right: .1875rem } .wifi__signal output { font-size: .75rem } }
 @media (width <= 640px) and (aspect-ratio <= 1) { .wifi h2 { top: 2.5rem } .wifi__reglages { flex-direction: column; align-items: flex-start; gap: .5rem; bottom: 2rem } }
 
 /* 7. Entreprises */
@@ -117,6 +117,7 @@
 .parc > div > div { padding: 1.25rem }
 .parc h3 { font-size: var(--h3); font-weight: 500; line-height: 1 }
 .parc p { margin: .75rem 0; color: var(--encre-80) }
+.parc p b { display: block; margin-top: .6em; color: var(--encre) }
 .parc li { padding: .75rem 0; border-top: 1px solid var(--filet); font-weight: 500 }
 
 /* 8. Distance, 9. Web */
@@ -128,23 +129,22 @@
 /* Offres */
 .offres { position: relative; padding: 2rem var(--marge) 4rem; display: flex; flex-direction: column; align-items: center; gap: 2.25rem; text-align: center }
 .offres__intro { width: 18.75rem }
-.offres__zone { max-width: 34rem; color: var(--gris) }
-.plan li:has(b) { display: flex; justify-content: space-between; gap: 1rem }
-.plan li b { font-weight: 600; white-space: nowrap }
-.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; width: 100%; text-align: left }
-.plans[hidden] { display: none }
-.plan { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 2.25rem; min-height: 41.8125rem; padding: 1.75rem; border: 1px solid var(--filet); border-radius: var(--r-xl); background: var(--blanc) }
-.plan--fort { border: 1.5px solid var(--encre) }
-.plan > div { width: 100% }
-.plan h3 { font-weight: 500; font-size: var(--label); line-height: 1; margin-bottom: 1rem }
-.plan__promesse { font-weight: 500; font-size: var(--h2); line-height: 1; min-height: 2em }
-.plan__prix { font-weight: 500; font-size: 4.75rem; letter-spacing: -.01em; line-height: 1; margin: 3.1rem 0 .5rem; white-space: nowrap }
-.plan__prix small { font-size: 1rem; color: var(--gris); margin-left: .625rem; letter-spacing: 0 }
-.plan__note { font-weight: 500; font-size: var(--label); line-height: 1; color: var(--gris); margin-bottom: 1.75rem }
-.plan ul { border-bottom: 1px solid var(--filet) }
-.plan li { height: 2.75rem; display: flex; align-items: center; border-top: 1px solid var(--filet) }
-@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { .plans { grid-template-columns: 1fr } .plan { min-height: 0 } .plan__promesse { min-height: 0 } .plan__prix { margin-top: 1.75rem } }
-@media (width <= 640px) { .plan__prix { font-size: 3.5rem } }
+.offres__zone { max-width: 38rem; line-height: 1.35; font-weight: 500; color: var(--gris) }
+.tarifs { width: 100%; text-align: left }
+.tarifs[hidden] { display: none }
+.tarif { display: grid; grid-template-columns: 5fr 7fr; gap: 1.5rem 5rem; padding: 2.5rem 0; border-top: 1px solid var(--filet) }
+.tarif h3 { font-weight: 500; font-size: var(--h3); line-height: 1 }
+.tarif p { max-width: 26rem; margin: 1rem 0; font-weight: 500; line-height: 1.35; color: var(--gris) }
+.tarif li { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding: .875rem 0; line-height: 1.3; font-weight: 500; font-size: 1.125rem }
+.tarif li + li { border-top: 1px solid var(--filet) }
+.tarif li:first-child { padding-top: .375rem }
+.tarif b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums }
+.tarif--fort { margin-bottom: 1.25rem; padding: 2.5rem; border: 0; border-radius: var(--r-l); background: var(--encre); color: var(--blanc) }
+.tarif--fort + .tarif { border-top: 0 }
+.tarif--fort p { color: var(--gris-noir) }
+.tarif--fort li + li { border-color: rgba(255, 255, 255, .16) }
+@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { .tarif { grid-template-columns: 1fr } }
+@media (width <= 640px) { .tarif { padding: 2rem 0 } .tarif--fort { padding: 1.5rem 1.25rem } .tarif li { font-size: 1rem } }
 
 /* Fin */
 .fin { position: relative; min-height: max(35rem, 100svh); margin-top: 2rem; padding: 0 var(--marge); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; text-align: center }

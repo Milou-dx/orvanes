@@ -5,7 +5,7 @@ import { N, AFFICHES, pose, mesures } from './poses.js'
 import { RYTHME, SCENES, part, doux, mix, borne } from './temps.js'
 import { societe, wifi, web } from '../contenu.js'
 
-const RATIOS = [...web.sites, ...web.outils].map((f) => f[1])
+const RATIOS = web.map((s) => s.cadre)
 
 const SOMMET = `uniform float uCourbe, uFlou; varying vec2 vUv;
 void main(){ float marge = uFlou < .02 ? 1.03 : 1.4; vUv = (uv - .5) * marge + .5; vec3 q = position; q.xy *= marge;
