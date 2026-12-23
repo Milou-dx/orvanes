@@ -79,31 +79,24 @@ const formats = [...web.sites, ...web.outils]
         <section class="pro" id="entreprises" data-scene={h.pro} data-cible={h.ancres.pro}>
           <div class="pro__cadre">
             <div class="pro__mots">
-              <h2 class="grand" data-titre><Lettres texte="Confiez-nous" /><br /><Lettres texte="tout votre parc" /><br /><Lettres fleche texte="au forfait" /></h2>
-              <p data-texte>Un forfait mensuel : support, mises à jour et sauvegardes, à distance et sur site</p>
-              <p data-texte>Vous gardez la main, on s'occupe du reste.</p>
-              <div class="pro__bulles" aria-hidden="true"><span>Microsoft 365</span><span>Windows Server</span><span>Linux</span></div>
+              <h2 class="grand" data-titre><Lettres texte="Confiez-nous" /><br /><Lettres texte="vos PC" /><br /><Lettres fleche texte="au forfait" /></h2>
+              <p data-texte>Un forfait mensuel : dépannage, mises à jour et sauvegardes vérifiées, à distance et sur place</p>
+              <p data-texte>Pas de ticket ni de compte : un mail suffit.</p>
+              <div class="pro__bulles" aria-hidden="true"><span>Windows 11</span><span>Microsoft 365</span><span>Active Directory</span></div>
             </div>
             <div class="fil">
-              <div class="fil__tete"><Marque width="22" height="22" /><b>{societe.nom}</b><i>×</i><b>Vous</b><em>Exemple</em></div>
+              <div class="fil__tete"><Marque width="22" height="22" /><b>Vos mails</b><em>Exemple</em></div>
               <ol class="fil__corps">{echanges.map((e) => <li><p class="fil__dit">{e.dit}</p><div class="fil__outil"><img src={`/affiches/${e.affiche}.webp`} alt="" width="44" height="44" loading="lazy" /><span>{e.outil}</span><span>{e.detail}</span></div><p class="fil__rep">{e.repond}</p></li>)}</ol>
-              <div class="fil__saisie" aria-hidden="true"><span></span><i></i><em>Décrire un souci…</em><b>↵</b></div>
+              <div class="fil__saisie" aria-hidden="true"><span></span><i></i><em>Écrire un mail…</em><b>↵</b></div>
             </div>
-            <div class="parc" aria-hidden="true">
-              <div class="parc__haut"><Marque /><b>{societe.nom}</b><span>Votre parc</span><em>Exemple</em></div>
-              <ul class="parc__menu">{entreprises.map(([nom]) => <li>{nom}</li>)}</ul>
-              <div class="parc__vues">{echanges.map((e) => <div><h3>{entreprises[e.service][0]}</h3><p>{entreprises[e.service][1]}</p><ul>{e.lignes.map(([a, b, c]) => <li><b>{a}</b><span>{b}</span><em>{c}</em></li>)}</ul></div>)}</div>
-              <div class="parc__cote"><h3>Postes</h3><div>{Array.from({ length: 12 }, () => <i></i>)}</div><h3>Serveurs</h3><div class="baies">{Array.from({ length: 5 }, () => <i></i>)}</div></div>
-              <div class="parc__avis">{echanges.map((e) => <span>{e.avis}</span>)}</div>
-              <div class="parc__main"><svg viewBox="0 0 16 22"><path d="M1 1v17l4.5-4.2 3 6.8 3-1.3-3-6.6H15Z" fill="#1d1d1f" stroke="#fff" stroke-width="1.2" /></svg><span>{societe.nom}</span></div>
-            </div>
+            <div class="parc">{echanges.map((e) => <div><img src={`/affiches/${e.affiche}.webp`} alt="" width="750" height="1000" loading="lazy" /><div><h3>{entreprises[e.service][0]}</h3><p>{entreprises[e.service][1]}</p><ul>{e.taches.map((t) => <li>{t}</li>)}</ul></div></div>)}</div>
             <ul class="pro__services">{entreprises.map(([nom, detail]) => <li><b>{nom}</b> : {detail}</li>)}</ul>
           </div>
         </section>
 
         <section class="distance" data-scene={h.distance}>
           <h2 class="grand" data-titre><Lettres texte="À distance" /><br /><Lettres fleche texte="sur place" /></h2>
-          <div class="distance__copie"><p data-texte>Un partage d'écran suffit souvent. Vous voyez tout, et vous coupez quand vous voulez.</p><p data-texte>Sinon, on se déplace, chez vous ou au bureau.</p></div>
+          <div class="distance__copie"><p data-texte>L’Assistance rapide de Windows suffit souvent. Vous voyez tout, et vous coupez quand vous voulez.</p><p data-texte>Sinon, on se déplace, chez vous ou au bureau.</p></div>
         </section>
 
         <section class="web" id="web" data-scene={h.web} data-cible={h.ancres.web}>

@@ -1,7 +1,7 @@
 import { WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, Vector4, CanvasTexture, SRGBColorSpace, Texture, DoubleSide, RepeatWrapping, Group, Shape, ExtrudeGeometry, ShapeGeometry, MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, NoColorSpace, LinearFilter } from 'three'
 import { N, AFFICHES, pose, mesures } from './poses.js'
 import { RYTHME, SCENES, part, doux, mix, borne } from './temps.js'
-import { wifi, web } from '../contenu.js'
+import { societe, wifi, web } from '../contenu.js'
 
 const RATIOS = [...web.sites, ...web.outils].map((f) => f[1])
 
@@ -197,7 +197,7 @@ export async function creer(canvas, progres, abandonner) {
   }
 }
 
-/* Téléphone générique : 303 × 616 comme sur la référence, écran d'assistance à distance dessiné ici. */
+/* Téléphone générique : 303 × 616 comme sur la référence, un mail qui s'écrit, dessiné ici. */
 function telephone() {
   const contour = (l, h, r) => { const s = new Shape(), x = -l / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + l - r, y); s.absarc(x + l - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + l, y + h - r); s.absarc(x + l - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s }
   const coque = new ExtrudeGeometry(contour(295, 608, 46), { depth: 24, bevelEnabled: true, bevelThickness: 4, bevelSize: 4, bevelSegments: 4, curveSegments: 20 })
@@ -238,16 +238,15 @@ function telephone() {
       const cycle = (temps % 8) / 8
       boite(0, 0, 558, 1184, 0, '#f5f5f7')
       police(26, 600); mot('9:41', 56, 62); boite(209, 32, 140, 40, 20, '#000')
-      police(46); mot('Assistance', 40, 176); police(26); mot('Partage d’écran en cours', 40, 218, '#6e6e73')
-      boite(40, 260, 478, 330, 28, '#1d1d1f'); boite(62, 282, 434, 252, 10, '#e9e9ee'); boite(62, 282, 434, 34, 10, '#fff')
-      ;['Démarrage', 'Antivirus', 'Disque'].forEach((t, i) => { const fait = cycle > .2 + i * .22; boite(84, 334 + i * 62, 390, 50, 12, '#fff'); police(22); mot(t, 104, 366 + i * 62); mot(fait ? 'Réparé' : 'Analyse', 454, 366 + i * 62, fait ? '#1d1d1f' : '#98989d', 'right') })
-      const x = 300 + Math.sin(temps) * 90, y = 420 + Math.cos(temps * 1.3) * 60
-      g.fillStyle = '#1d1d1f'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 34); g.lineTo(x + 10, y + 25); g.lineTo(x + 24, y + 25); g.closePath(); g.fill(); g.stroke()
-      boite(40, 622, 478, 14, 7, '#e5e5ea'); boite(40, 622, Math.max(14, 478 * borne(cycle * 1.25)), 14, 7, '#1d1d1f')
-      boite(150, 680, 368, 72, 36, '#1d1d1f'); police(26); mot('Il ne démarrait plus ce matin', 334, 725, '#fff', 'center')
-      boite(40, 772, 330, 72, 36, '#fff'); mot('Je regarde avec vous', 205, 817, '#1d1d1f', 'center')
-      if (cycle > .8) { boite(40, 864, 300, 72, 36, '#fff'); mot('C’est reparti !', 190, 909, '#1d1d1f', 'center') }
-      boite(40, 1030, 478, 84, 42, '#d22a26'); police(28, 600); mot('Couper le partage', 279, 1082, '#fff', 'center')
+      police(46); mot('Nouveau mail', 40, 176)
+      police(26); mot('À', 40, 246, '#6e6e73'); mot(societe.mail, 110, 246); boite(40, 272, 478, 2, 1, '#e0e0e5')
+      mot('Objet', 40, 322, '#6e6e73'); mot('PC en panne', 130, 322); boite(40, 348, 478, 2, 1, '#e0e0e5')
+      const lignes = ['Bonjour, mon PC portable ne', 'démarre plus depuis ce matin.', 'Il affiche un écran bleu.', 'Pouvez-vous m’aider ?']
+      let reste = Math.floor(borne(cycle / .5) * lignes.join('').length)
+      lignes.forEach((t, i) => { mot(t.slice(0, Math.max(0, reste)), 40, 410 + i * 42); reste -= t.length })
+      const parti = cycle > .56
+      boite(40, 600, 478, 84, 42, parti ? '#e5e5ea' : '#d22a26'); police(28, 600); mot(parti ? 'Envoyé' : 'Envoyer', 279, 652, parti ? '#6e6e73' : '#fff', 'center')
+      if (cycle > .68) { boite(40, 740, 478, 250, 32, '#fff'); police(26, 600); mot('Orvanes', 72, 796); police(26); ['Bonjour, on regarde ça', 'à distance d’abord. Sinon,', 'on passe chez vous.'].forEach((t, i) => mot(t, 72, 846 + i * 42)) }
       tex.needsUpdate = true
     },
   }

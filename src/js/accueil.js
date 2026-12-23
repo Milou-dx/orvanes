@@ -1,6 +1,6 @@
 import Lenis from 'lenis'
 import { RYTHME, S, borne, part, doux, mix, etape, milieu } from './temps.js'
-import { particuliers, wifi as reglagesWifi, echanges, entreprises } from '../contenu.js'
+import { particuliers, wifi as reglagesWifi, echanges } from '../contenu.js'
 
 const $ = (q, r = document) => r.querySelector(q)
 const $$ = (q, r = document) => [...r.querySelectorAll(q)]
@@ -120,7 +120,7 @@ function recit() {
 
   /* ---- Une image ---- */
   const slogan = $('.slogan p'), panneau = $('.montage__panneau'), etapes = $('.montage__etapes'), suite = $('.montage__suite'), vue = $('.montage__vue'), liste = $('.montage ol')
-  const mots = $('.pro__mots'), bulles = $('.pro__bulles'), fil = $('.fil'), main = $('.parc__main'), tours = $$('.fil li'), parc = $('.parc'), menuParc = $$('.parc__menu li'), vues = $$('.parc__vues > div'), avis = $$('.parc__avis span')
+  const mots = $('.pro__mots'), bulles = $('.pro__bulles'), fil = $('.fil'), tours = $$('.fil li'), parc = $('.parc'), vues = $$('.parc > div')
   const saisie = $('.fil__saisie span'), invite = $('.fil__saisie em'), formes = $('.web__formes'), fin = $('.fin'), ulServices = $('.services ul')
   const dansOffres = $$('[data-vue]')
 
@@ -189,7 +189,7 @@ function recit() {
 
     if (p > 35 && p < 43.6) {
       const vient = doux(part(p, 36.2, 36.7)), ouvre = doux(part(p, 37.7, 38.5)), tard = doux(part(p, 38.4, 39)), depart = part(p, 42.9, 43.3)
-      css(mots, '--ouvre', ouvre); css(mots, '--tard', tard); css(bulles, '--vient', vient); css(main, '--tard', tard)
+      css(mots, '--ouvre', ouvre); css(mots, '--tard', tard); css(bulles, '--vient', vient);
       for (const el of [fil, parc]) { css(el, '--vient', vient); css(el, '--ouvre', ouvre); css(el, '--tard', tard); css(el, '--part', depart) }
       const x = part(p, ...S.echanges) * echanges.length, i = Math.min(echanges.length - 1, Math.floor(x)), dans = x - i
       const commence = p > 38.1, repond = dans > .4
@@ -201,10 +201,6 @@ function recit() {
           t.classList.toggle('repondu', k < i || (k === i && repond))
         })
         vues.forEach((v, k) => v.classList.toggle('oui', k === i))
-        avis.forEach((v, k) => v.classList.toggle('oui', k === i && repond && commence))
-        menuParc.forEach((m, k) => m.classList.toggle('oui', k === echanges[i].service))
-        parc.style.setProperty('--mx', repond ? '51cqw' : '10cqw')
-        parc.style.setProperty('--my', repond ? '29cqw' : 11.5 + echanges[i].service * 4.6 + 'cqw')
       })
       // La question suivante se tape à la fin de chaque échange.
       const suivant = echanges[i + 1]?.dit ?? ''

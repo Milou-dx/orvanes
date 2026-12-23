@@ -42,7 +42,7 @@ await Promise.all([
     await page.evaluate((p) => window.__aller(p), milieu(S.services, 7, 0)); await pret(page, 1500)
     await page.locator('.services li button').nth(4).click(); await pret(page, 2600)
     assert.equal(await page.locator('.services li.oui .sr').innerText().then((s) => s.trim()), 'Wi-Fi maison')
-    assert.match(await page.locator('.services__detail').innerText(), /répéteurs/)
+    assert.match(await page.locator('.services__detail').innerText(), /répéteur/)
   }),
   t('le menu mène à une scène épinglée', async () => {
     const { page } = await ouvrir(nav, url, bureau, sansScene)

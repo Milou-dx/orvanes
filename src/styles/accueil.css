@@ -111,28 +111,13 @@
 .fil__outil { position: relative; height: 2.75rem; margin: 1rem 0; padding: .25rem 0 0 3.375rem; display: flex; flex-direction: column; gap: .35rem; color: var(--gris); white-space: nowrap }
 .fil__outil img { position: absolute; left: 0; top: 0; width: 2.75rem; height: 2.75rem; object-fit: cover; border-radius: var(--r-s) }
 .fil__saisie { display: none }
-.parc { container-type: inline-size; position: relative; width: 54.25rem; max-width: 100%; aspect-ratio: 1.6; border-radius: 1.25rem; background: var(--blanc); border: 1px solid var(--filet); box-shadow: var(--ombre); overflow: clip; font-weight: 500; line-height: 1.1 }
-.parc > * { position: absolute; font-size: 1.72cqw }
-.parc h3 { font-weight: 600; font-size: 1em }
-.parc__haut { inset: 0 0 auto; height: 8cqw; padding: 0 2cqw; display: flex; align-items: center; gap: .5em; border-bottom: 1px solid var(--filet) }
-.parc__haut svg { width: 1.6em } .parc__haut span { margin-left: 13cqw; color: var(--gris) } .parc__haut em { margin-left: auto; font-style: normal; color: var(--gris) }
-.parc__menu { top: 10cqw; left: 1.4cqw; width: 17cqw }
-.parc__menu li { padding: .8em; border-radius: .6em; transition: background .4s, color .4s; color: var(--gris) }
-.parc__menu .oui { background: var(--encre); color: var(--blanc) }
-.parc__vues { top: 8cqw; bottom: 0; left: 20cqw; right: 24cqw; background: var(--champ) }
-.parc__vues > div { position: absolute; inset: 0; padding: 3cqw }
-.parc__vues > div + div { opacity: 0 }
-.parc__vues h3 { font-size: 3.4cqw; font-weight: 500; letter-spacing: -.02em }
-.parc__vues p { color: var(--gris); margin: .5em 0 2cqw }
-.parc__vues li { display: grid; grid-template-columns: 1.4fr 1.1fr auto; gap: 1em; align-items: center; padding: .9em 1.1em; margin-bottom: .45em; border-radius: .8em; background: var(--blanc) }
-.parc__vues li b { font-weight: 600 } .parc__vues li span { color: var(--gris) }
-.parc__vues li em { font-style: normal; padding: .35em .8em; border-radius: 9em; background: var(--champ) }
-.parc__vues li:nth-child(2) em { background: var(--encre); color: var(--blanc) }
-.parc__cote { top: 11cqw; right: 2.2cqw; width: 19.6cqw; display: grid; gap: 1.2cqw }
-.parc__cote div { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8cqw; margin-bottom: 2cqw }
-.parc__cote i { aspect-ratio: 1.3; border-radius: .5cqw; background: var(--bord); box-shadow: inset 0 -.7cqw var(--encre) }
-.parc__cote .baies { grid-template-columns: 1fr } .parc__cote .baies i { aspect-ratio: auto; height: 2.6cqw; background: radial-gradient(circle at 92% 50%, #35b558 .45cqw, #0000 .5cqw), var(--encre); box-shadow: none }
-.parc__avis, .parc__main { display: none }
+.parc { width: 54.25rem; max-width: 100%; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)) }
+.parc > div { border-radius: 1.25rem; overflow: hidden; background: var(--blanc); border: 1px solid var(--filet) }
+.parc img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover }
+.parc > div > div { padding: 1.25rem }
+.parc h3 { font-size: var(--h3); font-weight: 500; line-height: 1 }
+.parc p { margin: .75rem 0; color: var(--encre-80) }
+.parc li { padding: .75rem 0; border-top: 1px solid var(--filet); font-weight: 500 }
 
 /* 8. Distance, 9. Web */
 .distance, .web { padding: 4rem var(--marge) }
@@ -256,18 +241,19 @@
 .fil__saisie em { font-style: normal; color: var(--gris) }
 .fil__saisie b { position: absolute; right: .5rem; top: .5rem; width: 1.875rem; height: 1.875rem; border-radius: 50%; display: grid; place-items: center; background: var(--encre); color: var(--blanc); font-weight: 500 }
 @keyframes bat { 50% { opacity: 0 } }
-.vif .parc { position: absolute; right: var(--marge); transform-origin: 100% 0; overflow: visible;
+.vif .parc { container-type: inline-size; aspect-ratio: 1.6; display: block; border-radius: 1.25rem; background: var(--blanc); border: 1px solid var(--filet); box-shadow: var(--ombre); position: absolute; right: var(--marge); transform-origin: 100% 0; overflow: hidden;
   top: 0; will-change: transform; --p1: 25.875rem; --p2: min(7.125rem, var(--h) - 36.4rem);
   opacity: calc(var(--vient, 0) * (1 - var(--part, 0))); transform: translateY(calc(var(--p1) + (var(--p2) - var(--p1)) * var(--ouvre, 0) + (1 - var(--vient, 0)) * 6rem)) scale(calc(var(--e, .616) + (1 - var(--e, .616)) * (var(--ouvre, 0) + var(--tard, 0)) / 2)) }
-.vif .parc__menu li { transition-delay: .1s }
-.vif .parc__vues > div { opacity: 0; transition: opacity .69s; border-radius: 0 }
-.vif .parc__vues > .oui { opacity: 1 }
-.vif .parc__avis { display: block; left: 50%; bottom: 4cqw }
-.parc__avis span { position: absolute; bottom: 0; translate: -50% 0; padding: .7em 1.2em; border-radius: var(--r-pilule); background: var(--blanc); box-shadow: var(--ombre); white-space: nowrap; opacity: 0; scale: .8; transition: opacity .55s, scale .83s var(--sortie) }
-.parc__avis .oui { opacity: 1; scale: 1 }
-.vif .parc__main { display: block; top: 0; left: 0; width: 1.9cqw; transform: translate(var(--mx, 60cqw), var(--my, 60cqw)); transition: transform 1.52s cubic-bezier(.6, 0, .2, 1), opacity .55s; opacity: var(--tard, 0) }
-
-.parc__main span { position: absolute; top: 1.9cqw; left: 1.5cqw; padding: .35em .8em; border-radius: var(--r-pilule); background: var(--encre); color: var(--blanc) }
+.vif .parc > div { position: absolute; inset: 0; border: 0; border-radius: 0; display: grid; grid-template-columns: 45% 1fr; opacity: 0; transition: opacity .8s }
+.vif .parc > .oui { opacity: 1 }
+.vif .parc img { height: 100%; aspect-ratio: auto; min-height: 0; transform: scale(1.08); transition: transform 2.4s var(--sortie) }
+.vif .parc > .oui img { transform: none }
+.vif .parc > div > div { position: relative; background: var(--blanc); padding: 4.4cqw; display: flex; flex-direction: column; font-size: 2.1cqw; line-height: 1.25 }
+.vif .parc h3 { font-size: 5.4cqw; letter-spacing: -.03em }
+.vif .parc p { margin: 1em 0 auto }
+.vif .parc li { padding: .95em 0; opacity: 0; transform: translateY(1em); transition: opacity .7s, transform .9s var(--sortie) }
+.vif .parc > .oui li { opacity: 1; transform: none }
+.vif .parc li:nth-child(2) { transition-delay: .08s } .vif .parc li:nth-child(3) { transition-delay: .16s } .vif .parc li:nth-child(4) { transition-delay: .24s }
 
 .vif .distance { padding: 0 }
 .vif .distance h2 { position: absolute; top: 2rem; left: var(--marge) }
@@ -318,7 +304,10 @@
   .vif .pro__mots h2 { top: 2rem }
   .vif .pro__mots > p { top: 12.5rem; left: var(--marge); right: auto } .vif .pro__mots > p + p { top: 16.6rem; left: var(--marge) }
   .vif .fil { width: calc(100% - 2 * var(--marge)) }
-  .vif .parc { width: calc(100% - 2 * var(--marge)); --p1: 48svh; --p2: 5rem }
+  .vif .parc { width: calc(100% - 2 * var(--marge)); aspect-ratio: 1.25; --p1: 39svh; --p2: 5rem }
+  .vif .parc > div { grid-template-columns: 38% 1fr }
+  .vif .parc > div > div { font-size: 3.4cqw }
+  .vif .parc h3 { font-size: 6.4cqw }
   .vif .distance h2 { top: 2rem } .vif .distance__copie { left: var(--marge); width: auto; bottom: 1.5rem }
   .vif .web__mots { top: 2rem; bottom: 1.5rem }
   .vif .web__bas { gap: 1.25rem }
