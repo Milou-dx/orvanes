@@ -1,4 +1,0 @@
-export const STORE_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEAGatnCrEP3Z3DklRWRk3jtIXr/r5r9l0qCeYF2ztOOKM=
------END PUBLIC KEY-----
-`;
