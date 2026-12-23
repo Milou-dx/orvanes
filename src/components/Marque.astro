@@ -1,0 +1,5 @@
+---
+// Marque provisoire : un anneau ouvert (O) et son point d'allumage.
+const { clair, ...reste } = Astro.props
+---
+<svg viewBox="0 0 22 22" aria-hidden="true" {...reste}><rect width="22" height="22" rx="5.2" fill={clair ? '#fff' : '#000'} /><path d="M7.9 6.6a5.6 5.6 0 1 0 6.2 0" fill="none" stroke={clair ? '#000' : '#fff'} stroke-width="2.3" stroke-linecap="round" /><circle cx="11" cy="6.2" r="1.5" fill="#d22a26" /></svg>

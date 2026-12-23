@@ -1,0 +1,148 @@
+---
+import '../styles/accueil.css'
+import Base from '../layouts/Base.astro'
+import Lettres from '../components/Lettres.astro'
+import Bouton from '../components/Bouton.astro'
+import Choix from '../components/Choix.astro'
+import Marque from '../components/Marque.astro'
+import Tour from '../components/Tour.astro'
+import { SCENES } from '../js/temps.js'
+import { societe, mailto, particuliers, montage, boitiers, wifi, entreprises, echanges, web, offres } from '../contenu.js'
+const h = SCENES
+const deux = (n) => String(n).padStart(2, '0')
+const formats = [...web.sites, ...web.outils]
+---
+<Base accueil titre={`${societe.nom} : dépannage, montage PC et maintenance informatique`} description="Dépannage, montage de PC, Wi-Fi, sauvegarde et maintenance informatique pour les particuliers et les petites entreprises.">
+  <script slot="tete" is:inline>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('vif', 'charge')
+  </script>
+  <div class="chargeur" aria-hidden="true"><Marque width="64" height="64" /><span>0</span></div>
+  <div class="regle" aria-hidden="true"><canvas></canvas></div>
+  <main id="contenu">
+    <div class="recit">
+      <div class="recit__plateau">
+        <canvas class="scene" aria-hidden="true"></canvas>
+        <section class="hero" data-scene={h.hero}>
+          <h1 class="hero__titre"><span data-titre><Lettres texte="Votre PC rame" /></span><span data-titre><Lettres texte="On le fait" /> <span class="crochet"><span class="sr">repartir</span><span class="l" aria-hidden="true">(<span class="defile"><i>repartir</i><b><i>repartir</i><i>repartir</i></b></span>)</span></span></span></h1>
+          <div class="hero__textes">
+            <p data-texte>{societe.nom} dépanne, monte et entretient vos ordinateurs, chez vous comme au bureau</p>
+            <p data-texte>Décrivez le problème. On vous dit quoi faire et combien ça coûte</p>
+            <p data-texte>Sur place ou à distance</p>
+          </div>
+        </section>
+
+        <section class="mur" data-scene={h.mur}>
+          <div class="mur__fixe secours" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <img src={`/affiches/${((i * 4 + Math.floor(i / 4)) % 9) + 1}.webp`} alt="" loading="lazy" width="600" height="800" />)}</div>
+          <div class="mur__texte">
+            <h2 class="grand" data-titre><Lettres texte="D'abord, on répare" /></h2>
+            <div class="mur__copie"><p data-texte>PC lent, panne, virus, Windows qui ne démarre plus.</p><p data-texte>À distance quand c'est possible, chez vous quand il le faut</p></div>
+            <div data-bloc><Bouton texte="Décrire ma panne" href={mailto('Dépannage')} /></div>
+          </div>
+        </section>
+
+        <section class="services" id="services" data-scene={h.services} data-cible={h.ancres.services}>
+          <h2 class="sr">Services aux particuliers</h2>
+          <div class="services__fixe secours" aria-hidden="true">{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => <img src={`/affiches/${i}.webp`} alt="" loading="lazy" width="600" height="800" />)}</div>
+          <div class="services__liste">
+            <div class="reglette" aria-hidden="true"><canvas></canvas></div>
+            <div class="services__rangs">
+              <span class="services__fleche" aria-hidden="true">→</span>
+              <ul>{particuliers.map(([nom, detail], i) => <li><button type="button" aria-describedby={`s${i}`} data-texte><Lettres texte={nom} /></button><p id={`s${i}`}>{detail}</p></li>)}</ul>
+            </div>
+          </div>
+          <p class="services__detail" aria-hidden="true"></p>
+        </section>
+
+        <section class="slogan" data-scene={h.slogan}><p class="grand"><Lettres texte="Oubliez le PC de rayon. Montez (le vôtre)" /></p></section>
+
+        <section class="montage" id="montage" data-scene={h.montage} data-cible={h.ancres.montage}>
+          <h2 class="sr">Montage PC sur mesure</h2>
+          <div class="montage__panneau"><Tour /><div class="montage__test" aria-hidden="true"><span>Processeur <b>62 °C</b></span><span>Carte graphique <b>68 °C</b></span><span>Stabilité <b>Stable</b></span></div></div>
+          <div class="montage__etapes">
+            <div class="reglette" aria-hidden="true"><canvas></canvas></div>
+            <div class="montage__vue">
+              <ol>{montage.map(([nom, detail], i) => <li><button type="button"><i>{deux(i + 1)}</i><b>{nom}</b></button><p>{detail}</p>{i === 2 && <div class="couleurs" role="group" aria-label="Couleur du boîtier">{boitiers.map(([n, c], k) => <button type="button" aria-label={n} aria-pressed={String(k === 0)} style={`background:${c}`} data-couleur={c}></button>)}</div>}</li>)}</ol>
+            </div>
+          </div>
+          <p class="montage__suite" data-titre><span><Lettres fleche texte="Dites-nous" /></span><span><Lettres texte="votre budget" /></span><span><Lettres texte="on trouve" /></span><span><Lettres texte="la machine" /></span><span><Lettres texte="qui va (avec)" /></span></p>
+        </section>
+
+        <section class="wifi" id="wifi" data-scene={h.wifi} data-cible={h.ancres.wifi}>
+          <div class="wifi__fixe secours" aria-hidden="true"></div>
+          <h2 class="grand" data-titre><Lettres texte="Du Wi-Fi" /><br /><Lettres texte="partout" /></h2>
+          <div class="wifi__reglages">
+            <Choix grand nom="wifi" label="Installation Wi-Fi" options={wifi.map((w) => w[0])} />
+            <div class="wifi__signal"><i></i><span>Signal</span><output>28 %</output></div>
+          </div>
+        </section>
+
+        <section class="pro" id="entreprises" data-scene={h.pro} data-cible={h.ancres.pro}>
+          <div class="pro__cadre">
+            <div class="pro__mots">
+              <h2 class="grand" data-titre><Lettres texte="Confiez-nous" /><br /><Lettres texte="tout votre parc" /><br /><Lettres fleche texte="au forfait" /></h2>
+              <p data-texte>Un forfait mensuel : support, mises à jour et sauvegardes, à distance et sur site</p>
+              <p data-texte>Vous gardez la main, on s'occupe du reste.</p>
+              <div class="pro__bulles" aria-hidden="true"><span>Microsoft 365</span><span>Windows Server</span><span>Linux</span></div>
+            </div>
+            <div class="fil">
+              <div class="fil__tete"><Marque width="22" height="22" /><b>{societe.nom}</b><i>×</i><b>Vous</b><em>Exemple</em></div>
+              <ol class="fil__corps">{echanges.map((e) => <li><p class="fil__dit">{e.dit}</p><div class="fil__outil"><img src={`/affiches/${e.affiche}.webp`} alt="" width="44" height="44" loading="lazy" /><span>{e.outil}</span><span>{e.detail}</span></div><p class="fil__rep">{e.repond}</p></li>)}</ol>
+              <div class="fil__saisie" aria-hidden="true"><span></span><i></i><em>Décrire un souci…</em><b>↵</b></div>
+            </div>
+            <div class="parc" aria-hidden="true">
+              <div class="parc__haut"><Marque /><b>{societe.nom}</b><span>Votre parc</span><em>Exemple</em></div>
+              <ul class="parc__menu">{entreprises.map(([nom]) => <li>{nom}</li>)}</ul>
+              <div class="parc__vues">{echanges.map((e) => <div><h3>{entreprises[e.service][0]}</h3><p>{entreprises[e.service][1]}</p><ul>{e.lignes.map(([a, b, c]) => <li><b>{a}</b><span>{b}</span><em>{c}</em></li>)}</ul></div>)}</div>
+              <div class="parc__cote"><h3>Postes</h3><div>{Array.from({ length: 12 }, () => <i></i>)}</div><h3>Serveurs</h3><div class="baies">{Array.from({ length: 5 }, () => <i></i>)}</div></div>
+              <div class="parc__avis">{echanges.map((e) => <span>{e.avis}</span>)}</div>
+              <div class="parc__main"><svg viewBox="0 0 16 22"><path d="M1 1v17l4.5-4.2 3 6.8 3-1.3-3-6.6H15Z" fill="#1d1d1f" stroke="#fff" stroke-width="1.2" /></svg><span>{societe.nom}</span></div>
+            </div>
+            <ul class="pro__services">{entreprises.map(([nom, detail]) => <li><b>{nom}</b> : {detail}</li>)}</ul>
+          </div>
+        </section>
+
+        <section class="distance" data-scene={h.distance}>
+          <h2 class="grand" data-titre><Lettres texte="À distance" /><br /><Lettres fleche texte="sur place" /></h2>
+          <div class="distance__copie"><p data-texte>Un partage d'écran suffit souvent. Vous voyez tout, et vous coupez quand vous voulez.</p><p data-texte>Sinon, on se déplace, chez vous ou au bureau.</p></div>
+        </section>
+
+        <section class="web" id="web" data-scene={h.web} data-cible={h.ancres.web}>
+          <div class="web__formes" aria-hidden="true"><i></i><i></i><div class="web__fixe secours"></div></div>
+          <div class="web__mots">
+            <h2 class="grand" data-titre><Lettres texte="Votre site." /><br /><Lettres fleche texte="Vos outils" /></h2>
+            <div class="web__bas">
+              <div data-bloc><Choix nom="web" label="Site ou outil" options={formats.map((f) => f[0])} /></div>
+              <div class="web__copie"><p data-texte>Sites vitrines, hébergement et adresses mail à votre nom.</p><p data-texte>Petits outils sur mesure : un CRM, des tâches qui se font toutes seules.</p></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="recit__piste" style={`--duree:${h.duree}`}></div>
+    </div>
+
+    <section class="offres" id="offres">
+      <h2 class="grand" data-vue data-titre><Lettres texte="Un devis clair" /><br /><Lettres texte="avant de" /><br /><Lettres texte="commencer" /></h2>
+      <p class="offres__intro" data-vue data-texte>Vous validez le prix. On commence ensuite.</p>
+      <Choix nom="offres" label="Type de client" options={Object.keys(offres)} />
+      {Object.entries(offres).map(([type, plans], i) => (
+        <ul class="plans" data-offre={type} hidden={i > 0} aria-label={type}>
+          {plans.map((p) => (
+            <li class:list={['plan', p.fort && 'plan--fort']}>
+              <div><h3>{p.nom}</h3><p class="plan__promesse">{p.promesse}</p><p class="plan__prix">{p.prix ?? 'Sur devis'}{p.par && <small>{p.par}</small>}</p><p class="plan__note">{p.note}</p><ul>{p.points.map((t) => <li>{t}</li>)}</ul></div>
+              <Bouton texte={p.action} href={mailto(p.nom)} clair={!p.fort} />
+            </li>
+          ))}
+        </ul>
+      ))}
+    </section>
+
+    <section class="fin" id="contact">
+      <h2 class="grand" data-vue data-titre><Lettres texte="Dites-nous" /><br /><Lettres texte="ce qui" /> <span class="crochet"><span class="sr">coince</span><span class="l" aria-hidden="true">(<span class="defile"><i>coince</i><b><i>coince</i><i>coince</i></b></span>)</span></span></h2>
+      <p data-vue data-texte>Quelques lignes suffisent : la machine, le problème, votre ville.</p>
+      <div class="fin__actions"><Bouton grand texte="Demander un devis" href={mailto('Demande de devis')} /><Bouton grand clair texte="Voir les services" href="#services" /></div>
+    </section>
+  </main>
+  <script>
+    import '../js/accueil.js'
+  </script>
+</Base>

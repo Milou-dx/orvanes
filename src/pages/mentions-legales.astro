@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro'
+import { societe } from '../contenu.js'
+---
+<Base titre="Mentions légales | Orvanes" description="Mentions légales du site Orvanes.">
+  <main id="contenu" class="document">
+    <h1>Mentions légales</h1>
+    <h2>Éditeur</h2>
+    <p>{societe.nom}, <mark>[forme juridique et capital à compléter]</mark><br />Siège : <mark>[adresse à compléter]</mark><br />SIREN : <mark>[à compléter]</mark>, TVA : <mark>[à compléter]</mark><br />Responsable de la publication : <mark>[nom à compléter]</mark><br />Contact : <a class="souligne" href={`mailto:${societe.mail}`}>{societe.mail}</a>, téléphone : <mark>[à compléter]</mark></p>
+    <h2>Hébergeur</h2>
+    <p><mark>[nom, adresse et téléphone de l'hébergeur à compléter]</mark></p>
+    <h2>Médiation</h2>
+    <p>Médiateur de la consommation pour les particuliers : <mark>[à compléter]</mark></p>
+  </main>
+</Base>

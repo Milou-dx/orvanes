@@ -1,0 +1,7 @@
+---
+const { href, texte, clair, grand, ...reste } = Astro.props
+---
+<a href={href} class:list={['bouton', clair && 'bouton--clair', grand && 'bouton--grand']} {...reste}>
+  <span class="bouton__peau" aria-hidden="true"></span>
+  <span class="bouton__cadre"><i aria-hidden="true">→</i><span>{texte}</span><i aria-hidden="true">→</i></span>
+</a>

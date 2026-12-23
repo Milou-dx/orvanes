@@ -1,0 +1,104 @@
+*, ::before, ::after { box-sizing: border-box }
+body, h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0 }
+ul, ol { list-style: none }
+a { color: inherit; text-decoration: none }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+img, svg, canvas { display: block; max-width: 100% }
+html { font-size: max(12px, 1.11111vw); background: var(--fond); color: var(--encre); -webkit-text-size-adjust: 100%; color-scheme: light }
+@media (width <= 1024px) { html { font-size: 16px } }
+@media (width < 390px) { html { font-size: max(12px, 4.10256vw) } }
+body { font: 600 var(--texte)/1.1 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip }
+::selection { color: var(--fond); background: var(--encre) }
+:focus-visible { outline: 2px solid currentColor; outline-offset: .2rem }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.evite { position: fixed; z-index: 300; top: 1rem; left: 1rem; padding: .75rem 1.25rem; background: var(--encre); color: var(--blanc); border-radius: var(--r-pilule); translate: 0 -200% }
+.evite:focus { translate: 0 }
+.grand { font-weight: 500; font-size: var(--h1); line-height: .9 }
+.souligne { text-decoration: underline; text-underline-position: from-font }
+.lenis.lenis-stopped { overflow: clip }
+
+.lien { display: inline-block; font-weight: 500; font-size: var(--label); line-height: 1; white-space: nowrap; position: relative }
+.lien__roule { display: flex; overflow: clip; overflow-clip-margin: .1em; clip-path: inset(-.15em -.15em -.2em) }
+.lien__roule span { transition: transform .5s var(--sortie) calc(var(--i) * 14ms); position: relative }
+.lien__roule span::before { content: attr(data-l) }
+.lien__roule span::after { content: attr(data-l); position: absolute; left: 0; top: 135% }
+
+.bouton { --h: 2.5rem; --tire-g: 0; --tire-d: 0; display: inline-flex; position: relative; isolation: isolate; flex: none; height: var(--h); font-weight: 500; font-size: var(--label); line-height: 1; white-space: nowrap; color: var(--blanc) }
+.bouton--grand { --h: 3.25rem; font-size: var(--texte) }
+.bouton__peau { position: absolute; z-index: -1; inset: 0 calc(var(--tire-d) * -1rem / 16) 0 calc(var(--tire-g) * -1rem / 16); border-radius: var(--r-pilule); background: var(--encre); transform: scaleY(calc(1 - (var(--tire-g) + var(--tire-d)) * .003)) }
+.bouton__peau::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--voile); opacity: 0; transition: opacity .4s var(--sortie) }
+.bouton__cadre { flex: 1; display: flex; align-items: center; justify-content: center; gap: .625rem; padding: 0 1.375rem; overflow: hidden; border-radius: var(--r-pilule) }
+.bouton--grand .bouton__cadre { padding: 0 1.75rem }
+.bouton__cadre > * { font-style: normal; transition: transform .6s var(--sortie), opacity .4s var(--sortie) }
+.bouton__cadre i:first-child { position: absolute; opacity: 0; transform: translateX(-3em); left: 1.375rem }
+.bouton--clair { color: var(--encre) }
+.bouton--clair .bouton__peau { background: var(--verre); border: 1px solid var(--filet); backdrop-filter: blur(.625rem) }
+@media (hover: hover) {
+  .lien:hover .lien__roule span { transform: translateY(-135%) }
+  .bouton:hover .bouton__peau::after { opacity: 1 }
+  .bouton--clair:hover .bouton__peau::after { opacity: .25 }
+  .bouton:hover .bouton__cadre i:first-child { opacity: 1; transform: none }
+  .bouton:hover .bouton__cadre span { transform: translateX(1.55em) }
+  .bouton:hover .bouton__cadre i:last-child { opacity: 0; transform: translateX(3em) }
+}
+
+.choix { display: inline-flex; gap: .125rem; padding: .25rem; position: relative; border-radius: var(--r-pilule); background: var(--blanc); box-shadow: var(--ombre) }
+.choix__pastille { position: absolute; top: .25rem; bottom: .25rem; left: 0; width: var(--w, 0); transform: translateX(var(--x, 0)); border-radius: var(--r-pilule); background: var(--encre); transition: transform .5s var(--sortie), width .5s var(--sortie) }
+.choix button { position: relative; padding: .5rem .875rem; border-radius: var(--r-pilule); font-weight: 500; font-size: var(--label); line-height: 1; white-space: nowrap; color: var(--gris); transition: color .3s }
+.choix button[aria-pressed='true'] { color: var(--blanc) }
+.choix button:focus-visible { outline-color: var(--encre) }
+.choix--grand { gap: .25rem; padding: .375rem }
+.choix--grand .choix__pastille { top: .375rem; bottom: .375rem }
+.choix--grand button { height: 3.625rem; padding: 0 1.25rem; font-size: var(--commande); color: var(--encre) }
+@media (width < 800px), (width <= 1024px) and (height < 600px) {
+  .choix--grand { gap: .125rem; padding: .25rem }
+  .choix--grand .choix__pastille { top: .25rem; bottom: .25rem }
+  .choix--grand button { height: 1.9375rem; padding: 0 .8125rem; font-size: var(--label) }
+}
+
+.nav { --haut: 1.25rem; position: fixed; z-index: 100; top: var(--haut); left: var(--marge); right: var(--marge); pointer-events: none }
+@media (width <= 1024px) { .nav { --haut: 1.5rem } }
+@media (width <= 640px) and (aspect-ratio <= 1) { .nav { --haut: 1rem } }
+.nav__barre { pointer-events: auto; position: relative; z-index: 1; height: 3.5rem; padding: 0 .5rem 0 1.375rem; display: flex; align-items: center; justify-content: space-between; border-radius: var(--r-pilule); background: var(--verre); border: 1px solid var(--filet); backdrop-filter: blur(.625rem); transition: transform .45s var(--sortie) }
+.nav--cachee .nav__barre:not(:has(:focus-visible)) { transform: translateY(calc(-100% - var(--haut))) }
+.nav__logo { display: flex; align-items: center; gap: .3rem; font-weight: 700; font-size: 1.1875rem; letter-spacing: -.03em; text-transform: lowercase }
+.nav__logo svg { width: 1.375rem; height: 1.375rem }
+.nav__liens { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; gap: 1.75rem }
+.nav__droite { display: flex; align-items: center; gap: 1.25rem }
+.nav__menu { display: none; position: relative; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--verre); border: 1px solid var(--filet) }
+.nav__menu span { position: absolute; top: 50%; left: 50%; width: 1rem; height: 1.5px; margin: -.75px 0 0 -.5rem; background: var(--encre); transform: translateY(-.203rem); transition: transform .2s var(--sortie) }
+.nav__menu span + span { transform: translateY(.203rem) }
+.nav__menu[aria-expanded='true'] span { transform: rotate(45deg) }
+.nav__menu[aria-expanded='true'] span + span { transform: rotate(-45deg) }
+.menu { pointer-events: auto; position: absolute; top: calc(100% + .5rem); left: 0; right: 0; max-height: calc(100svh - 7rem); overflow: auto; padding: 2rem 2rem 3rem; display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; border-radius: var(--r-xl); background: rgba(255, 255, 255, .8); border: 1px solid var(--filet); backdrop-filter: blur(1.25rem); font-weight: 500; font-size: var(--h2); line-height: 1 }
+.menu[hidden] { display: none }
+.menu hr { align-self: stretch; border: 0; height: 1px; margin: 0; background: var(--filet) }
+.menu__petit { font-size: var(--label) }
+@media (width <= 1024px) { .nav__liens { display: none } .nav__menu { display: block } .nav__droite { gap: .75rem } }
+@media (width <= 640px) and (aspect-ratio <= 1) { .nav__barre { padding-left: 1rem } .nav__ecrire, .nav .bouton__cadre i { display: none } .nav .bouton__cadre { padding: 0 1.125rem } .nav .bouton:hover .bouton__cadre span { transform: none } .nav__droite { gap: .5rem } .menu { padding: 1.375rem; gap: 1rem } }
+
+.pied { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 4rem; padding: 4rem var(--marge) 2rem; background: var(--noir); color: var(--fond); font-weight: 500; line-height: 1 }
+.pied__haut { display: flex; gap: 1.25rem; padding-bottom: 2rem }
+.pied__marque { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem }
+.pied__phrase { font-size: var(--h2); white-space: nowrap }
+.pied__liens { flex: 1; display: flex; gap: 1.25rem; padding-top: .5rem }
+.pied__liens div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .625rem }
+.pied__liens h2 { font-size: var(--label); font-weight: 500; color: var(--gris-noir) }
+.pied__liens a:hover, .pied__bas a:hover { text-decoration: underline }
+.pied__signe { display: flex; align-items: center; justify-content: space-between }
+.pied__signe > svg:first-child { width: 22.6% }
+.pied__signe > svg:last-child { width: 72.6%; overflow: visible; fill: var(--fond); font-weight: 700; font-size: 290px }
+.pied__bas { display: flex; justify-content: space-between; font-size: var(--label); color: var(--gris-noir) }
+.pied__bas a { color: var(--fond) }
+@media (width <= 1024px) { .pied { padding-top: 3rem } .pied__haut { flex-direction: column; gap: 3rem; padding-bottom: 0 } .pied__liens div { gap: .875rem } }
+@media (width <= 640px) and (aspect-ratio <= 1) { .pied { gap: 3rem } .pied__liens { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem .75rem } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important } }
+
+.document { max-width: 46rem; margin: 0 auto; padding: 9rem var(--marge) 6rem; font-weight: 450; line-height: 1.5; font-size: 1.0625rem }
+.document h1 { font-weight: 500; font-size: var(--h2); line-height: 1; margin-bottom: 2.5rem }
+.document h2 { font-weight: 600; font-size: 1.3125rem; line-height: 1.2; margin: 2rem 0 .5rem }
+.document mark { background: #ffe08a; padding: 0 .25em }
+.perdu { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; padding: 6rem var(--marge); text-align: center; overflow: clip }
+.perdu__film { display: flex; gap: .5rem }
+.perdu__film img, .perdu__film i { width: 6.625rem; height: 9.375rem; object-fit: cover; border-radius: var(--r-s); flex: none }
+.perdu__film i { border: 1px dashed var(--encre) }

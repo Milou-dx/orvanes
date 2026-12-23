@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { extname } from 'node:path'
+import { chromium } from 'playwright'
+import { ouvrir } from './navigateur.mjs'
+import { milieu, S } from '../src/js/temps.js'
+
+// Sert dist/ (npm run build d'abord).
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' }
+const serveur = createServer(async (q, r) => {
+  const chemin = new URL(q.url, 'http://x').pathname
+  const fichier = extname(chemin) ? chemin : chemin.replace(/\/?$/, '/index.html')
+  try { const d = await readFile(new URL('../dist' + fichier, import.meta.url)); r.writeHead(200, { 'content-type': TYPES[extname(fichier)] ?? '' }).end(d) } catch { r.writeHead(404).end() }
+})
+await new Promise((ok) => serveur.listen(0, ok))
+const url = `http://localhost:${serveur.address().port}/`
+const nav = await chromium.launch()
+let echecs = 0
+const t = async (nom, fn) => { try { await fn(); console.log('ok', nom) } catch (e) { echecs++; console.log('KO', nom, '\n  ', e.message.split('\n')[0]) } }
+const bureau = { width: 1440, height: 900 }, mobile = { width: 390, height: 844 }
+const sansScene = { gl: false }
+const pret = (page, ms = 900) => page.waitForTimeout(ms)
+
+await Promise.all([
+  t('sans carte graphique, le site bascule sur les images et reste complet', async () => {
+    const { page, erreurs } = await ouvrir(nav, url, bureau, sansScene)
+    assert(await page.evaluate(() => document.documentElement.classList.contains('sans-3d')))
+    await page.evaluate(() => window.__aller(4.6)); await pret(page)
+    assert(await page.locator('.mur__fixe').isVisible())
+    assert.deepEqual(erreurs, [])
+  }),
+  t('la 3D démarre sans erreur', async () => {
+    const { page, erreurs } = await ouvrir(nav, url, { width: 640, height: 400 })
+    assert(!(await page.evaluate(() => document.documentElement.classList.contains('sans-3d'))))
+    await page.evaluate(() => window.__aller(31.5)); await pret(page)
+    await page.evaluate(() => window.__aller(45)); await pret(page)
+    assert.deepEqual(erreurs, [])
+  }),
+  t('un clic sur un service y amène le récit', async () => {
+    const { page } = await ouvrir(nav, url, bureau, sansScene)
+    await page.evaluate((p) => window.__aller(p), milieu(S.services, 7, 0)); await pret(page, 1500)
+    await page.locator('.services li button').nth(4).click(); await pret(page, 2600)
+    assert.equal(await page.locator('.services li.oui .sr').innerText().then((s) => s.trim()), 'Wi-Fi maison')
+    assert.match(await page.locator('.services__detail').innerText(), /répéteurs/)
+  }),
+  t('le menu mène à une scène épinglée', async () => {
+    const { page } = await ouvrir(nav, url, bureau, sansScene)
+    await page.locator('.nav__liens a').nth(2).click(); await pret(page, 3000)
+    assert(await page.locator('#entreprises').evaluate((e) => e.classList.contains('joue')))
+  }),
+  t('une adresse avec ancre ouvre la bonne scène', async () => {
+    const { page } = await ouvrir(nav, url + '#montage', bureau, sansScene)
+    assert(await page.locator('#montage').evaluate((e) => e.classList.contains('joue')))
+  }),
+  t('le réglage Wi-Fi et la couleur du boîtier répondent au clic', async () => {
+    const { page } = await ouvrir(nav, url, bureau, sansScene)
+    await page.evaluate(() => window.__aller(31.8)); await pret(page)
+    await page.getByRole('button', { name: 'Câble', exact: true }).click()
+    assert.equal(await page.locator('.wifi output').innerText(), '100 %')
+    await page.evaluate(() => window.__aller(25)); await pret(page)
+    await page.getByRole('button', { name: 'Violet' }).click()
+    assert.equal(await page.locator('.montage__panneau').evaluate((e) => e.style.getPropertyValue('--boitier')), '#6a3fd0')
+  }),
+  t('les offres changent entre particuliers et entreprises', async () => {
+    const { page } = await ouvrir(nav, url, bureau, sansScene)
+    await page.locator('[data-choix=offres] button').nth(1).evaluate((b) => b.click())
+    assert.equal(await page.locator('.plans:not([hidden]) h3').last().innerText(), 'Forfait de maintenance')
+  }),
+  t('mouvement réduit : tout se lit sans animation ni scène', async () => {
+    const { page, erreurs } = await ouvrir(nav, url, bureau, { gl: false, reducedMotion: 'reduce' })
+    assert(!(await page.evaluate(() => document.documentElement.classList.contains('vif'))))
+    for (const q of ['.hero h1', '.services li:last-child button', '.montage__suite', '.pro__services', '.web h2']) assert(await page.locator(q).isVisible(), q)
+    assert.deepEqual(erreurs, [])
+  }),
+  t('mobile : menu, Échap, et rien ne déborde en largeur', async () => {
+    const { page } = await ouvrir(nav, url, mobile, sansScene)
+    await page.locator('.nav__menu').click()
+    assert(await page.locator('#menu').isVisible())
+    await page.keyboard.press('Escape')
+    assert(!(await page.locator('#menu').isVisible()))
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
+  }),
+  t('chaque lien interne existe', async () => {
+    const { page } = await ouvrir(nav, url, bureau, sansScene)
+    const liens = await page.$$eval('a[href]', (a) => [...new Set(a.map((x) => x.getAttribute('href')))])
+    for (const l of liens) {
+      if (l.startsWith('#')) assert(await page.locator(l).count(), l)
+      else if (l.startsWith('/')) assert.equal((await fetch(new URL(l, url))).status, 200, l)
+    }
+  }),
+])
+await nav.close()
+serveur.close()
+process.exit(echecs ? 1 : 0)

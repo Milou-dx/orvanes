@@ -1,0 +1,6 @@
+---
+// Titre découpé en lettres pour l'apparition ; le texte complet reste lisible par les lecteurs d'écran.
+const { texte, fleche } = Astro.props
+const mots = texte.split(' ')
+---
+<span class="sr">{texte}{' '}</span><span aria-hidden="true">{fleche && <Fragment><span class="l">→</span>{' '}</Fragment>}{mots.map((m, i) => <Fragment>{i > 0 && ' '}<span class="mot">{[...m].map((c) => <span class="l">{c}</span>)}</span></Fragment>)}</span>

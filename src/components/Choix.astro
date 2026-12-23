@@ -1,0 +1,8 @@
+---
+// Pastille coulissante : le JS pose --x et --w sur le bouton actif.
+const { options, nom, label, grand, actif = 0, class: c } = Astro.props
+---
+<div class:list={['choix', grand && 'choix--grand', c]} role="group" aria-label={label} data-choix={nom}>
+  <span class="choix__pastille" aria-hidden="true"></span>
+  {options.map((o, i) => <button type="button" aria-pressed={String(i === actif)}>{o}</button>)}
+</div>

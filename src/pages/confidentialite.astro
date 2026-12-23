@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro'
+import { societe } from '../contenu.js'
+---
+<Base titre="Confidentialité | Orvanes" description="Ce que le site Orvanes fait de vos données.">
+  <main id="contenu" class="document">
+    <h1>Confidentialité</h1>
+    <h2>Sur ce site</h2>
+    <p>Aucun cookie, aucune mesure d'audience, aucun formulaire. Les polices et les images sont servies par le site lui-même.</p>
+    <h2>Quand vous nous écrivez</h2>
+    <p>Votre message et votre adresse servent à vous répondre et à préparer votre devis. Durée de conservation : <mark>[à compléter]</mark>.</p>
+    <h2>Vos droits</h2>
+    <p>Vous pouvez demander à consulter, corriger ou effacer vos données : <a class="souligne" href={`mailto:${societe.mail}`}>{societe.mail}</a>. Vous pouvez aussi saisir la CNIL.</p>
+  </main>
+</Base>

@@ -1,0 +1,5 @@
+---
+const { href, texte, class: c, ...reste } = Astro.props
+const lettres = [...texte]
+---
+<a href={href} class:list={['lien', c]} {...reste}><span class="sr">{texte}</span><span class="lien__roule" aria-hidden="true">{lettres.map((l, i) => <span data-l={l === ' ' ? '\u00a0' : l} style={`--i:${i}`}></span>)}</span></a>

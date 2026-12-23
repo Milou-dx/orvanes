@@ -1,0 +1,22 @@
+---
+// PC éclaté puis assemblé : chaque pièce porte sa position éclatée (--dx, --dy) et son ordre (--n).
+const ailettes = Array.from({ length: 7 }, (_, k) => k * (360 / 7))
+---
+<svg class="tour" viewBox="0 0 755 698" role="img" aria-label="Un PC dont les pièces s’assemblent dans le boîtier">
+  <defs>
+    <linearGradient id="t-metal" x2="0" y2="1"><stop stop-color="#5a5a62" /><stop offset="1" stop-color="#2a2a2f" /></linearGradient>
+    <g id="t-vent"><circle r="46" fill="#0b0b0d" stroke="#4a4a52" stroke-width="3" />{ailettes.map((a) => <path d="M0-8C18-14 34-26 27-41 10-43-7-33 0-8Z" fill="#3c3c44" transform={`rotate(${a})`} />)}<circle r="10" fill="#77777f" /></g>
+  </defs>
+  <g class="tour__zoom">
+    <g class="piece piece--caisse"><rect x="222" y="84" width="330" height="520" rx="26" class="tour__peau" /><rect x="244" y="106" width="286" height="476" rx="12" fill="#0c0c0e" /><rect x="250" y="604" width="60" height="12" rx="5" class="tour__peau" /><rect x="464" y="604" width="60" height="12" rx="5" class="tour__peau" /></g>
+    <g class="piece" style="--dx:-205;--dy:-34;--n:0"><rect x="262" y="124" width="200" height="262" rx="6" fill="#20302b" /><path d="M276 330h90M276 344h120M276 358h70M440 150v90M448 150v120" stroke="#476b5e" stroke-width="3" /><rect x="312" y="170" width="78" height="78" rx="5" fill="#a9adb3" /><rect x="272" y="138" width="24" height="96" rx="4" fill="url(#t-metal)" /></g>
+    <g class="piece" style="--dx:228;--dy:-54;--n:1"><rect x="410" y="142" width="12" height="118" rx="3" fill="#d22a26" /><rect x="428" y="142" width="12" height="118" rx="3" fill="#d22a26" /></g>
+    <g class="piece" style="--dx:-196;--dy:210;--n:2"><rect x="276" y="266" width="96" height="24" rx="4" fill="#111114" stroke="#5c5c64" /><path d="M286 278h50" stroke="#d9a441" stroke-width="4" /></g>
+    <g class="piece" style="--dx:236;--dy:84;--n:3"><rect x="296" y="154" width="110" height="110" rx="12" fill="url(#t-metal)" /><g transform="translate(351 209)"><use href="#t-vent" class="tour__tourne" /></g></g>
+    <g class="piece" style="--dx:-212;--dy:128;--n:4"><rect x="258" y="312" width="262" height="86" rx="12" fill="url(#t-metal)" /><g transform="translate(322 355) scale(.78)"><use href="#t-vent" class="tour__tourne" /></g><g transform="translate(410 355) scale(.78)"><use href="#t-vent" class="tour__tourne" /></g><path d="M462 336h44M462 350h44M462 364h44" stroke="#1a1a1d" stroke-width="5" /></g>
+    <g class="piece" style="--dx:206;--dy:88;--n:5"><rect x="258" y="478" width="168" height="92" rx="8" fill="#26262b" /><path d="M276 500h132M276 514h132M276 528h132M276 542h132" stroke="#0c0c0e" stroke-width="6" /></g>
+    <g class="piece" style="--dx:0;--dy:36;--n:6"><path class="tour__cable" d="M426 512C500 512 506 440 470 420S440 300 452 268M400 478C400 440 380 430 380 400" /></g>
+    <rect class="tour__vitre" x="244" y="106" width="286" height="476" rx="12" />
+    <circle class="tour__voyant" cx="536" cy="128" r="4" />
+  </g>
+</svg>

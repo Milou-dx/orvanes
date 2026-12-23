@@ -1,0 +1,56 @@
+---
+import '@fontsource-variable/inter-tight'
+import '../styles/tokens.css'
+import '../styles/base.css'
+import Lien from '../components/Lien.astro'
+import Bouton from '../components/Bouton.astro'
+import Marque from '../components/Marque.astro'
+import { menu, mailto, societe } from '../contenu.js'
+const { titre, description, accueil } = Astro.props
+const vers = (h) => (accueil ? h : '/' + h)
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titre}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#f5f5f7" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <slot name="tete" />
+  </head>
+  <body>
+    <a class="evite" href="#contenu">Aller au contenu</a>
+    <header class="nav">
+      <div class="nav__barre">
+        <a class="nav__logo" href="/" aria-label={`${societe.nom}, accueil`}><Marque width="22" height="22" /><span>{societe.nom}</span></a>
+        <nav class="nav__liens" aria-label="Sections">{menu.map(([t, h]) => <Lien texte={t} href={vers(h)} />)}</nav>
+        <div class="nav__droite">
+          <Lien texte="Écrire" href={mailto('Question')} class="nav__ecrire" />
+          <Bouton texte="Demander un devis" href={mailto('Demande de devis')} />
+          <button type="button" class="nav__menu" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span><span></span></button>
+        </div>
+      </div>
+      <div class="menu" id="menu" hidden>{menu.map(([t, h]) => <a href={vers(h)}>{t}</a>)}<hr /><a class="menu__petit" href={mailto('Question')}>Écrire</a></div>
+    </header>
+    <slot />
+    <footer class="pied">
+      <div class="pied__haut">
+        <div class="pied__marque"><p class="pied__phrase">Votre informatique,<br />sans la galère</p><a href={mailto('Question')} class="souligne">{societe.mail}</a></div>
+        <nav class="pied__liens" aria-label="Pied de page">
+          <div><h2>Particuliers</h2><a href={vers('#services')}>Dépannage</a><a href={vers('#montage')}>Montage PC</a><a href={vers('#wifi')}>Wi-Fi</a></div>
+          <div><h2>Entreprises</h2><a href={vers('#entreprises')}>Maintenance</a><a href={vers('#web')}>Sites et outils</a><a href={vers('#offres')}>Offres</a></div>
+          <div><h2>Légal</h2><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a></div>
+        </nav>
+      </div>
+      <div class="pied__signe" aria-hidden="true"><Marque clair /><svg viewBox="0 0 1000 268"><text x="-8" y="208" textLength="1004" lengthAdjust="spacingAndGlyphs">orvanes</text></svg></div>
+      <div class="pied__bas"><span>© 2026 {societe.nom}</span><a href="#contenu" class="souligne">Revenir en haut</a></div>
+    </footer>
+    <script>
+      import '../js/nav.js'
+    </script>
+  </body>
+</html>

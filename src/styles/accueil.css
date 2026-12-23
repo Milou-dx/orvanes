@@ -1,0 +1,335 @@
+.scene { position: fixed; z-index: -1; background: var(--fond); inset: 0; width: 100%; height: 100%; pointer-events: none; display: none }
+.sans-3d .scene { display: none !important }
+.chargeur, .regle, .reglette { display: none }
+.hero, .mur, .services, .slogan, .montage, .wifi, .pro, .distance, .web { position: relative }
+.mot { white-space: nowrap; display: inline-block }
+.l { display: inline-block }
+
+/* Mot qui défile entre parenthèses */
+.crochet { white-space: nowrap }
+.defile { display: inline-block; position: relative; clip-path: inset(-.5em 0) }
+.defile > i { visibility: hidden }
+.defile i { font-style: normal }
+.defile b { position: absolute; top: 0; left: 0; display: flex; font-weight: inherit; animation: defile 3s linear infinite }
+.defile b i { padding-right: .25em }
+@keyframes defile { to { transform: translateX(-50%) } }
+
+/* 1. Accueil */
+.hero { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2.5rem; padding: 8.0625rem var(--marge) 1.5625rem }
+.hero__titre { width: 100%; display: flex; justify-content: space-between; font-weight: 500; font-size: var(--h1); line-height: .9; padding: 0 .1875rem 0 .125rem }
+.hero__titre > span:first-child { width: 4.6em }
+.hero__titre > span:last-child { width: 4.9em; text-align: right }
+.hero__textes { --pas: 13.875rem; display: flex; flex-direction: column; gap: .75rem }
+.hero__textes p { max-width: 17.375rem }
+.hero__textes p:nth-child(2) { margin-left: var(--pas) }
+.hero__textes p:nth-child(3) { margin-left: calc(var(--pas) * 2) }
+@media (width <= 1024px) { .hero { padding-top: 8.5rem; padding-bottom: 3rem } .hero__titre { flex-direction: column; gap: .5rem; padding: 0 } .hero__titre > span:last-child { align-self: flex-end } .hero__textes { --pas: 12.5rem } }
+@media (width <= 640px) and (aspect-ratio <= 1) { .hero { padding-top: 6.5rem; padding-bottom: 2rem } .hero__textes { --pas: 6.625rem } .hero__textes p { max-width: 14.75rem } }
+
+/* 2. Mur d'affiches */
+.mur { min-height: 100svh; display: flex; align-items: center; overflow: hidden }
+.mur__texte { margin-left: var(--col7); display: flex; flex-direction: column; align-items: flex-start; gap: 3.25rem }
+.mur__texte h2 { max-width: 5em; margin-bottom: -.75rem }
+.mur__copie { display: flex; flex-direction: column; gap: .75rem }
+.mur__copie p { max-width: 16rem }
+.mur__copie p + p { margin-left: 13.8125rem }
+.mur__fixe { position: absolute; top: 50%; left: -7rem; width: 58rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; transform: translateY(-50%) rotate(-28deg) skewX(12deg) }
+.mur__fixe img { border-radius: var(--r-carte); width: 100%; height: auto }
+.mur::before { content: ''; position: absolute; z-index: 0; inset: 0 0 0 44.375rem; background: var(--fond) }
+.vif:not(.sans-3d) .mur::before { content: none }
+.mur__texte { position: relative }
+@media (width <= 1024px) {
+  .mur { align-items: flex-end; padding-bottom: 4rem }
+  .mur__texte { margin: 0 var(--marge); gap: 2.5rem } .mur__texte h2 { max-width: none }
+  .mur::before { inset: 52% 0 0 }
+  .mur__fixe { top: 22%; width: 120% }
+}
+@media (width <= 640px) and (aspect-ratio <= 1) { .mur { padding-bottom: 2rem } .mur__texte { gap: 1.75rem } .mur__copie p { max-width: 13.75rem } .mur__copie p + p { margin-left: 8.625rem } }
+
+/* 3. Services */
+.services { min-height: 100svh; display: flex; align-items: center; padding: 2rem var(--marge) 1.25rem; font-weight: 500; font-size: clamp(5rem, (100svh - 3.25rem) / 6.9, 6.25rem); line-height: .9 }
+.services__liste { display: flex; gap: .625rem; position: relative }
+.services ul { display: flex; flex-direction: column; gap: .1em }
+.services__rangs { position: relative }
+.services li button { display: block; text-align: left; white-space: nowrap }
+.services li p { font-size: var(--texte); font-weight: 600; line-height: 1.1; margin: .5rem 0 1.5rem; max-width: 24rem }
+.services__fleche { display: none }
+.services__fixe { position: absolute; inset: 0 0 0 var(--col7) }
+.services__fixe img { position: absolute; width: 6.5rem; height: auto; border-radius: var(--r-carte) }
+.services__fixe img:nth-child(1) { left: 34%; top: 12% } .services__fixe img:nth-child(2) { left: 58%; top: 15%; width: 8.5rem } .services__fixe img:nth-child(3) { left: 86%; top: 12% }
+.services__fixe img:nth-child(4) { left: 34%; top: 35% } .services__fixe img:nth-child(5) { left: 76%; top: 42% } .services__fixe img:nth-child(6) { left: 0; top: 60% }
+.services__fixe img:nth-child(7) { left: 28%; top: 68%; width: 5rem } .services__fixe img:nth-child(8) { left: 52%; top: 62%; width: 8rem } .services__fixe img:nth-child(9) { left: 84%; top: 70% }
+
+/* 4. Slogan */
+.slogan { padding: 6rem var(--marge) }
+
+/* 5. Montage */
+.montage { min-height: 100svh; padding: 4rem var(--marge); --larg: min(7 * (100% - 2 * var(--marge) - 11 * var(--gouttiere)) / 12 + 6 * var(--gouttiere), max(20.6875rem, (100svh - 4.375rem) * 755 / 698)) }
+.montage__panneau { position: relative; width: 47.1875rem; max-width: 100%; aspect-ratio: 755 / 698; background: var(--panneau); border-radius: 1.25rem; overflow: hidden }
+.tour { width: 100%; height: 100% }
+.tour__peau { fill: var(--boitier, #17171a); stroke: rgba(255, 255, 255, .16); transition: fill .6s var(--sortie) }
+.tour__vitre { fill: rgba(170, 200, 255, .06); stroke: rgba(255, 255, 255, .1) }
+.tour__tourne { transform-box: fill-box; transform-origin: center }
+.tourne .tour__tourne { animation: tourne 1.1s linear infinite }
+@keyframes tourne { to { rotate: 360deg } }
+.tour__cable { fill: none; stroke: #111; stroke-width: 7 }
+.tour__voyant { fill: #6ee787; opacity: calc(.15 + var(--test, 1)) }
+.tour__zoom { transform-origin: 50% 50%; transform: scale(var(--zoom, 1)) }
+.piece { --m: clamp(0, var(--pose, 1) * 2.2 - var(--n, 0) * .2, 1); transform: translate(calc(var(--dx, 0) * (1 - var(--m)) * 1px), calc(var(--dy, 0) * (1 - var(--m)) * 1px)) }
+.piece--caisse { --m: 1 }
+.montage__test { position: absolute; left: 1.25rem; right: 1.25rem; bottom: 1.25rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; font-weight: 500; font-size: var(--label); line-height: 1; opacity: var(--test, 1); transform: translateY(calc((1 - var(--test, 1)) * 2rem)) }
+.montage__test span { padding: .625rem 1rem; border-radius: var(--r-pilule); background: var(--blanc) }
+.montage__test b { font-weight: 600; margin-left: .35em }
+.montage li { padding: 1.25rem; display: flex; flex-direction: column; align-items: flex-start; gap: .75rem }
+.montage li > button { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; text-align: left }
+.montage li i { font-style: normal; font-weight: 500; font-size: var(--label); line-height: 1; padding: .25rem .75rem; border: 1px solid var(--encre); border-radius: var(--r-pilule) }
+.montage li b { font-weight: 500; font-size: var(--h3); line-height: 1; max-width: 16rem }
+.montage li p { max-width: 16rem; color: var(--encre-80) }
+.couleurs { display: flex; gap: .625rem; margin-top: .5rem }
+.couleurs button { width: 2.25rem; height: 2.25rem; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--filet) }
+.couleurs button[aria-pressed='true'] { outline: .125rem solid var(--encre); outline-offset: .125rem }
+.montage__suite { font-weight: 500; font-size: var(--h2); line-height: 1; display: flex; flex-direction: column; margin-top: 3rem }
+
+/* 6. Wi-Fi */
+.wifi { min-height: 100svh; color: var(--blanc); overflow: hidden }
+.wifi__fixe { position: absolute; inset: 0; background: linear-gradient(#0006, #0000 40% 60%, #0008), url(/affiches/5.webp) center / cover }
+.wifi h2 { position: absolute; top: 3.75rem; left: calc(var(--marge) - .1875rem) }
+.wifi__reglages { position: absolute; bottom: 3.75rem; left: var(--marge); display: flex; align-items: center; gap: 1.375rem }
+.wifi__signal { position: relative; width: 17.6875rem; height: 4.25rem; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; border-radius: var(--r-pilule); background: var(--blanc); color: var(--encre); box-shadow: var(--ombre-s); overflow: hidden; font-weight: 500; font-size: var(--commande) }
+.wifi__signal i { position: absolute; top: .4375rem; bottom: .4375rem; left: .4375rem; width: calc((100% - .875rem) * var(--plein, .28)); border-radius: var(--r-pilule); background: var(--champ); transition: width .6s var(--sortie) }
+.wifi__signal span, .wifi__signal output { position: relative }
+.wifi__signal output { font-size: 1.3125rem; font-weight: 600; font-variant-numeric: tabular-nums }
+@media (width <= 1024px) { .wifi h2 { top: 3rem; left: var(--marge) } .wifi__reglages { bottom: 3rem } }
+@media (width < 800px), (width <= 1024px) and (height < 600px) { .wifi__signal { width: 10rem; height: 2.4375rem; padding: 0 .8125rem; font-size: var(--label) } .wifi__signal i { top: .1875rem; bottom: .1875rem; left: .1875rem; width: calc((100% - .375rem) * var(--plein, .28)) } .wifi__signal output { font-size: .75rem } }
+@media (width <= 640px) and (aspect-ratio <= 1) { .wifi h2 { top: 2.5rem } .wifi__reglages { flex-direction: column; align-items: flex-start; gap: .5rem; bottom: 2rem } }
+
+/* 7. Entreprises */
+.pro { padding: 4rem var(--marge) }
+.pro__mots > p { max-width: 16rem; margin-top: 1rem }
+.pro__bulles { display: none }
+.pro__services { margin-top: 2rem; line-height: 1.6; font-weight: 500 }
+.fil { width: 21.25rem; max-width: 100%; margin: 2rem 0; border: 1px solid var(--filet); border-radius: var(--r-xl); background: var(--blanc); box-shadow: var(--ombre); overflow: hidden; font-weight: 500; font-size: var(--label); line-height: 1 }
+.fil__tete { height: 3.6875rem; padding: 0 1.125rem; display: flex; align-items: center; gap: .375rem; border-bottom: 1px solid var(--filet) }
+.fil__tete b { font-weight: 500 } .fil__tete i { font-style: normal; opacity: .4 } .fil__tete em { font-style: normal; margin-left: auto; color: var(--gris) }
+.fil li { padding: 1rem 1.125rem; position: relative }
+.fil__dit { width: fit-content; margin-left: auto; padding: .625rem .875rem; border-radius: var(--r-pilule); background: var(--encre); color: var(--blanc); white-space: nowrap }
+.fil__outil { position: relative; height: 2.75rem; margin: 1rem 0; padding: .25rem 0 0 3.375rem; display: flex; flex-direction: column; gap: .35rem; color: var(--gris); white-space: nowrap }
+.fil__outil img { position: absolute; left: 0; top: 0; width: 2.75rem; height: 2.75rem; object-fit: cover; border-radius: var(--r-s) }
+.fil__saisie { display: none }
+.parc { container-type: inline-size; position: relative; width: 54.25rem; max-width: 100%; aspect-ratio: 1.6; border-radius: 1.25rem; background: var(--blanc); border: 1px solid var(--filet); box-shadow: var(--ombre); overflow: clip; font-weight: 500; line-height: 1.1 }
+.parc > * { position: absolute; font-size: 1.72cqw }
+.parc h3 { font-weight: 600; font-size: 1em }
+.parc__haut { inset: 0 0 auto; height: 8cqw; padding: 0 2cqw; display: flex; align-items: center; gap: .5em; border-bottom: 1px solid var(--filet) }
+.parc__haut svg { width: 1.6em } .parc__haut span { margin-left: 13cqw; color: var(--gris) } .parc__haut em { margin-left: auto; font-style: normal; color: var(--gris) }
+.parc__menu { top: 10cqw; left: 1.4cqw; width: 17cqw }
+.parc__menu li { padding: .8em; border-radius: .6em; transition: background .4s, color .4s; color: var(--gris) }
+.parc__menu .oui { background: var(--encre); color: var(--blanc) }
+.parc__vues { top: 8cqw; bottom: 0; left: 20cqw; right: 24cqw; background: var(--champ) }
+.parc__vues > div { position: absolute; inset: 0; padding: 3cqw }
+.parc__vues > div + div { opacity: 0 }
+.parc__vues h3 { font-size: 3.4cqw; font-weight: 500; letter-spacing: -.02em }
+.parc__vues p { color: var(--gris); margin: .5em 0 2cqw }
+.parc__vues li { display: grid; grid-template-columns: 1.4fr 1.1fr auto; gap: 1em; align-items: center; padding: .9em 1.1em; margin-bottom: .45em; border-radius: .8em; background: var(--blanc) }
+.parc__vues li b { font-weight: 600 } .parc__vues li span { color: var(--gris) }
+.parc__vues li em { font-style: normal; padding: .35em .8em; border-radius: 9em; background: var(--champ) }
+.parc__vues li:nth-child(2) em { background: var(--encre); color: var(--blanc) }
+.parc__cote { top: 11cqw; right: 2.2cqw; width: 19.6cqw; display: grid; gap: 1.2cqw }
+.parc__cote div { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8cqw; margin-bottom: 2cqw }
+.parc__cote i { aspect-ratio: 1.3; border-radius: .5cqw; background: var(--bord); box-shadow: inset 0 -.7cqw var(--encre) }
+.parc__cote .baies { grid-template-columns: 1fr } .parc__cote .baies i { aspect-ratio: auto; height: 2.6cqw; background: radial-gradient(circle at 92% 50%, #35b558 .45cqw, #0000 .5cqw), var(--encre); box-shadow: none }
+.parc__avis, .parc__main { display: none }
+
+/* 8. Distance, 9. Web */
+.distance, .web { padding: 4rem var(--marge) }
+.distance__copie, .web__copie { display: flex; flex-direction: column; gap: .875rem; margin-top: 2rem; max-width: 18.75rem }
+.web__formes { display: none }
+.web .choix { max-width: 100%; margin-top: 2rem }
+
+/* Offres */
+.offres { position: relative; padding: 2rem var(--marge) 4rem; display: flex; flex-direction: column; align-items: center; gap: 2.25rem; text-align: center }
+.offres__intro { width: 18.75rem }
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; width: 100%; text-align: left }
+.plans[hidden] { display: none }
+.plan { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 2.25rem; min-height: 41.8125rem; padding: 1.75rem; border: 1px solid var(--filet); border-radius: var(--r-xl); background: var(--blanc) }
+.plan--fort { border: 1.5px solid var(--encre) }
+.plan > div { width: 100% }
+.plan h3 { font-weight: 500; font-size: var(--label); line-height: 1; margin-bottom: 1rem }
+.plan__promesse { font-weight: 500; font-size: var(--h2); line-height: 1; min-height: 2em }
+.plan__prix { font-weight: 500; font-size: 4.75rem; letter-spacing: -.01em; line-height: 1; margin: 3.1rem 0 .5rem; white-space: nowrap }
+.plan__prix small { font-size: 1rem; color: var(--gris); margin-left: .625rem; letter-spacing: 0 }
+.plan__note { font-weight: 500; font-size: var(--label); line-height: 1; color: var(--gris); margin-bottom: 1.75rem }
+.plan ul { border-bottom: 1px solid var(--filet) }
+.plan li { height: 2.75rem; display: flex; align-items: center; border-top: 1px solid var(--filet) }
+@media (width <= 1024px) { .plans { grid-template-columns: 1fr } .plan { min-height: 0 } .plan__promesse { min-height: 0 } .plan__prix { margin-top: 1.75rem } }
+@media (width <= 640px) { .plan__prix { font-size: 3.5rem } }
+
+/* Fin */
+.fin { position: relative; min-height: max(35rem, 100svh); margin-top: 2rem; padding: 0 var(--marge); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; text-align: center }
+.vif:not(.sans-3d) :is(.fin h2, .hero, .slogan) { mix-blend-mode: difference; color: var(--fond) }
+.fin h2 { width: min(48.125rem, 100%) }
+.fin > p { width: min(25.4375rem, 100%) }
+.fin__actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .75rem }
+@media (width <= 460px) { .fin__actions { grid-auto-flow: row } }
+
+/* Non héritées : changer une valeur ne recalcule que l'élément visé, pas ses descendants. */
+@property --vient { syntax: '<number>'; inherits: false; initial-value: 0 }
+@property --ouvre { syntax: '<number>'; inherits: false; initial-value: 0 }
+@property --tard { syntax: '<number>'; inherits: false; initial-value: 0 }
+@property --part { syntax: '<number>'; inherits: false; initial-value: 0 }
+
+/* ------- Récit animé : seulement quand le JS tourne et que le mouvement est accepté ------- */
+.vif .scene { display: block }
+.vif:not(.sans-3d) .secours { display: none }
+.vif .recit__piste { height: calc(var(--duree) * 100svh) }
+.vif .recit__plateau { position: sticky; top: 0; height: 100svh; display: grid; overflow: clip }
+.vif .recit__plateau > section { grid-area: 1 / 1; height: 100svh; min-height: 0; overflow: hidden; opacity: 0; pointer-events: none }
+.vif .recit__plateau > .joue { opacity: 1; pointer-events: auto }
+.vif .hero.joue { pointer-events: none }
+
+.vif [data-titre] .l { opacity: 0; transform: translateY(50%); transition: opacity .35s, transform .35s; transition-delay: calc(var(--i, 0) * 6ms) }
+.vif [data-titre].vu .l { opacity: 1; transform: none; transition: opacity 1s var(--sortie), transform 1.4s var(--sortie); transition-delay: calc(var(--i, 0) * 25ms) }
+.vif [data-texte], .vif [data-bloc] { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(1.2em); transition: opacity .3s, transform .3s, clip-path .3s }
+.vif [data-texte].vu, .vif [data-bloc].vu { opacity: 1; clip-path: inset(-.5em -100vw -3em -.5em); transform: none; transition: opacity 1s var(--sortie), transform 1.2s var(--sortie), clip-path 1.2s var(--sortie); transition-delay: calc(.25s + var(--rang, 0) * .12s) }
+
+.vif .chargeur { display: grid; place-items: center; position: fixed; inset: 0; z-index: 200; background: var(--fond); transition: opacity .5s, visibility .5s }
+.vif:not(.charge) .chargeur { opacity: 0; visibility: hidden }
+.chargeur svg, .chargeur span { grid-area: 1 / 1 }
+.chargeur span { translate: 0 3.5rem; font-weight: 500; font-size: var(--label); font-variant-numeric: tabular-nums }
+.vif.charge, .vif.charge body { overflow: hidden }
+.vif.charge .nav__barre { transform: translateY(calc(-100% - 2rem)) }
+
+.vif { scrollbar-width: none }
+.vif::-webkit-scrollbar { display: none }
+.vif .regle { display: block; position: fixed; z-index: 90; top: 0; bottom: 0; right: 0; width: .875rem; cursor: pointer; touch-action: none }
+.regle canvas, .reglette canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.vif .reglette { display: block; position: relative; flex: none; width: 1.25rem }
+
+.vif .mur { padding-block: 0 }
+.vif .services li p { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%) }
+.services__detail { display: none }
+.vif .services__detail { display: block; position: absolute; left: var(--col7); right: var(--marge); bottom: 4rem; text-align: center; font-size: var(--texte); font-weight: 600; line-height: 1.1; transition: opacity .25s }
+.vif .services li button.vu { opacity: var(--o, 1); transition: opacity .5s }
+.vif .services li .l { transition: transform .7s var(--sortie) calc(var(--i, 0) * 12ms) }
+.vif .services li.oui .l { transform: translateX(1.02em) }
+.vif .services__fleche { display: block; position: absolute; top: 0; left: 0; transition: transform .6s var(--sortie), opacity .4s; opacity: 0 }
+.vif .joue .services__fleche.vu { opacity: 1 }
+
+.vif .slogan { display: flex; align-items: center; padding: 0 }
+.vif .slogan p { white-space: nowrap; flex: none; will-change: transform }
+
+.vif .montage { padding: 0 }
+.vif .montage__panneau { position: absolute; top: 0; bottom: 0; margin: auto 0; left: var(--marge); width: var(--larg); will-change: transform }
+.vif .montage__etapes { position: absolute; top: 50%; left: var(--col7); right: var(--marge); height: min(43.125rem, 100svh - 4.875rem); transform: translateY(-50%); display: flex; align-items: center; gap: .625rem; opacity: 0; transition: opacity .5s }
+.vif .montage__etapes.vu { opacity: 1 }
+.vif .montage__etapes .reglette { align-self: stretch }
+.vif .montage__vue { flex: 1; height: min(33.9375rem, 100%); overflow: hidden; mask-image: linear-gradient(#0000, #000 8% 88%, #0000) }
+.vif .montage ol { transition: transform .9s var(--sortie) }
+.vif .montage li { opacity: .6; transition: opacity .5s }
+.vif .montage li.oui { opacity: 1 }
+.vif .montage__suite { position: absolute; margin: auto 0; top: 0; bottom: 0; left: var(--col7); right: var(--marge); height: fit-content }
+.vif .montage__suite > span:nth-child(2) { margin-left: 2.1em }
+.vif .montage__suite > span:nth-child(n + 3) { align-self: flex-end }
+
+.vif .pro { padding: 0 }
+.vif .pro__cadre { --h: clamp(39.25rem, 100svh, 48rem); position: absolute; left: 0; right: 0; top: max(0px, 50% - var(--h) / 2); height: var(--h) }
+.vif .pro__mots { position: absolute; inset: 0; transform: translateY(calc(var(--ouvre, 0) * -12.5rem)) }
+.vif .pro__mots h2 { position: absolute; top: 2rem; left: var(--marge) }
+.vif .pro__mots > p { position: absolute; margin: 0; top: 18.25rem; left: 52.5625rem }
+.vif .pro__mots > p + p { top: 22.375rem; left: 66.5625rem; max-width: 12.625rem }
+.vif .pro__mots { opacity: calc(1 - var(--tard, 0) * 2) }
+.vif .pro__bulles { display: block; opacity: var(--vient, 0) }
+.pro__bulles span { position: absolute; padding: .75rem 1.25rem; border-radius: var(--r-pilule); background: var(--blanc); box-shadow: var(--ombre); font-weight: 500; line-height: 1; white-space: nowrap; animation: flotte 2.8s ease-in-out infinite alternate }
+.pro__bulles span:nth-child(1) { left: 4rem; top: 22rem; rotate: -5deg }
+.pro__bulles span:nth-child(2) { left: 16.5rem; top: 24.8rem; rotate: 3deg; animation-duration: 3.3s; animation-delay: -1.2s }
+.pro__bulles span:nth-child(3) { left: 32.5rem; top: 21.8rem; rotate: -2deg; animation-duration: 3s; animation-delay: -2.1s }
+@keyframes flotte { from { translate: 0 -.3125rem } to { translate: 0 .3125rem } }
+.vif .pro__services { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.vif .fil { position: absolute; margin: 0; left: var(--marge);
+  top: 0; contain: layout paint style; will-change: transform;
+  height: calc(8.625rem + 12.5625rem * var(--ouvre, 0) + 12.5625rem * var(--tard, 0));
+  --t0: calc(var(--h) - 9.875rem); --t1: min(22.625rem, var(--h) - 22.4375rem); --t2: min(7.125rem, var(--h) - 35rem);
+  opacity: calc(var(--vient, 0) * (1 - var(--part, 0))); transform: translateY(calc(var(--t0) + (var(--t1) - var(--t0)) * var(--ouvre, 0) + (var(--t2) - var(--t1)) * var(--tard, 0) + (1 - var(--vient, 0)) * 2.5rem)) }
+.vif .fil__corps { position: absolute; top: 3.6875rem; bottom: 4.5rem; left: 0; right: 0; overflow: hidden }
+.vif .fil li { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 1.125rem 1rem; transition: transform .8s var(--sortie), opacity .5s; opacity: 0; transform: translateY(3rem) }
+.vif .fil li.oui { opacity: 1; transform: none }
+.vif .fil li.vieux { opacity: .5; transform: translateY(-10.5rem) }
+.vif .fil li.vieux.loin { opacity: 0; transform: translateY(-20rem) }
+.vif .fil__outil, .vif .fil__rep { transition: opacity .5s, transform .6s var(--sortie) }
+.vif .fil li:not(.repondu) :is(.fil__outil, .fil__rep) { opacity: 0; transform: translateY(.75rem) }
+.vif .fil__saisie { display: flex; align-items: center; position: absolute; left: 1rem; right: 1rem; bottom: 1rem; height: 3rem; padding: 0 2.875rem 0 1rem; border: 1px solid var(--encre); border-radius: var(--r-l); white-space: nowrap; overflow: hidden }
+.fil__saisie i { width: .125rem; height: 1.375rem; background: var(--encre); margin: 0 .3rem 0 .1rem; animation: bat 1.06s step-end infinite }
+.fil__saisie em { font-style: normal; color: var(--gris) }
+.fil__saisie b { position: absolute; right: .5rem; top: .5rem; width: 1.875rem; height: 1.875rem; border-radius: 50%; display: grid; place-items: center; background: var(--encre); color: var(--blanc); font-weight: 500 }
+@keyframes bat { 50% { opacity: 0 } }
+.vif .parc { position: absolute; right: var(--marge); transform-origin: 100% 0; overflow: visible;
+  top: 0; will-change: transform; --p1: 25.875rem; --p2: min(7.125rem, var(--h) - 36.4rem);
+  opacity: calc(var(--vient, 0) * (1 - var(--part, 0))); transform: translateY(calc(var(--p1) + (var(--p2) - var(--p1)) * var(--ouvre, 0) + (1 - var(--vient, 0)) * 6rem)) scale(calc(var(--e, .616) + (1 - var(--e, .616)) * (var(--ouvre, 0) + var(--tard, 0)) / 2)) }
+.vif .parc__menu li { transition-delay: .1s }
+.vif .parc__vues > div { opacity: 0; transition: opacity .5s; border-radius: 0 }
+.vif .parc__vues > .oui { opacity: 1 }
+.vif .parc__avis { display: block; left: 50%; bottom: 4cqw }
+.parc__avis span { position: absolute; bottom: 0; translate: -50% 0; padding: .7em 1.2em; border-radius: var(--r-pilule); background: var(--blanc); box-shadow: var(--ombre); white-space: nowrap; opacity: 0; scale: .8; transition: opacity .4s, scale .6s var(--sortie) }
+.parc__avis .oui { opacity: 1; scale: 1 }
+.vif .parc__main { display: block; top: 0; left: 0; width: 1.9cqw; transform: translate(var(--mx, 60cqw), var(--my, 60cqw)); transition: transform 1.1s cubic-bezier(.6, 0, .2, 1), opacity .4s; opacity: var(--tard, 0) }
+
+.parc__main span { position: absolute; top: 1.9cqw; left: 1.5cqw; padding: .35em .8em; border-radius: var(--r-pilule); background: var(--encre); color: var(--blanc) }
+
+.vif .distance { padding: 0 }
+.vif .distance h2 { position: absolute; top: 2rem; left: var(--marge) }
+.vif .distance__copie { position: absolute; right: calc(var(--marge) + 3.625rem); bottom: 2rem; width: 15.875rem; margin: 0 }
+
+.vif .web { padding: 0 }
+.vif .web__mots { position: absolute; top: calc(50% - .75rem); left: var(--marge); width: 40rem; transform: translateY(-50%); display: flex; flex-direction: column; gap: 3.25rem }
+.vif .web__bas { display: flex; flex-direction: column; gap: 3.25rem }
+.vif .web .choix { margin: 0 }
+.vif .web__copie { margin: 0; max-width: none; display: grid; grid-template-columns: 18.75rem 18.75rem; column-gap: 2.5rem }
+.vif .web__formes { display: block; position: absolute; top: calc(50% - .75rem); left: var(--col7); right: var(--marge); height: 34rem; transform: translateY(-50%); opacity: 0; transition: opacity .6s }
+.vif .web__formes.vu { opacity: 1 }
+.web__formes > i { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px dashed var(--encre); border-radius: var(--r-xl); opacity: .35; height: 80.84%; aspect-ratio: 1 }
+.web__formes > i + i { height: 55.36%; aspect-ratio: 16 / 9 }
+.web__fixe { position: absolute; inset: 0; margin: auto; height: 60%; aspect-ratio: 1; border-radius: var(--r-xl); background: #000 url(/affiches/7.webp) center / 45% no-repeat }
+
+@media (width <= 1024px) {
+  .vif .mur { align-items: flex-end; padding-bottom: 4rem }
+  .vif .services { font-size: clamp(3.5rem, (100svh - 8rem) / 8.7, 5rem) }
+  .vif .services ul { gap: .4em }
+  .vif .pro__mots { transform: none; opacity: calc(1 - var(--ouvre, 0) * 1.6) }
+  .vif .pro__cadre { top: 0; height: 100svh; --h: 100svh }
+  .vif .pro__mots h2 { top: 3rem }
+  .vif .pro__mots > p { top: 19.5rem; left: auto; right: var(--marge) } .vif .pro__mots > p + p { top: 23.6rem; left: auto; right: var(--marge) }
+  .vif .pro__bulles { display: none }
+  .vif .parc { --p1: 42svh; --p2: 3rem; --e: 1; left: var(--marge); right: auto; width: min(100% - 2 * var(--marge), 70svh) }
+  .vif .fil { --t0: calc(100svh - 11.6rem); --t1: calc(100svh - 24rem); --t2: calc(100svh - 24rem); height: calc(8.625rem + 13.4rem * var(--ouvre, 0)) }
+  .vif .distance h2 { top: 3rem } .vif .distance__copie { right: var(--marge); bottom: 3rem }
+  .vif .web__mots { top: 3rem; bottom: 3rem; width: auto; right: var(--marge); transform: none; justify-content: space-between }
+  .vif .web__formes { left: var(--marge); top: 46%; height: min(34rem, 42svh) }
+}
+@media (width <= 1024px) and (height >= 608px), (width <= 640px) and (aspect-ratio <= 1) {
+  .vif .montage__panneau { top: 2rem; bottom: auto; margin: 0 auto; left: 0; right: 0; width: min(100% - 2 * var(--marge), 48svh) }
+  .vif .montage__etapes { top: calc(4rem + min(100vw - 2 * var(--marge), 48svh) * .925); left: var(--marge); bottom: 1.5rem; height: auto; transform: none }
+  .vif .montage__vue { height: 100% }
+  .vif .montage__suite { top: auto; bottom: 3rem; left: var(--marge); margin: 0 }
+}
+@media (width <= 640px) and (aspect-ratio <= 1) {
+  .vif .mur { padding-bottom: 2rem }
+  .vif .services { align-items: flex-end; padding-bottom: 1.5rem; font-size: 2.9rem }
+  .vif .services__liste { height: 21.875rem; overflow: hidden; width: 100%; mask-image: linear-gradient(#000 82%, #0000) }
+  .vif .services ul { gap: 1.25rem; transition: transform .7s var(--sortie) }
+  .vif .services { overflow: visible }
+  .vif .services__detail { left: var(--marge); bottom: 23.9rem; text-align: left; max-width: 20rem }
+  .vif .montage__panneau { top: 1rem; width: min(100% - 2 * var(--marge), 40svh) }
+  .vif .montage__etapes { top: calc(1.75rem + min(100vw - 2 * var(--marge), 40svh) * .925); bottom: 1rem }
+  .vif .montage li b { font-size: 1.5rem }
+  .vif .pro__mots h2 { top: 2rem }
+  .vif .pro__mots > p { top: 12.5rem; left: var(--marge); right: auto } .vif .pro__mots > p + p { top: 16.6rem; left: var(--marge) }
+  .vif .fil { width: calc(100% - 2 * var(--marge)) }
+  .vif .parc { width: calc(100% - 2 * var(--marge)); --p1: 48svh; --p2: 5rem }
+  .vif .distance h2 { top: 2rem } .vif .distance__copie { left: var(--marge); width: auto; bottom: 1.5rem }
+  .vif .web__mots { top: 2rem; bottom: 1.5rem }
+  .vif .web__bas { gap: 1.25rem }
+  .vif .web__copie { grid-template-columns: 1fr; row-gap: .625rem }
+  .vif .web .choix { flex-wrap: wrap; border-radius: 1.25rem; box-shadow: none; background: none; padding: 0 }
+  .vif .web .choix__pastille { display: none }
+  .vif .web .choix button { background: var(--blanc) } .vif .web .choix button[aria-pressed='true'] { background: var(--encre) }
+  .vif .web__formes { top: 44%; height: 14.75rem }
+}
