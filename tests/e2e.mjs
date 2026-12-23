@@ -34,7 +34,11 @@ await Promise.all([
     const { page, erreurs } = await ouvrir(nav, url, { width: 960, height: 520 })
     assert(!(await page.evaluate(() => document.documentElement.classList.contains('sans-3d'))))
     await page.evaluate(() => window.__aller(31.5)); await pret(page)
+    // Ce navigateur sans carte graphique est lent : la définition baisse, mais jamais sous celle de l'écran.
+    const largeur = () => page.locator('.scene').evaluate((c) => c.width)
+    assert(await largeur() >= 960)
     await page.evaluate(() => window.__aller(45)); await pret(page)
+    assert(await largeur() >= 960)
     assert.deepEqual(erreurs, [])
   }),
   t('un clic sur un service y amène le récit', async () => {

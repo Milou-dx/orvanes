@@ -1,7 +1,6 @@
-import { WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, Vector4, CanvasTexture, SRGBColorSpace, Texture, DoubleSide, RepeatWrapping, Group, Shape, ShapeGeometry, MeshBasicMaterial, DirectionalLight, PMREMGenerator, NoColorSpace } from 'three'
+import { WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, Vector4, CanvasTexture, SRGBColorSpace, Texture, DoubleSide, RepeatWrapping, Group, Shape, ShapeGeometry, MeshBasicMaterial, DirectionalLight, PMREMGenerator, Color, NeutralToneMapping, NoColorSpace } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { N, AFFICHES, pose, mesures } from './poses.js'
 import { RYTHME, SCENES, part, doux, mix, borne } from './temps.js'
 import { societe, wifi, web } from '../contenu.js'
@@ -91,9 +90,19 @@ export async function creer(canvas, progres, abandonner) {
   const tel = telephone(modele.scene)
   scene.add(tel.groupe)
   const studio = new PMREMGenerator(rendu)
-  scene.environment = studio.fromScene(new RoomEnvironment(), .04).texture
+  // Studio photo : fond gris et grands panneaux lumineux, dont les reflets dessinent le métal.
+  const plateau = new Scene()
+  plateau.background = new Color(.32, .33, .36)
+  for (const [x, y, z, l, h, force] of [[-5, 1, 2.5, 1.6, 8, 9], [5, 0, 3, 1, 8, 7], [0, 6, 2, 7, 3, 6], [-2.5, 3, 7, 4, 3, 2.4], [4, 1, -5, 3, 7, 3], [-4, 1, -5, 3, 7, 3]]) {
+    const panneau = new Mesh(new PlaneGeometry(l, h), new MeshBasicMaterial({ color: new Color(force, force, force), side: DoubleSide }))
+    panneau.position.set(x, y, z)
+    panneau.lookAt(0, 0, 0)
+    plateau.add(panneau)
+  }
+  scene.environment = studio.fromScene(plateau, .02).texture
   studio.dispose()
-  const soleil = new DirectionalLight(0xffffff, 1.6)
+  rendu.toneMapping = NeutralToneMapping // garde le relief dans les reflets au lieu de les brûler
+  const soleil = new DirectionalLight(0xffffff, 1)
   soleil.position.set(-400, 600, 900)
   scene.add(soleil)
 
@@ -103,8 +112,15 @@ export async function creer(canvas, progres, abandonner) {
   for (const t of [...textures, tAtlas, tel.tex]) rendu.initTexture(t)
   await rendu.compileAsync(scene, camera)
   onde.visible = false
-  let echelle = 1, lent = 0, vide = false
-  const regler = () => { const dpr = Math.min(devicePixelRatio || 1, m.vw < 800 ? 2 : 1.9) * echelle; rendu.setPixelRatio(dpr); rendu.setSize(m.vw, m.vh, false); commun.uDpr.value = dpr }
+  let echelle = 1, lent = 0, vide = false, gros = false, fin3d = true
+  const natif = () => Math.min(devicePixelRatio || 1, m.vw < 800 ? 2 : 1.9)
+  // Jamais sous la définition de l'écran : étiré, tout devient flou. Le téléphone, léger, est dessiné deux fois plus fin.
+  const regler = () => {
+    const dpr = gros && fin3d ? Math.max(natif(), Math.min(3, Math.max(2, devicePixelRatio || 1), Math.sqrt(9e6 / (m.vw * m.vh)))) : Math.max(1, natif() * echelle)
+    rendu.setPixelRatio(dpr); rendu.setSize(m.vw, m.vh, false); commun.uDpr.value = dpr
+    if (gros) tel.definition(hauteurTel() * dpr)
+  }
+  const hauteurTel = () => (m.etroit ? Math.min(22.5 * m.rem, m.vh * .52) : m.moyen ? Math.min(38.75 * m.rem, m.vh * .56) : Math.min(38.5 * m.rem, m.vh * .8))
 
   let m = mesures(innerWidth, innerHeight), ratio = RATIOS[0]
   const effet = onde.material.uniforms.uEffet.value
@@ -128,7 +144,12 @@ export async function creer(canvas, progres, abandonner) {
       // Machine trop juste : on baisse la définition de la 3D plutôt que la fluidité.
       // Toujours avant le dessin : redimensionner un canevas le vide, et ferait un éclair.
       if (!vide) lent = dt > .022 ? lent + 1 : Math.max(0, lent - .5)
-      if (lent > 40) { lent = 0; if (echelle > .5) { echelle -= .2; vide = false; regler() } else if (dt > .05 && !window.__essai) return abandonner() }
+      if (lent > 40) {
+        lent = 0
+        if (gros ? fin3d : natif() * echelle > 1) { if (gros) fin3d = false; else echelle -= .2; regler() }
+        else if (dt > .05 && !window.__essai) return abandonner()
+      }
+      if (gros !== (p > 43.3 && p < 47.9)) { gros = !gros; lent = 0; regler() }
       /* Découpe commune : le mur s'arrête au milieu de l'écran, le cadre web suit son format. */
       const c = commun.uCoupe.value
       c.set(0, 0, vw, vh)
@@ -178,10 +199,10 @@ export async function creer(canvas, progres, abandonner) {
         onde.material.uniforms.uAlpha.value = part(p, 30.45, 30.75) * (1 - part(p, 34.85, 35.25))
       }
 
-      tel.groupe.visible = p > 43.3 && p < 47.9
+      tel.groupe.visible = gros
       if (tel.groupe.visible) {
         const entre = doux(part(p, 43.4, 44.3)), sort = doux(part(p, 47.2, 47.8))
-        const h = m.etroit ? Math.min(22.5 * m.rem, vh * .52) : m.moyen ? Math.min(38.75 * m.rem, vh * .56) : Math.min(38.5 * m.rem, vh * .8)
+        const h = hauteurTel()
         const reunis = doux(part(p, 44.5, 45.1))
         tel.corps.forEach((t, k) => {
           t.visible = k === 1 || reunis < .98
@@ -206,15 +227,15 @@ export async function creer(canvas, progres, abandonner) {
 /* iPhone 17 Pro (public/modeles/LICENCE.txt), 616 de haut comme sur la référence. L'écran est dessiné ici : un mail qui s'écrit, puis la réponse. */
 function telephone(modele) {
   const contour = (l, h, r) => { const s = new Shape(), x = -l / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + l - r, y); s.absarc(x + l - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + l, y + h - r); s.absarc(x + l - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s }
-  const L = 402, H = 874, NET = 2 // points d'un iPhone 17 Pro, et finesse du dessin
+  const L = 402, H = 874 // points d'un iPhone 17 Pro
   const dalle = new ShapeGeometry(contour(274.6, 597, 42.7), 24)
   const uv = dalle.attributes.uv, pos = dalle.attributes.position
   for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 274.6 + .5, pos.getY(i) / 597 + .5)
   const cv = document.createElement('canvas')
-  cv.width = L * NET; cv.height = H * NET
+  cv.width = L * 2; cv.height = H * 2
   const tex = new CanvasTexture(cv)
   tex.colorSpace = SRGBColorSpace
-  tex.anisotropy = 8
+  tex.anisotropy = 16
   const ecran = new MeshBasicMaterial({ map: tex, toneMapped: false })
   modele.scale.setScalar(616 / 4.038)
   const groupe = new Group()
@@ -226,7 +247,7 @@ function telephone(modele) {
     return t
   })
   const g = cv.getContext('2d')
-  g.scale(NET, NET)
+  g.scale(2, 2)
   let dernier = ''
   const police = (t, w = 400) => { g.font = `${w} ${t}px "Inter Tight Variable", Arial, sans-serif` }
   const boite = (x, y, l, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, l, h, r); g.fill() }
@@ -255,6 +276,15 @@ function telephone(modele) {
   }
   return {
     groupe, corps, tex,
+    // L'écran est dessiné à la taille exacte où il s'affiche : réduit ou agrandi, son texte baverait.
+    definition(h) {
+      const net = Math.round(borne(h / 616 * 597 / H * 1.05, 1, 4) * 20) / 20
+      if (cv.width === Math.round(L * net)) return
+      cv.width = Math.round(L * net); cv.height = Math.round(H * net)
+      g.setTransform(net, 0, 0, net, 0, 0)
+      dernier = ''
+      tex.dispose()
+    },
     ecran(temps) {
       const cycle = (temps % 8) / 8, lettres = Math.floor(borne(cycle / .5) * total), parti = cycle > .58, reponse = Math.round(doux(part(cycle, .66, .7)) * 12) / 12
       const etat = [lettres, parti, reponse].join()
