@@ -1,0 +1,8 @@
+{
+  // Site statique : aucun code serveur, Cloudflare sert dist/. Racine du dépôt : Workers Builds y cherche ce fichier.
+  "name": "orvanes",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "orvanes.tech", "custom_domain": true }]
+}
