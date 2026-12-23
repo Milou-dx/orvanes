@@ -128,6 +128,9 @@
 /* Offres */
 .offres { position: relative; padding: 2rem var(--marge) 4rem; display: flex; flex-direction: column; align-items: center; gap: 2.25rem; text-align: center }
 .offres__intro { width: 18.75rem }
+.offres__zone { max-width: 34rem; color: var(--gris) }
+.plan li:has(b) { display: flex; justify-content: space-between; gap: 1rem }
+.plan li b { font-weight: 600; white-space: nowrap }
 .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; width: 100%; text-align: left }
 .plans[hidden] { display: none }
 .plan { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 2.25rem; min-height: 41.8125rem; padding: 1.75rem; border: 1px solid var(--filet); border-radius: var(--r-xl); background: var(--blanc) }

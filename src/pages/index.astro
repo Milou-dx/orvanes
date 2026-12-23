@@ -6,12 +6,12 @@ import Bouton from '../components/Bouton.astro'
 import Choix from '../components/Choix.astro'
 import Marque from '../components/Marque.astro'
 import { RYTHME, SCENES } from '../js/temps.js'
-import { societe, mailto, particuliers, montage, eclairages, wifi, entreprises, echanges, web, offres } from '../contenu.js'
+import { societe, mailto, particuliers, montage, eclairages, wifi, entreprises, echanges, web, offres, zone } from '../contenu.js'
 const h = SCENES
 const deux = (n) => String(n).padStart(2, '0')
 const formats = [...web.sites, ...web.outils]
 ---
-<Base accueil titre={`${societe.nom} : dépannage, montage PC et maintenance informatique`} description="Dépannage, montage de PC, Wi-Fi, sauvegarde et maintenance informatique pour les particuliers et les petites entreprises.">
+<Base accueil titre={`${societe.nom} : dépannage, montage PC et maintenance informatique`} description="Dépannage, montage de PC, Wi-Fi, sauvegarde et maintenance informatique à Merlimont, Berck et alentours, pour les particuliers et les petites entreprises.">
   <script slot="tete" is:inline>
     // Mouvement réduit ou écran couché trop petit pour les scènes épinglées : page simple, tout visible.
     if (!matchMedia('(prefers-reduced-motion: reduce), (aspect-ratio > 1) and (width < 950px), (aspect-ratio > 1) and (height < 500px)').matches) document.documentElement.classList.add('vif', 'charge')
@@ -121,12 +121,13 @@ const formats = [...web.sites, ...web.outils]
         <ul class="plans" data-offre={type} hidden={i > 0} aria-label={type}>
           {plans.map((p) => (
             <li class:list={['plan', p.fort && 'plan--fort']}>
-              <div><h3>{p.nom}</h3><p class="plan__promesse">{p.promesse}</p><p class="plan__prix">{p.prix ?? 'Sur devis'}{p.par && <small>{p.par}</small>}</p><p class="plan__note">{p.note}</p><ul>{p.points.map((t) => <li>{t}</li>)}</ul></div>
+              <div><h3>{p.nom}</h3><p class="plan__promesse">{p.promesse}</p><p class="plan__prix">{p.prix ?? 'Sur devis'}{p.par && <small>{p.par}</small>}</p><p class="plan__note">{p.note}</p><ul>{p.points.map((t) => (Array.isArray(t) ? <li>{t[0]}<b>{t[1]}</b></li> : <li>{t}</li>))}</ul></div>
               <Bouton texte={p.action} href={mailto(p.nom)} clair={!p.fort} />
             </li>
           ))}
         </ul>
       ))}
+      <p class="offres__zone">{zone}</p>
     </section>
 
     <section class="fin" id="contact">

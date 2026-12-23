@@ -71,16 +71,17 @@ export const web = {
   outils: [['CRM', 3 / 4], ['Tâches automatisées', 9 / 16]],
 }
 
-// Aucun tarif n'est encore fixé : mettre par exemple prix: '45 €', par: '/ heure' pour remplacer « Sur devis ».
+// Prix TTC, posés le 2026-12-23 d'après les concurrents de la Côte d'Opale. Un point s'écrit 'texte' ou ['texte', 'prix'].
+export const zone = 'Prix TTC, hors pièces. Déplacement compris jusqu’à 15 km autour de Merlimont, au-delà sur devis.'
 export const offres = {
   Particuliers: [
-    { nom: 'Dépannage', promesse: 'Ça remarche', prix: null, par: '', note: 'Sur place ou à distance', points: ['PC lent ou en panne', 'Virus courants', "Windows qui ne démarre plus", 'Fichiers d’un disque encore lisible', 'Prise en main'], action: 'Décrire ma panne' },
-    { nom: 'Montage PC', promesse: 'Un PC à votre mesure', prix: null, par: '', note: 'Pièces choisies avec vous', points: ['Gamer ou bureautique', 'Choix des pièces', 'Montage, Windows et tests', 'Transfert de vos données', 'Amélioration de votre PC actuel'], action: 'Parler de mon PC' },
-    { nom: 'Wi-Fi et sauvegarde', promesse: 'La maison en ordre', prix: null, par: '', note: 'Installé et expliqué', points: ['Réglage de la box', 'Répéteur ou câble réseau', 'Imprimante', 'Sauvegarde de vos fichiers', 'Mots de passe'], action: 'Équiper ma maison' },
+    { nom: 'Dépannage', promesse: 'Ça remarche', prix: '49 €', par: '/ heure', note: 'Chez vous. À distance : 35 € / heure', points: [['Diagnostic seul', '35 €'], ['Virus courants et nettoyage', '59 €'], ['Windows réinstallé', '79 €'], ['Aide mails et mots de passe', '49 € / h'], ['Fichiers à récupérer', 'sur devis']], action: 'Décrire ma panne' },
+    { nom: 'Montage PC', promesse: 'Un PC à votre mesure', prix: '99 €', par: '', note: 'Montage, Windows et tests, hors licence', points: [['Avec watercooling', '129 €'], ['Ajout de SSD ou de RAM', '39 €'], ['Copie de l’ancien disque', '39 €'], ['Carte graphique remplacée', '39 €'], ['Nettoyage et pâte thermique', '59 €']], action: 'Parler de mon PC' },
+    { nom: 'Wi-Fi et sauvegarde', promesse: 'La maison en ordre', prix: '59 €', par: '', note: 'Box et Wi-Fi réglés chez vous', points: [['Répéteur installé', '59 €'], ['Imprimante installée', '49 €'], ['Sauvegarde automatique', '59 €'], ['Nouveau PC, fichiers repris', '89 €'], ['Câble réseau tiré', 'sur devis']], action: 'Équiper ma maison' },
   ],
   Entreprises: [
-    { nom: 'Intervention', promesse: 'Un problème, une visite', prix: null, par: '', note: 'À distance ou sur place', points: ['Dépannage de postes', 'Préparation de PC', 'Comptes et accès', 'Réseau et imprimantes'], action: 'Demander une visite' },
-    { nom: 'Projet', promesse: 'Installer ou remplacer', prix: null, par: '', note: 'Selon votre besoin', points: ['Active Directory ou NAS', 'Remplacement de plusieurs PC', 'Site, hébergement, mails pro', 'Petit outil sur mesure'], action: 'Présenter mon projet' },
-    { nom: 'Forfait de maintenance', promesse: 'Un suivi régulier', prix: null, par: '/ mois', note: 'Facturé chaque mois', fort: true, points: ['Dépannage à distance et sur place', 'Mises à jour des PC', 'Sauvegardes vérifiées', 'Liste de vos PC à jour'], action: 'Choisir le forfait' },
+    { nom: 'Intervention', promesse: 'Un problème, une visite', prix: '59 €', par: '/ heure', note: 'À distance ou sur place', points: [['PC Windows 11 préparé', '79 €'], ['Imprimante réseau installée', '59 €'], 'Dépannage de postes', 'Comptes et accès', 'Réseau et Wi-Fi'], action: 'Demander une visite' },
+    { nom: 'Projet', promesse: 'Installer ou remplacer', prix: null, par: '', note: 'Selon votre besoin', points: [['Site vitrine', 'dès 790 €'], 'Active Directory ou NAS', 'Remplacement de plusieurs PC', 'Mails à votre nom', 'Petit outil sur mesure'], action: 'Présenter mon projet' },
+    { nom: 'Forfait de maintenance', promesse: 'Un suivi régulier', prix: '29 €', par: '/ mois par PC', note: 'Facturé chaque mois', fort: true, points: ['1 h d’aide à distance par PC', 'Mises à jour des PC', 'Sauvegardes vérifiées', 'Liste de vos PC à jour', ['Passage sur place', '49 € / h']], action: 'Choisir le forfait' },
   ],
 }

@@ -12,4 +12,4 @@ Site vitrine d'Orvanes, services informatiques pour particuliers et entreprises 
 
 - L'adresse de contact `general@orvanes.tech` (`societe.mail`) : vérifier qu'elle reçoit bien.
 - Les champs `[à compléter]` des mentions légales et de la confidentialité.
-- Les prix, le logo définitif et la vérification du nom à l'INPI.
+- Les prix affichés (à confirmer par Diamilou), le logo définitif et la vérification du nom à l'INPI.
