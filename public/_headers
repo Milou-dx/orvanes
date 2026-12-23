@@ -1,5 +1,4 @@
-/_astro/*
-  Cache-Control: public, max-age=31536000, immutable
+# Pas de cache long sur /_astro/ : il s'appliquerait aussi aux 404 servis pendant une publication.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
