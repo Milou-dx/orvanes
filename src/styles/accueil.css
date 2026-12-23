@@ -127,6 +127,12 @@
 .web .choix { max-width: 100%; margin-top: 2rem }
 
 /* Offres */
+.vitrine { position: relative; margin: 2rem var(--marge) 5rem; border-radius: var(--r-l); overflow: hidden; background: #9ea3af }
+.vitrine img { display: block; width: 100%; height: auto }
+.vitrine__mots { position: absolute; top: 7%; left: 58%; right: 4%; display: flex; flex-direction: column; gap: 1.25rem }
+.vitrine h2 { font-size: min(var(--h1), 5vw) }
+.vitrine p { max-width: 19rem; font-weight: 600 }
+@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { .vitrine { margin-inline: calc(var(--marge) / 2) } .vitrine__mots { top: 5%; left: 6%; right: 6%; gap: .75rem } .vitrine h2 { font-size: 11vw } }
 .offres { position: relative; padding: 2rem var(--marge) 4rem; display: flex; flex-direction: column; align-items: center; gap: 2.25rem; text-align: center }
 .offres__intro { width: 18.75rem }
 .offres__zone { max-width: 38rem; line-height: 1.35; font-weight: 500; color: var(--gris) }

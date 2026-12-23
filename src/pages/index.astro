@@ -116,6 +116,17 @@ const deux = (n) => String(n).padStart(2, '0')
       <div class="recit__piste" style={`--duree:${h.duree * RYTHME}`}></div>
     </div>
 
+    <section class="vitrine">
+      <picture>
+        <source media="(width < 950px), (width <= 1024px) and (aspect-ratio <= 1)" srcset="/vitrine/haut.webp" width="1280" height="1600" />
+        <img src="/vitrine/large.webp" srcset="/vitrine/large-1440.webp 1440w, /vitrine/large.webp 2560w" sizes="100vw" width="2560" height="1440" loading="lazy" decoding="async" alt="Un MacBook Pro ouvert à côté d’un iPhone 18 Pro bordeaux, avec le site d’Orvanes à l’écran" />
+      </picture>
+      <div class="vitrine__mots">
+        <h2 class="grand" data-vue data-titre><Lettres texte="Un site," /><br /><Lettres texte="deux écrans" /></h2>
+        <p data-vue data-texte>Votre site s’adapte au téléphone et à l’ordinateur. Dès {web[0].des}.</p>
+      </div>
+    </section>
+
     <section class="offres" id="offres">
       <h2 class="grand" data-vue data-titre><Lettres texte="Combien" /><br /><Lettres texte="ça coûte" /></h2>
       <p class="offres__intro" data-vue data-texte>On vous annonce le prix ou la durée avant de commencer. Vous dites oui, on s’y met.</p>
