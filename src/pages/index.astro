@@ -14,7 +14,11 @@ const formats = [...web.sites, ...web.outils]
 <Base accueil titre={`${societe.nom} : dépannage, montage PC et maintenance informatique`} description="Dépannage, montage de PC, Wi-Fi, sauvegarde et maintenance informatique à Merlimont, Berck et alentours, pour les particuliers et les petites entreprises.">
   <script slot="tete" is:inline>
     // Mouvement réduit ou écran couché trop petit pour les scènes épinglées : page simple, tout visible.
-    if (!matchMedia('(prefers-reduced-motion: reduce), (aspect-ratio > 1) and (width < 950px), (aspect-ratio > 1) and (height < 500px)').matches) document.documentElement.classList.add('vif', 'charge')
+    if (!matchMedia('(prefers-reduced-motion: reduce), (aspect-ratio > 1) and (width < 950px), (aspect-ratio > 1) and (height < 500px)').matches) {
+      document.documentElement.classList.add('vif', 'charge')
+      // Les photos partent tout de suite, sans attendre les scripts qui les affichent.
+      for (let i = 1; i < 14; i++) new Image().src = '/affiches/' + i + '.webp'
+    }
   </script>
   <div class="chargeur" aria-hidden="true"><Marque width="64" height="64" /><span>0</span></div>
   <div class="regle" aria-hidden="true"><canvas></canvas></div>
