@@ -6,7 +6,7 @@ import Bouton from '../components/Bouton.astro'
 import Choix from '../components/Choix.astro'
 import Marque from '../components/Marque.astro'
 import { RYTHME, SCENES } from '../js/temps.js'
-import { societe, mailto, particuliers, montage, eclairages, wifi, entreprises, echanges, web, offres, zone } from '../contenu.js'
+import { societe, mailto, particuliers, montage, eclairages, wifi, entreprises, echanges, machines, etapes, offres, zone } from '../contenu.js'
 const h = SCENES
 const deux = (n) => String(n).padStart(2, '0')
 ---
@@ -98,17 +98,21 @@ const deux = (n) => String(n).padStart(2, '0')
         </section>
 
         <section class="distance" data-scene={h.distance}>
+          <picture class="distance__fixe secours">
+            <source media="(width <= 640px)" srcset="/modeles/secours-haut.webp" width="780" height="1688" />
+            <img src="/modeles/secours-large.webp" alt="Un mail « PC très lent » écrit sur un iPhone, et la réponse d’Orvanes sur un MacBook" width="2160" height="1350" loading="lazy" />
+          </picture>
           <h2 class="grand" data-titre><Lettres texte="À distance" /><br /><Lettres fleche texte="sur place" /></h2>
           <div class="distance__copie"><p data-texte>On se connecte avec l’Assistance rapide de Windows. Vous voyez ce qu’on fait et vous pouvez couper à tout moment.</p><p data-texte>Si ça ne suffit pas, on se déplace.</p></div>
         </section>
 
-        <section class="web" id="web" data-scene={h.web} data-cible={h.ancres.web}>
-          <div class="web__formes" aria-hidden="true"><i></i><i></i><div class="web__fixe secours"></div></div>
-          <div class="web__mots">
-            <h2 class="grand" data-titre><Lettres texte="Votre site" /><br /><Lettres fleche texte="Vos outils" /></h2>
-            <div class="web__bas">
-              <div data-bloc><Choix nom="web" label="Site ou outil" options={web.map((s) => s.nom)} /></div>
-              <div class="web__copie"><p data-texte class="web__detail">{web[0].detail}</p><p data-texte class="web__prix">Dès {web[0].des}</p></div>
+        <section class="machines" id="machines" data-scene={h.machines} data-cible={h.ancres.machines}>
+          <div class="machines__formes" aria-hidden="true"><i></i><i></i><div class="machines__fixe secours"></div></div>
+          <div class="machines__mots">
+            <h2 class="grand" data-titre><Lettres texte="Votre PC" /><br /><Lettres fleche texte="et le reste" /></h2>
+            <div class="machines__bas">
+              <div data-bloc><Choix nom="machines" label="Machine" options={machines.map((s) => s.nom)} /></div>
+              <div class="machines__copie"><p data-texte class="machines__detail">{machines[0].detail}</p><p data-texte class="machines__prix">Dès {machines[0].des}</p></div>
             </div>
           </div>
         </section>
@@ -116,15 +120,9 @@ const deux = (n) => String(n).padStart(2, '0')
       <div class="recit__piste" style={`--duree:${h.duree * RYTHME}`}></div>
     </div>
 
-    <section class="vitrine">
-      <picture>
-        <source media="(width < 950px), (width <= 1024px) and (aspect-ratio <= 1)" srcset="/vitrine/haut.webp" width="1280" height="1600" />
-        <img src="/vitrine/large.webp" srcset="/vitrine/large-1440.webp 1440w, /vitrine/large.webp 2560w" sizes="100vw" width="2560" height="1440" loading="lazy" decoding="async" alt="Un MacBook Pro ouvert à côté d’un iPhone 18 Pro bordeaux, avec le site d’Orvanes à l’écran" />
-      </picture>
-      <div class="vitrine__mots">
-        <h2 class="grand" data-vue data-titre><Lettres texte="Un site," /><br /><Lettres texte="deux écrans" /></h2>
-        <p data-vue data-texte>Votre site s’adapte au téléphone et à l’ordinateur. Dès {web[0].des}.</p>
-      </div>
+    <section class="etapes" id="etapes">
+      <h2 class="grand" data-vue data-titre><Lettres texte="Comment" /><br /><Lettres fleche texte="ça se passe" /></h2>
+      <ol>{etapes.map(([nom, detail]) => <li><h3>{nom}</h3><p>{detail}</p></li>)}</ol>
     </section>
 
     <section class="offres" id="offres">
@@ -136,6 +134,7 @@ const deux = (n) => String(n).padStart(2, '0')
           {services.map((s) => (
             <li class:list={['tarif', s.fort && 'tarif--fort']}>
               <div><h3>{s.nom}</h3><p>{s.detail}</p><a class="souligne" href={mailto(`${s.nom} (${type.toLowerCase()})`)}>{s.action}</a></div>
+              <dl><div><dt>Quand nous écrire</dt><dd>{s.quand}</dd></div><div><dt>Ce qu’on fait</dt><dd>{s.fait}</dd></div></dl>
               <ul>{s.tarifs.map(([quoi, prix]) => <li>{quoi}<b>{prix}</b></li>)}</ul>
             </li>
           ))}

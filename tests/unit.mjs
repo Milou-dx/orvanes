@@ -33,13 +33,13 @@ t("aucune affiche ne saute d'une image à l'autre", () => {
 })
 
 t('le milieu de chaque étape tombe bien dans cette étape', () => {
-  for (const [nom, n] of [['services', 7], ['montage', 4], ['wifi', 4], ['web', 5]]) for (let i = 0; i < n; i++) assert.equal(etape(milieu(S[nom], n, i), ...S[nom], n), i, nom)
+  for (const [nom, n] of [['services', 7], ['montage', 4], ['wifi', 4], ['machines', 5]]) for (let i = 0; i < n; i++) assert.equal(etape(milieu(S[nom], n, i), ...S[nom], n), i, nom)
   assert.equal(part(-5, 0, 1), 0)
 })
 
 t('chaque service a un prix sur chaque ligne, et son prix d’entrée existe', () => {
   for (const [type, services] of Object.entries(offres)) for (const s of services) {
-    assert(s.tarifs.length, s.nom)
+    assert(s.tarifs.length && s.quand && s.fait, s.nom)
     for (const [quoi, prix] of s.tarifs) assert.match(prix, /^(dès )?\d+\u00a0€/, `${type}, ${s.nom}, ${quoi}`)
     assert(s.tarifs.some(([, prix]) => prix.replace('dès ', '').startsWith(s.des)), `${type}, ${s.nom} : ${s.des}`)
     const montants = s.tarifs.map(([, prix]) => parseInt(prix.replace('dès ', '')))

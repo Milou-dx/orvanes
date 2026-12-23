@@ -81,7 +81,7 @@ await Promise.all([
   t('mouvement réduit : tout se lit sans animation ni scène', async () => {
     const { page, erreurs } = await ouvrir(nav, url, bureau, { gl: false, reducedMotion: 'reduce' })
     assert(!(await page.evaluate(() => document.documentElement.classList.contains('vif'))))
-    for (const q of ['.hero h1', '.services li:last-child button', '.montage__suite', '.pro__services', '.web h2']) assert(await page.locator(q).isVisible(), q)
+    for (const q of ['.hero h1', '.services li:last-child button', '.montage__suite', '.pro__services', '.machines h2']) assert(await page.locator(q).isVisible(), q)
     assert.deepEqual(erreurs, [])
   }),
   t('mobile : menu, Échap, et rien ne déborde en largeur', async () => {

@@ -1,11 +1,11 @@
-import { WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, Vector4, CanvasTexture, SRGBColorSpace, Texture, DoubleSide, RepeatWrapping, Group, MeshBasicMaterial, CustomBlending, OneFactor, DirectionalLight, PMREMGenerator, Color, NeutralToneMapping, NoColorSpace } from 'three'
+import { WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, Vector4, CanvasTexture, SRGBColorSpace, Texture, DoubleSide, RepeatWrapping, Group, MeshBasicMaterial, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, SrcAlphaFactor, DirectionalLight, PMREMGenerator, Color, NeutralToneMapping, NoColorSpace } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { N, AFFICHES, pose, mesures } from './poses.js'
 import { RYTHME, SCENES, part, doux, mix, borne } from './temps.js'
-import { societe, wifi, web } from '../contenu.js'
+import { societe, wifi, machines } from '../contenu.js'
 
-const RATIOS = web.map((s) => s.cadre)
+const RATIOS = machines.map((s) => s.cadre)
 
 const SOMMET = `uniform float uCourbe, uFlou; varying vec2 vUv;
 void main(){ float marge = uFlou < .02 ? 1.03 : 1.4; vUv = (uv - .5) * marge + .5; vec3 q = position; q.xy *= marge;
@@ -34,6 +34,9 @@ void main(){ vec3 c = vec3(0.); vec3 p = vec3(0.); float bord = length(vUv - .5)
   if (uEffet.y + uEffet.z < .02) { c = texture2D(uAtlas, lieu(vUv, 0.)).rgb; p = vec3(1.); }
   else for (int i = 0; i < 8; i++) { float t = (float(i) + grain()) / 8.; vec3 w = vec3(smoothstep(.8, 0., t), 1. - abs(t - .5) * 1.7, smoothstep(.2, 1., t)); float k = (t - .5) * bord * (uEffet.y * .3 + uEffet.z * .1); c += texture2D(uAtlas, lieu(vUv, k)).rgb * w; p += w; }
   float a = uAlpha * coupe(); gl_FragColor = vec4(c / p * mix(.4, .92, min(1., smoothstep(.0, .3, vUv.y) * smoothstep(1.05, .68, vUv.y) + smoothstep(.45, .8, vUv.x))), 1.) * a; }`
+
+// Fondu dessiné dans l'ordre voulu (renderOrder), avant les objets opaques et non après.
+const calque = (blendSrc) => ({ transparent: false, blending: CustomBlending, blendSrc, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, depthWrite: false })
 
 const charger = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('image ' + src)); i.src = src })
 
@@ -87,6 +90,16 @@ export async function creer(canvas, progres, abandonner) {
   fond.renderOrder = -1
   scene.add(fond)
 
+  /* Fond de studio de la scène « à distance » : un mur éclairé qui descend vers le sol. */
+  const decor = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ vertexShader: PLEIN, fragmentShader: `precision highp float; varying vec2 vUv; uniform float uAlpha; ${COUPE}
+void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 2.2), q * vec2(1.5, 2.2)) * 1.6), sol = smoothstep(.46, .0, vUv.y);
+  vec3 c = mix(vec3(.60, .625, .68), vec3(.86, .875, .915), halo); c = mix(c, vec3(.655, .675, .725), sol * .75); c *= 1. - .16 * dot(vUv - .5, vUv - .5) * 2.;
+  gl_FragColor = vec4(c + (grain() - .5) / 200., 1.) * uAlpha; }`, depthTest: false, ...calque(OneFactor), uniforms: { ...commun, uAlpha: { value: 0 } } }))
+  decor.frustumCulled = false
+  decor.renderOrder = -10
+  decor.visible = false
+  scene.add(decor)
+
   let tel = null
   const studio = new PMREMGenerator(rendu)
   // Studio photo : fond gris et grands panneaux lumineux, dont les reflets dessinent le métal.
@@ -110,13 +123,15 @@ export async function creer(canvas, progres, abandonner) {
   for (const t of [...textures, tAtlas]) rendu.initTexture(t)
   await rendu.compileAsync(scene, camera)
   onde.visible = false
-  /* Le téléphone n'arrive qu'à la fin du récit : il se charge une fois le site ouvert, une texture par image. */
+  /* Le Mac et le téléphone n'arrivent qu'à la fin du récit : ils se chargent une fois le site ouvert, une texture par image. */
   const chargerTelephone = async () => {
-    const t = telephone((await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/modeles/iphone.glb')).scene)
+    const lire = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+    const [mac, iphone, ombre] = await Promise.all([lire.loadAsync('/modeles/macbook.glb'), lire.loadAsync('/modeles/iphone18.glb'), charger(`/modeles/ombre-${m.moyen ? 'haut' : 'large'}.webp`)])
+    const t = duo(mac.scene, iphone.scene, ombre, m.moyen)
     t.ecran(0)
-    const cartesTel = new Set([t.tex])
+    const cartesTel = new Set()
     t.groupe.traverse((o) => o.material && Object.values(o.material).forEach((v) => v?.isTexture && cartesTel.add(v)))
-    for (const c of cartesTel) { rendu.initTexture(c); await new Promise(requestAnimationFrame) }
+    for (const c of cartesTel) { c.anisotropy = 8; rendu.initTexture(c); await new Promise(requestAnimationFrame) }
     await rendu.compileAsync(t.groupe, camera, scene)
     t.groupe.visible = false
     scene.add(t.groupe)
@@ -129,9 +144,11 @@ export async function creer(canvas, progres, abandonner) {
   const regler = () => {
     const dpr = gros ? Math.max(natif(), Math.min(3, Math.max(2, devicePixelRatio || 1), Math.sqrt(9e6 / (m.vw * m.vh))) * (fin3d ? 1 : .75)) : Math.max(1, natif() * echelle)
     rendu.setPixelRatio(dpr); rendu.setSize(m.vw, m.vh, false); commun.uDpr.value = dpr
-    if (gros) tel.definition(hauteurTel() * dpr)
+    if (gros) tel.definition(cm() * dpr)
   }
-  const hauteurTel = () => (m.etroit ? Math.min(22.5 * m.rem, m.vh * .52) : m.moyen ? Math.min(38.75 * m.rem, m.vh * .56) : Math.min(42 * m.rem, m.vh * .84))
+  // Pixels par centimètre : le Mac et le téléphone gardent leurs vraies proportions.
+  const cm = () => (m.moyen ? Math.min((vwCadre() * .9) / 43, (m.vh * .5) / 27) : Math.min((m.vw * .84) / 56, (m.vh * .86 - 13.5 * m.rem) / 28.5))
+  const vwCadre = () => Math.min(m.vw, m.vh * .75)
 
   let m = mesures(innerWidth, innerHeight), ratio = RATIOS[0]
   const effet = onde.material.uniforms.uEffet.value
@@ -149,7 +166,7 @@ export async function creer(canvas, progres, abandonner) {
       camera.fov = (2 * Math.atan(vh / 2 / d) * 180) / Math.PI
       camera.updateProjectionMatrix()
     },
-    dessiner({ p, temps: reel, dt, wifi: w, web: iWeb, cadreWeb, fin }) {
+    dessiner({ p, temps: reel, dt, wifi: w, machines: iMachine, cadreMachine, fin }) {
       const temps = reel * .62 // vitesse des mouvements continus
       const { vw, vh } = m, suivre = (v) => 1 - Math.exp(-v * dt)
       // Machine trop juste : on baisse la définition de la 3D plutôt que la fluidité.
@@ -161,7 +178,7 @@ export async function creer(canvas, progres, abandonner) {
         else if (dt > .05 && !window.__essai) return abandonner()
       }
       if (gros !== (!!tel && p > 43.3 && p < 47.9)) { gros = !gros; lent = 0; regler() }
-      /* Découpe commune : le mur s'arrête au milieu de l'écran, le cadre web suit son format. */
+      /* Découpe commune : le mur s'arrête au milieu de l'écran, le cadre machines suit son format. */
       const c = commun.uCoupe.value
       c.set(0, 0, vw, vh)
       commun.uRayon.value = 0
@@ -169,11 +186,11 @@ export async function creer(canvas, progres, abandonner) {
       const auMur = doux(part(p, 3, 3.9)) * (1 - doux(part(p, 6.25, 6.7)))
       if (auMur > 0 && p < 8) m.moyen ? (c.y = mix(0, vh * .48, auMur)) : (c.z = mix(vw, 44.375 * m.rem, auMur))
       fond.visible = false
-      if (p > 47.6 && p < 51.6 && cadreWeb) {
-        ratio += (RATIOS[iWeb] - ratio) * suivre(6)
-        const x = cadreWeb.left + cadreWeb.width / 2, y = vh - (cadreWeb.top + cadreWeb.height / 2) + Math.max(0, p - SCENES.duree) * RYTHME * vh // suit la page une fois le récit fini
-        let h = cadreWeb.height * Math.min(1, .86 / Math.sqrt(ratio)), l = h * ratio
-        if (l > cadreWeb.width) { l = cadreWeb.width; h = l / ratio }
+      if (p > 47.6 && p < 51.6 && cadreMachine) {
+        ratio += (RATIOS[iMachine] - ratio) * suivre(6)
+        const x = cadreMachine.left + cadreMachine.width / 2, y = vh - (cadreMachine.top + cadreMachine.height / 2) + Math.max(0, p - SCENES.duree) * RYTHME * vh // suit la page une fois le récit fini
+        let h = cadreMachine.height * Math.min(1, .86 / Math.sqrt(ratio)), l = h * ratio
+        if (l > cadreMachine.width) { l = cadreMachine.width; h = l / ratio }
         const k = doux(part(p, 47.8, 48.3)) * (1 - doux(part(p, 51.2, 51.5)))
         l *= mix(.8, 1, k); h *= mix(.8, 1, k)
         c.set(x - l / 2, y - h / 2, x + l / 2, y + h / 2)
@@ -210,24 +227,19 @@ export async function creer(canvas, progres, abandonner) {
         onde.material.uniforms.uAlpha.value = part(p, 30.45, 30.75) * (1 - part(p, 34.85, 35.25))
       }
 
-      if (tel) tel.groupe.visible = gros
+      if (tel) tel.groupe.visible = decor.visible = gros
       if (gros) {
-        const entre = doux(part(p, 43.4, 44.3)), sort = doux(part(p, 47.2, 47.8))
-        const h = hauteurTel()
-        const reunis = doux(part(p, 44.5, 45.1))
-        tel.corps.forEach((t, k) => {
-          t.visible = k === 1 || reunis < .98
-          t.position.x = (k - 1) * mix(.86, 0, reunis) * 616
-          t.rotation.y = mix([1.05, .12, 3.6][k], [0, 0, Math.PI * 2][k], reunis) + (k === 1 ? doux(part(p, 45.9, 46.7)) * Math.PI * 2 : 0) + Math.sin(temps * .7) * .08
-          t.rotation.x = Math.sin(temps * .5 + k) * .03
-          const o = tel.ombres[k]
-          o.visible = t.visible && (k === 1 || reunis < .5)
-          o.position.x = t.position.x
-          o.scale.set((Math.abs(Math.cos(t.rotation.y)) * .85 + .15) * 640, 860, 1)
-        })
-        tel.groupe.scale.setScalar(h / 616)
-        tel.groupe.position.x = m.moyen ? 0 : 3.5 * m.rem * reunis + Math.max(0, 1200 - vw) * .25
-        tel.groupe.position.y = mix(-vh * 1.1, 0, entre) + sort * vh * 1.1 - (m.etroit ? vh * .015 : 0)
+        const entre = doux(part(p, 43.4, 44.8)), sort = doux(part(p, 47.2, 47.8)), k = cm()
+        decor.material.uniforms.uAlpha.value = doux(part(p, 43.4, 44.1)) * (1 - sort)
+        tel.capot.rotation.x = mix(1.5, 0, doux(part(p, 43.8, 45.4)))
+        // La caméra tourne un peu autour de la table ; le téléphone vient se poser à côté du Mac.
+        tel.groupe.scale.setScalar(k * mix(.9, 1 + .05 * part(p, 45.2, 47.2), entre))
+        tel.groupe.rotation.set(mix(.42, .15, entre) + Math.sin(temps * .4) * .006, mix(-.5, .1, entre) - .16 * part(p, 45, 47.2) + Math.sin(temps * .5) * .012, 0)
+        tel.groupe.position.set(m.moyen ? -.5 * k : -1.5 * k, mix(-vh * .75, m.moyen ? -vh * .24 : -vh * .355, entre) + sort * vh * 1.1, 0)
+        const pose = doux(part(p, 44.4, 45.6))
+        tel.iphone.position.y = mix(7, 0, pose)
+        tel.iphone.rotation.y = tel.angle + mix(-2.6, 0, pose)
+        tel.ombre.material.opacity = .62 * entre * (1 - sort)
         tel.ecran(temps)
       }
       // Rien à montrer (offres, pied de page) : on efface une fois, puis la carte graphique se repose.
@@ -239,48 +251,78 @@ export async function creer(canvas, progres, abandonner) {
   }
 }
 
-/* iPhone 15 Pro (public/modeles/LICENCE.txt), 616 de haut comme sur la référence. L'écran est dessiné ici : un mail qui s'écrit, puis la réponse. */
-function telephone(modele) {
-  const L = 402, H = 874 // définition de l'écran, en points
-  const cv = document.createElement('canvas')
-  cv.width = L * 2; cv.height = H * 2
-  const tex = new CanvasTexture(cv)
-  tex.colorSpace = SRGBColorSpace
-  tex.anisotropy = 16
-  // Sans test de profondeur : rien n'est devant l'écran, et les pièces internes vues par la tranche le piquaient de points noirs.
-  const ecran = new MeshBasicMaterial({ map: tex, toneMapped: false, alphaTest: .5, alphaToCoverage: true, depthTest: false }), carre = new PlaneGeometry(1, 1)
-  // Transparences dessinées dans l'ordre voulu (renderOrder) et non après tout le reste.
-  const calque = { transparent: false, blending: CustomBlending, blendSrcAlpha: OneFactor }
-  // Ombre douce derrière l'appareil, pour le poser dans la page.
-  const co = document.createElement('canvas'); co.width = 256; co.height = 384
-  const o = co.getContext('2d'); o.shadowColor = '#fff'; o.shadowBlur = 44; o.shadowOffsetX = 512; o.beginPath(); o.roundRect(66 - 512, 66, 124, 252, 24); o.fill() // tracé hors champ : seule l'ombre se voit (Safari ignore filter)
-  const ombre = new MeshBasicMaterial({ map: new CanvasTexture(co), color: 0x141828, opacity: .26, depthWrite: false, toneMapped: false, ...calque })
-  modele.traverse((o) => o.material?.transparent && Object.assign(o.material, calque))
-  const groupe = new Group(), ombres = []
-  // Un téléphone après l'autre, celui du centre en dernier : à la réunion, les autres glissent derrière lui sans le traverser.
-  const corps = [10, 30, 20].map((rang) => {
-    const t = new Group(), face = new Mesh(carre, ecran), sol = new Mesh(carre, ombre)
-    face.position.z = 17.8
-    face.scale.set(274.4, 592.6, 1)
-    face.renderOrder = rang + 3
-    sol.renderOrder = -1
-    sol.position.set(0, -34, -200)
-    ombres.push(sol)
-    groupe.add(sol)
-    const coque = modele.clone()
-    let premier = true
-    coque.traverse((o) => {
-      if (!o.isMesh) return
-      o.renderOrder = rang + (o.material.blending === CustomBlending ? 2 : premier ? 0 : 1)
-      if (o.renderOrder === rang) { premier = false; o.frustumCulled = false; o.onBeforeRender = (rendu) => rendu.clearDepth() }
-    })
-    t.add(coque, face)
-    groupe.add(t)
-    return t
-  })
-  const g = cv.getContext('2d')
+/* MacBook Pro et iPhone 18 Pro (public/modeles/LICENCE.txt), en centimètres, posés sur un sol dont l'ombre est calculée d'avance.
+   Les écrans sont dessinés ici : le mail part du téléphone, arrive sur le Mac, puis la réponse revient. */
+function duo(mac, iphone, imOmbre, haut) {
+  const L = 402, H = 874, ML = 1512, MH = 978 // définition des écrans, en points
+  const toile = (l, h) => {
+    const cv = document.createElement('canvas'); cv.width = l; cv.height = h
+    const tex = new CanvasTexture(cv); tex.colorSpace = SRGBColorSpace; tex.anisotropy = 16
+    return [cv, tex, cv.getContext('2d')]
+  }
+  const [cv, tex, g] = toile(L * 2, H * 2), [cvMac, texMac, gMac] = toile(ML, MH)
+  const groupe = new Group(), carre = new PlaneGeometry(1, 1)
+  const ecranMac = mac.getObjectByName('Screen'), capot = mac.getObjectByName('LidPivot')
+  ecranMac.material = new MeshBasicMaterial({ map: texMac, toneMapped: false })
+  mac.position.set(haut ? 0 : -8, 1.1, haut ? -3.5 : -3.5)
+  mac.rotation.y = haut ? .175 : .244
+  const tel = new Group(), face = new Mesh(carre, new MeshBasicMaterial({ map: tex, toneMapped: false, alphaTest: .5, alphaToCoverage: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }))
+  iphone.scale.setScalar(3.72)
+  iphone.traverse((o) => /cadre|corps|dos/.test(o.material?.name) && o.material.color.multiplyScalar(.8))
+  face.scale.set(6.645, 14.505, 1)
+  face.position.z = .48
+  const corps = new Group(); corps.add(iphone, face); corps.position.y = 7.55; corps.rotation.x = -.122
+  tel.add(corps)
+  const angle = -.28
+  tel.position.set(haut ? 10.2 : 16.2, 0, haut ? 13.5 : 10)
+  const tOmbre = new Texture(imOmbre); tOmbre.needsUpdate = true
+  const ombre = new Mesh(carre, new MeshBasicMaterial({ map: tOmbre, toneMapped: false, ...calque(SrcAlphaFactor) }))
+  ombre.rotation.x = -Math.PI / 2
+  ombre.scale.set(80, 80, 1)
+  ombre.position.set(haut ? 2 : 4, 0, 0)
+  ombre.renderOrder = -5
+  groupe.add(mac, tel, ombre)
+  if (!haut) { // un second téléphone, de dos
+    const dos = new Group(), c = iphone.clone()
+    c.rotation.x = .087; c.position.y = 7.55
+    dos.add(c); dos.position.set(23, 0, 3.5); dos.rotation.y = 2.72
+    groupe.add(dos)
+  }
   g.scale(2, 2)
-  let dernier = ''
+  let dernier = '', dernierMac = ''
+  /* Boîte de réception d'Orvanes sur le Mac */
+  const dessinerMac = (recu, tape, envoye) => {
+    const etat = [recu, tape, envoye].join()
+    if (etat === dernierMac) return
+    dernierMac = etat
+    const c = gMac
+    const b = (x, y, l, h, r, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, l, h, r); c.fill() }
+    const e = (t, x, y, taille, poids = 400, col = '#1d1d1f', a = 'left') => { c.font = `${poids} ${taille}px "Inter Tight Variable", Arial, sans-serif`; c.fillStyle = col; c.textAlign = a; c.fillText(t, x, y) }
+    b(0, 0, ML, MH, 0, '#000')
+    b(0, 37, ML, MH - 37, 0, '#fff')
+    b(0, 37, 260, MH - 37, 0, '#ececf0'); b(260, 37, 420, MH - 37, 0, '#f8f8fa'); b(260, 37, 1, MH, 0, '#dcdce1'); b(680, 37, 1, MH, 0, '#dcdce1')
+    ;['#ff5f57', '#febc2e', '#28c840'].forEach((x, i) => b(22 + i * 24, 60, 14, 14, 7, x))
+    e('Favoris', 26, 126, 14, 600, '#8a8a8e')
+    b(14, 142, 232, 40, 9, '#d6d6dc')
+    ;['Réception', 'Envoyés', 'Brouillons', 'Archives'].forEach((x, i) => e(x, 30, 169 + i * 44, 18, i ? 400 : 600))
+    if (recu) e('1', 230, 169, 17, 600, '#6e6e73', 'right')
+    e('Réception', 284, 86, 24, 700)
+    e(recu ? '1 message' : 'Aucun nouveau message', 284, 112, 15, 400, '#8a8a8e')
+    if (!recu) e('Aucun message sélectionné', 1096, 520, 24, 400, '#b0b0b6', 'center')
+    c.save(); c.globalAlpha = recu
+    b(272, 136, 396, 122, 12, '#0a7aff')
+    e('Client', 292, 168, 19, 700, '#fff'); e('9:41', 650, 168, 15, 400, '#dceaff', 'right'); e('PC très lent', 292, 196, 17, 600, '#fff'); e('Mon PC portable est très lent et des…', 292, 224, 16, 400, '#dceaff')
+    e('PC très lent', 722, 112, 34, 700)
+    b(722, 146, 46, 46, 23, '#d9dae1'); e('C', 745, 177, 21, 600, '#55555a', 'center'); e('Client', 784, 165, 18, 600); e('À : ' + societe.mail, 784, 188, 15, 400, '#8a8a8e')
+    b(722, 214, 750, 1, 0, '#e2e2e6')
+    ;['Bonjour,', 'Mon PC portable est très lent et des publicités s’ouvrent toutes seules.', 'Pouvez-vous m’aider ?'].forEach((x, i) => e(x, 722, 256 + i * 34, 21))
+    c.globalAlpha = tape ? 1 : 0
+    b(722, 384, 750, 330, 16, '#f2f2f6')
+    e('Orvanes', 748, 426, 18, 600); e(envoye > .5 ? 'Envoyé' : 'Réponse', 1446, 426, 16, 500, envoye > .5 ? '#1f8a3b' : '#8a8a8e', 'right')
+    ;['Bonjour,', 'On peut regarder ça à distance.', 'Ouvrez « Assistance rapide » dans Windows, on vous donne le code.', 'Vous voyez tout ce qu’on fait. Sinon, on passe chez vous.', '', 'Orvanes'].slice(0, Math.ceil(tape * 6)).forEach((x, i) => e(x, 748, 472 + i * 36, 21))
+    c.restore()
+    texMac.needsUpdate = true
+  }
   const police = (t, w = 400) => { g.font = `${w} ${t}px "Inter Tight Variable", Arial, sans-serif` }
   const boite = (x, y, l, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, l, h, r); g.fill() }
   const mot = (t, x, y, c = '#1d1d1f', a = 'left') => { g.fillStyle = c; g.textAlign = a; g.fillText(t, x, y) }
@@ -294,7 +336,7 @@ function telephone(modele) {
     g.fillStyle = '#000'; g.beginPath(); g.arc(340, 38, 1.7, 0, 7); g.fill()
     g.strokeStyle = '#0006'; g.lineWidth = 1; g.beginPath(); g.roundRect(355.5, 28.5, 24, 12, 3.8); g.stroke()
     boite(357.5, 30.5, 20, 8, 2.2, '#000'); boite(381, 32.5, 1.4, 4, .7, '#0006')
-    boite(139, 13, 124, 36, 18, '#000')
+    boite(149, 14, 104, 33, 16.5, '#000')
   }
   const clavier = () => {
     boite(0, 584, L, 290, 0, '#d1d3d9')
@@ -307,18 +349,24 @@ function telephone(modele) {
     touche('123', 6, 759, 92, '#abafb8'); touche('espace', 104, 759, 194); touche('retour', 304, 759, 92, '#abafb8')
   }
   return {
-    groupe, corps, ombres, tex,
-    // L'écran est dessiné à la taille exacte où il s'affiche : réduit ou agrandi, son texte baverait.
-    definition(h) {
-      const net = Math.round(borne(h / 616 * 592.6 / H * 1.05, 1, 4) * 20) / 20
-      if (cv.width === Math.round(L * net)) return
-      cv.width = Math.round(L * net); cv.height = Math.round(H * net)
-      g.setTransform(net, 0, 0, net, 0, 0)
-      dernier = ''
-      tex.dispose()
+    groupe, capot, iphone: tel, angle, ombre,
+    // Les écrans sont dessinés à la taille exacte où ils s'affichent : réduits ou agrandis, leur texte baverait.
+    definition(k) {
+      const caler = (c, t, ctx, l, h, taille) => {
+        const net = Math.round(borne(taille / h * 1.05, 1, 4) * 20) / 20
+        if (c.width === Math.round(l * net)) return
+        c.width = Math.round(l * net); c.height = Math.round(h * net)
+        ctx.setTransform(net, 0, 0, net, 0, 0)
+        t.dispose()
+        dernier = dernierMac = ''
+      }
+      caler(cv, tex, g, L, H, 14.5 * k)
+      caler(cvMac, texMac, gMac, ML, MH, 22.2 * k)
     },
     ecran(temps) {
       const cycle = (temps % 8) / 8, lettres = Math.floor(borne(cycle / .5) * total), parti = cycle > .58, reponse = Math.round(doux(part(cycle, .66, .7)) * 12) / 12
+      const recu = Math.round(doux(part(cycle, .6, .63)) * 8) / 8, tape = Math.floor(borne((cycle - .62) / .04) * 6) / 6
+      dessinerMac(recu, cycle > .58 ? tape : 0, reponse)
       const etat = [lettres, parti, reponse].join()
       if (etat === dernier) return // rien de neuf : pas de renvoi à la carte graphique
       dernier = etat

@@ -1,7 +1,7 @@
 .scene { position: fixed; z-index: -1; background: var(--fond); inset: 0; width: 100%; height: 100%; pointer-events: none; display: none }
 .sans-3d .scene { display: none !important }
 .chargeur, .regle, .reglette { display: none }
-.hero, .mur, .services, .slogan, .montage, .wifi, .pro, .distance, .web { position: relative }
+.hero, .mur, .services, .slogan, .montage, .wifi, .pro, .distance, .machines { position: relative }
 .mot { white-space: nowrap; display: inline-block }
 .l { display: inline-block }
 
@@ -121,18 +121,24 @@
 .parc li { padding: .75rem 0; border-top: 1px solid var(--filet); font-weight: 500 }
 
 /* 8. Distance, 9. Web */
-.distance, .web { padding: 4rem var(--marge) }
-.distance__copie, .web__copie { display: flex; flex-direction: column; gap: .875rem; margin-top: 2rem; max-width: 18.75rem }
-.web__formes { display: none }
-.web .choix { max-width: 100%; margin-top: 2rem }
+.distance, .machines { padding: 4rem var(--marge) }
+.distance { display: flex; flex-direction: column }
+.distance__fixe { order: 1; margin-top: 2.5rem } .distance__fixe img { display: block; width: 100%; height: auto; object-fit: cover }
+html:not(.vif) .distance__fixe img { max-height: 44rem; object-position: 50% 75%; border-radius: 1.25rem }
+@media (width <= 640px) { html:not(.vif) .machines .choix { flex-wrap: wrap; border-radius: 1.25rem } html:not(.vif) .machines .choix__pastille { display: none } html:not(.vif) .machines .choix button[aria-pressed='true'] { background: var(--encre) } }
+.distance__copie, .machines__copie { display: flex; flex-direction: column; gap: .875rem; margin-top: 2rem; max-width: 18.75rem }
+.machines__formes { display: none }
+.machines .choix { max-width: 100%; margin-top: 2rem }
 
 /* Offres */
-.vitrine { position: relative; margin: 2rem var(--marge) 5rem; border-radius: var(--r-l); overflow: hidden; background: #9ea3af }
-.vitrine img { display: block; width: 100%; height: auto }
-.vitrine__mots { position: absolute; top: 7%; left: 58%; right: 4%; display: flex; flex-direction: column; gap: 1.25rem }
-.vitrine h2 { font-size: min(var(--h1), 5vw) }
-.vitrine p { max-width: 19rem; font-weight: 600 }
-@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { .vitrine { margin-inline: calc(var(--marge) / 2) } .vitrine__mots { top: 5%; left: 6%; right: 6%; gap: .75rem } .vitrine h2 { font-size: 11vw } }
+.etapes { position: relative; padding: 6rem var(--marge) 5rem }
+.etapes ol { margin-top: 3.5rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem var(--gouttiere); counter-reset: e }
+.etapes li { counter-increment: e; padding-top: 1.25rem; border-top: 1px solid var(--encre) }
+.etapes li::before { content: counter(e); font-weight: 500; color: var(--gris); font-variant-numeric: tabular-nums }
+.etapes h3 { margin: 2rem 0 .75rem; font-weight: 500; font-size: var(--h3); line-height: 1 }
+.etapes p { max-width: 19rem; line-height: 1.35; font-weight: 500; color: var(--gris) }
+@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { .etapes { padding: 4rem var(--marge) } .etapes ol { grid-template-columns: 1fr 1fr } }
+@media (width <= 640px) { .etapes ol { grid-template-columns: 1fr; gap: 2rem } .etapes h3 { margin-top: 1rem } }
 .offres { position: relative; padding: 2rem var(--marge) 4rem; display: flex; flex-direction: column; align-items: center; gap: 2.25rem; text-align: center }
 .offres__intro { width: 18.75rem }
 .offres__zone { max-width: 38rem; line-height: 1.35; font-weight: 500; color: var(--gris) }
@@ -141,6 +147,11 @@
 .tarif { display: grid; grid-template-columns: 5fr 7fr; gap: 1.5rem 5rem; padding: 2.5rem 0; border-top: 1px solid var(--filet) }
 .tarif h3 { font-weight: 500; font-size: var(--h3); line-height: 1 }
 .tarif p { max-width: 26rem; margin: 1rem 0; font-weight: 500; line-height: 1.35; color: var(--gris) }
+.tarif > ul { grid-column: 2 }
+.tarif dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2.5rem; line-height: 1.4; font-weight: 500 }
+.tarif dt { margin-bottom: .5rem; font-weight: 600 }
+.tarif dd { margin: 0; color: var(--gris) }
+.tarif--fort dd { color: var(--gris-noir) }
 .tarif li { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding: .875rem 0; line-height: 1.3; font-weight: 500; font-size: 1.125rem }
 .tarif li + li { border-top: 1px solid var(--filet) }
 .tarif li:first-child { padding-top: .375rem }
@@ -149,8 +160,8 @@
 .tarif--fort + .tarif { border-top: 0 }
 .tarif--fort p { color: var(--gris-noir) }
 .tarif--fort li + li { border-color: rgba(255, 255, 255, .16) }
-@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { .tarif { grid-template-columns: 1fr } }
-@media (width <= 640px) { .tarif { padding: 2rem 0 } .tarif--fort { padding: 1.5rem 1.25rem } .tarif li { font-size: 1rem } }
+@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { .tarif { grid-template-columns: 1fr } .tarif > ul { grid-column: 1 } }
+@media (width <= 640px) { .tarif { padding: 2rem 0 } .tarif--fort { padding: 1.5rem 1.25rem } .tarif dl { grid-template-columns: 1fr } .tarif li { font-size: 1rem } }
 
 /* Fin */
 .fin { position: relative; min-height: max(35rem, 100svh); margin-top: 2rem; padding: 0 var(--marge); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; text-align: center }
@@ -267,19 +278,20 @@
 .vif .parc li:nth-child(2) { transition-delay: .08s } .vif .parc li:nth-child(3) { transition-delay: .16s } .vif .parc li:nth-child(4) { transition-delay: .24s }
 
 .vif .distance { padding: 0 }
+.vif .distance__fixe { position: absolute; inset: 0; margin: 0 } .vif .distance__fixe img { height: 100% }
 .vif .distance h2 { position: absolute; top: 2rem; left: var(--marge) }
-.vif .distance__copie { position: absolute; right: calc(var(--marge) + 3.625rem); bottom: 2rem; width: 15.875rem; margin: 0 }
+.vif .distance__copie { position: absolute; right: var(--marge); top: 2.75rem; width: 19rem; margin: 0 }
 
-.vif .web { padding: 0 }
-.vif .web__mots { position: absolute; top: calc(50% - .75rem); left: var(--marge); width: 40rem; transform: translateY(-50%); display: flex; flex-direction: column; gap: 3.25rem }
-.vif .web__bas { display: flex; flex-direction: column; gap: 3.25rem }
-.vif .web .choix { margin: 0 }
-.vif .web__copie { margin: 0; max-width: none; display: grid; grid-template-columns: 18.75rem 18.75rem; column-gap: 2.5rem }
-.vif .web__formes { display: block; position: absolute; top: calc(50% - .75rem); left: var(--col7); right: var(--marge); height: 34rem; transform: translateY(-50%); opacity: 0; transition: opacity .83s }
-.vif .web__formes.vu { opacity: 1 }
-.web__formes > i { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px dashed var(--encre); border-radius: var(--r-xl); opacity: .35; height: 80.84%; aspect-ratio: 1 }
-.web__formes > i + i { height: 55.36%; aspect-ratio: 16 / 9 }
-.web__fixe { position: absolute; inset: 0; margin: auto; height: 60%; aspect-ratio: 1; border-radius: var(--r-xl); background: #000 url(/affiches/12.webp) center / 45% no-repeat }
+.vif .machines { padding: 0 }
+.vif .machines__mots { position: absolute; top: calc(50% - .75rem); left: var(--marge); width: 40rem; transform: translateY(-50%); display: flex; flex-direction: column; gap: 3.25rem }
+.vif .machines__bas { display: flex; flex-direction: column; gap: 3.25rem }
+.vif .machines .choix { margin: 0 }
+.vif .machines__copie { margin: 0; max-width: none; display: grid; grid-template-columns: 18.75rem 18.75rem; column-gap: 2.5rem }
+.vif .machines__formes { display: block; position: absolute; top: calc(50% - .75rem); left: var(--col7); right: var(--marge); height: 34rem; transform: translateY(-50%); opacity: 0; transition: opacity .83s }
+.vif .machines__formes.vu { opacity: 1 }
+.machines__formes > i { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px dashed var(--encre); border-radius: var(--r-xl); opacity: .35; height: 80.84%; aspect-ratio: 1 }
+.machines__formes > i + i { height: 55.36%; aspect-ratio: 16 / 9 }
+.machines__fixe { position: absolute; inset: 0; margin: auto; height: 60%; aspect-ratio: 1; border-radius: var(--r-xl); background: #000 url(/affiches/12.webp) center / 45% no-repeat }
 
 @media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) {
   .vif .mur { align-items: flex-end; padding-bottom: 4rem }
@@ -292,9 +304,9 @@
   .vif .pro__bulles { display: none }
   .vif .parc { --p1: 42svh; --p2: 3rem; --e: 1; left: var(--marge); right: auto; width: min(100% - 2 * var(--marge), 70svh) }
   .vif .fil { --t0: calc(100svh - 11.6rem); --t1: calc(100svh - 24rem); --t2: calc(100svh - 24rem); height: calc(8.625rem + 13.4rem * var(--ouvre, 0)) }
-  .vif .distance h2 { top: 3rem } .vif .distance__copie { right: var(--marge); bottom: 3rem }
-  .vif .web__mots { top: 3rem; bottom: 3rem; width: auto; right: var(--marge); transform: none; justify-content: space-between }
-  .vif .web__formes { left: var(--marge); top: 46%; height: min(34rem, 42svh) }
+  .vif .distance h2 { top: 3rem } .vif .distance__copie { right: var(--marge); top: auto; bottom: 3rem }
+  .vif .machines__mots { top: 3rem; bottom: 3rem; width: auto; right: var(--marge); transform: none; justify-content: space-between }
+  .vif .machines__formes { left: var(--marge); top: 46%; height: min(34rem, 42svh) }
 }
 @media (width <= 1024px) and (aspect-ratio <= 1) {
   .vif .montage__panneau { top: 2rem; bottom: auto; margin: 0 auto; left: 0; right: 0; width: min(100% - 2 * var(--marge), 48svh) }
@@ -320,11 +332,11 @@
   .vif .parc > div > div { font-size: 3.4cqw }
   .vif .parc h3 { font-size: 6.4cqw }
   .vif .distance h2 { top: 2rem } .vif .distance__copie { left: var(--marge); width: auto; bottom: 1.5rem }
-  .vif .web__mots { top: 2rem; bottom: 1.5rem }
-  .vif .web__bas { gap: 1.25rem }
-  .vif .web__copie { grid-template-columns: 1fr; row-gap: .625rem }
-  .vif .web .choix { flex-wrap: wrap; border-radius: 1.25rem; box-shadow: none; background: none; padding: 0 }
-  .vif .web .choix__pastille { display: none }
-  .vif .web .choix button { background: var(--blanc) } .vif .web .choix button[aria-pressed='true'] { background: var(--encre) }
-  .vif .web__formes { top: 44%; height: 14.75rem }
+  .vif .machines__mots { top: 2rem; bottom: 1.5rem }
+  .vif .machines__bas { gap: 1.25rem }
+  .vif .machines__copie { grid-template-columns: 1fr; row-gap: .625rem }
+  .vif .machines .choix { flex-wrap: wrap; border-radius: 1.25rem; box-shadow: none; background: none; padding: 0 }
+  .vif .machines .choix__pastille { display: none }
+  .vif .machines .choix button { background: var(--blanc) } .vif .machines .choix button[aria-pressed='true'] { background: var(--encre) }
+  .vif .machines__formes { top: 44%; height: 14.75rem }
 }

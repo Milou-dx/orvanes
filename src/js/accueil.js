@@ -1,6 +1,6 @@
 import Lenis from 'lenis'
 import { RYTHME, S, borne, part, doux, mix, etape, milieu } from './temps.js'
-import { particuliers, wifi as reglagesWifi, echanges, web } from '../contenu.js'
+import { particuliers, wifi as reglagesWifi, echanges, machines } from '../contenu.js'
 
 const $ = (q, r = document) => r.querySelector(q)
 const $$ = (q, r = document) => [...r.querySelectorAll(q)]
@@ -43,8 +43,8 @@ const montrerWifi = (i) => {
 }
 choix.wifi.el.addEventListener('choix', (e) => montrerWifi(e.detail))
 
-const montrerWeb = (i) => { $('.web__detail').textContent = web[i].detail; $('.web__prix').textContent = `Dès\u00a0${web[i].des}` }
-choix.web.el.addEventListener('choix', (e) => montrerWeb(e.detail))
+const montrerMachine = (i) => { $('.machines__detail').textContent = machines[i].detail; $('.machines__prix').textContent = `Dès\u00a0${machines[i].des}` }
+choix.machines.el.addEventListener('choix', (e) => montrerMachine(e.detail))
 
 if (vif) recit()
 
@@ -87,11 +87,11 @@ function recit() {
   services.forEach((li, i) => $('button', li).addEventListener('click', () => aller(milieu(S.services, services.length, i))))
   const pas = $$('.montage li')
   pas.forEach((li, i) => $('button', li).addEventListener('click', () => aller(milieu(S.montage, pas.length, i))))
-  let wifiForce = -1, webForce = -1
+  let wifiForce = -1, machineForce = -1
   choix.wifi.el.addEventListener('choix', (e) => { wifiForce = e.detail })
-  choix.web.el.addEventListener('choix', (e) => { webForce = e.detail })
+  choix.machines.el.addEventListener('choix', (e) => { machineForce = e.detail })
 
-  const etat = { p: 0, dt: .016, temps: 0, vh, vw, service: 0, wifi: 0, web: 0, fin: null, prete: false }
+  const etat = { p: 0, dt: .016, temps: 0, vh, vw, service: 0, wifi: 0, machines: 0, fin: null, prete: false }
   const memo = {}
   // N'écrit dans le DOM que si la valeur change : chaque écriture inutile coûte un recalcul de style.
   const css = (el, prop, v) => { const w = typeof v === 'number' ? +v.toFixed(4) : v, m = (el.memo ??= {}); if (m[prop] !== w) { m[prop] = w; el.style.setProperty(prop, w) } }
@@ -124,7 +124,7 @@ function recit() {
   /* ---- Une image ---- */
   const slogan = $('.slogan p'), panneau = $('.montage__panneau'), etapes = $('.montage__etapes'), suite = $('.montage__suite'), vue = $('.montage__vue'), liste = $('.montage ol')
   const mots = $('.pro__mots'), bulles = $('.pro__bulles'), fil = $('.fil'), tours = $$('.fil li'), parc = $('.parc'), vues = $$('.parc > div')
-  const saisie = $('.fil__saisie span'), invite = $('.fil__saisie em'), formes = $('.web__formes'), fin = $('.fin'), ulServices = $('.services ul')
+  const saisie = $('.fil__saisie span'), invite = $('.fil__saisie em'), formes = $('.machines__formes'), fin = $('.fin'), ulServices = $('.services ul')
   const dansOffres = $$('[data-vue]')
 
   function jouer(p) {
@@ -213,9 +213,9 @@ function recit() {
 
     if (p > 47.4 && p < 52) {
       montrer(formes, p > 47.9 && p < 51.4)
-      change('web', etape(p, ...S.web, 5), (i) => { webForce = -1; choix.web.poser(i); montrerWeb(i) })
-      etat.web = webForce >= 0 ? webForce : memo.web ?? 0
-      etat.cadreWeb = memo.cadreWeb ??= formes.getBoundingClientRect()
+      change('machines', etape(p, ...S.machines, 5), (i) => { machineForce = -1; choix.machines.poser(i); montrerMachine(i) })
+      etat.machines = machineForce >= 0 ? machineForce : memo.machines ?? 0
+      etat.cadreMachine = memo.cadreMachine ??= formes.getBoundingClientRect()
     }
     if (p > 50) {
       for (const d of dansOffres) { const r = d.getBoundingClientRect(); montrer(d, r.top < vh * .88 && r.bottom > 0) }
@@ -251,7 +251,7 @@ function recit() {
     const large = innerWidth !== vw
     tailles.clear()
     delete memo.slogan
-    delete memo.cadreWeb
+    delete memo.cadreMachine
     vw = innerWidth; vh = $('.recit__plateau').offsetHeight; haut = $('.recit').offsetTop
     etat.vw = vw; etat.vh = vh
     scene?.taille(vw, vh)
