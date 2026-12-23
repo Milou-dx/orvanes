@@ -2,7 +2,7 @@
 
 - `npm install`, puis `npm run dev`. `npm run build` crée `dist/`, `npm test` teste ce dossier : construire avant de tester.
 - `npm run affiches` redessine les images de `public/affiches/`.
-- Chaque push sur `seconde/awesome-edison-dt5r8y` met le site en ligne tout seul (Workers Builds, Worker `orvanes`) sur https://orvanes.general-orvanes.workers.dev. Coolify occupe encore orvanes.tech : ne pas y relier le Worker avant de l'avoir déplacé.
+- Chaque push sur `seconde/awesome-edison-dt5r8y` met le site en ligne tout seul sur https://orvanes.tech (Workers Builds, Worker `orvanes`).
 
 ## Où est quoi
 
