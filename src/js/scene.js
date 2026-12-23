@@ -1,4 +1,7 @@
-import { WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, Vector4, CanvasTexture, SRGBColorSpace, Texture, DoubleSide, RepeatWrapping, Group, Shape, ExtrudeGeometry, ShapeGeometry, MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, NoColorSpace, LinearFilter } from 'three'
+import { WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, Vector4, CanvasTexture, SRGBColorSpace, Texture, DoubleSide, RepeatWrapping, Group, Shape, ShapeGeometry, MeshBasicMaterial, DirectionalLight, PMREMGenerator, NoColorSpace } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { N, AFFICHES, pose, mesures } from './poses.js'
 import { RYTHME, SCENES, part, doux, mix, borne } from './temps.js'
 import { societe, wifi, web } from '../contenu.js'
@@ -36,13 +39,13 @@ void main(){ vec3 c = vec3(0.); vec3 p = vec3(0.); float bord = length(vUv - .5)
 const charger = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('image ' + src)); i.src = src })
 
 export async function creer(canvas, progres, abandonner) {
-  const contexte = canvas.getContext('webgl2', { alpha: true, antialias: devicePixelRatio < 1.5, premultipliedAlpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })
+  const contexte = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })
   if (!contexte) throw new Error('pas de WebGL accéléré')
   // Sans carte graphique, la 3D passerait par le processeur et saccaderait : on garde alors la version sans 3D.
   const infos = contexte.getExtension('WEBGL_debug_renderer_info')
   if (infos && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(contexte.getParameter(infos.UNMASKED_RENDERER_WEBGL))) throw new Error('rendu logiciel')
   let faits = 0
-  const images = await Promise.all(Array.from({ length: 13 }, (_, i) => charger(`/affiches/${i + 1}.webp`).then((im) => { progres(++faits / 13); return im })))
+  const [modele, ...images] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/modeles/iphone.glb'), ...Array.from({ length: 13 }, (_, i) => charger(`/affiches/${i + 1}.webp`).then((im) => { progres(++faits / 13); return im }))])
 
   const rendu = new WebGLRenderer({ canvas, context: contexte })
   rendu.setClearColor(0, 0)
@@ -85,9 +88,12 @@ export async function creer(canvas, progres, abandonner) {
   fond.renderOrder = -1
   scene.add(fond)
 
-  const tel = telephone()
-  scene.add(tel.groupe, new HemisphereLight(0xffffff, 0xb8b8c0, 2.6))
-  const soleil = new DirectionalLight(0xffffff, 2.2)
+  const tel = telephone(modele.scene)
+  scene.add(tel.groupe)
+  const studio = new PMREMGenerator(rendu)
+  scene.environment = studio.fromScene(new RoomEnvironment(), .04).texture
+  studio.dispose()
+  const soleil = new DirectionalLight(0xffffff, 1.6)
   soleil.position.set(-400, 600, 900)
   scene.add(soleil)
 
@@ -197,56 +203,94 @@ export async function creer(canvas, progres, abandonner) {
   }
 }
 
-/* Téléphone générique : 303 × 616 comme sur la référence, un mail qui s'écrit, dessiné ici. */
-function telephone() {
+/* iPhone 17 Pro (public/modeles/LICENCE.txt), 616 de haut comme sur la référence. L'écran est dessiné ici : un mail qui s'écrit, puis la réponse. */
+function telephone(modele) {
   const contour = (l, h, r) => { const s = new Shape(), x = -l / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + l - r, y); s.absarc(x + l - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + l, y + h - r); s.absarc(x + l - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s }
-  const coque = new ExtrudeGeometry(contour(295, 608, 46), { depth: 24, bevelEnabled: true, bevelThickness: 4, bevelSize: 4, bevelSegments: 4, curveSegments: 20 })
-  coque.translate(0, 0, -12)
-  const vitre = new ShapeGeometry(contour(293, 606, 45), 20), dalle = new ShapeGeometry(contour(279, 592, 39), 20), bloc = new ExtrudeGeometry(contour(74, 154, 37), { depth: 5, bevelEnabled: true, bevelThickness: 2, bevelSize: 2, curveSegments: 20 }), lentille = new ShapeGeometry(contour(46, 46, 23), 20)
+  const L = 402, H = 874, NET = 2 // points d'un iPhone 17 Pro, et finesse du dessin
+  const dalle = new ShapeGeometry(contour(274.6, 597, 42.7), 24)
   const uv = dalle.attributes.uv, pos = dalle.attributes.position
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 279 + .5, pos.getY(i) / 592 + .5)
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 274.6 + .5, pos.getY(i) / 597 + .5)
   const cv = document.createElement('canvas')
-  cv.width = 558; cv.height = 1184
+  cv.width = L * NET; cv.height = H * NET
   const tex = new CanvasTexture(cv)
   tex.colorSpace = SRGBColorSpace
-  tex.generateMipmaps = false
-  tex.minFilter = LinearFilter
-  const alu = new MeshStandardMaterial({ color: 0xd9d9dd, roughness: .55, metalness: .1 }), noir = new MeshBasicMaterial({ color: 0x050506 }), ecran = new MeshBasicMaterial({ map: tex, toneMapped: false }), verre = new MeshStandardMaterial({ color: 0x16161a, roughness: .2 })
+  tex.anisotropy = 8
+  const ecran = new MeshBasicMaterial({ map: tex, toneMapped: false })
+  modele.scale.setScalar(616 / 4.038)
   const groupe = new Group()
   const corps = [0, 1, 2].map(() => {
-    const t = new Group(), pose = (geo, mat, x, y, z, ry = 0) => { const o = new Mesh(geo, mat); o.position.set(x, y, z); o.rotation.y = ry; t.add(o) }
-    pose(coque, alu, 0, 0, 0)
-    pose(vitre, noir, 0, 0, 16.3)
-    pose(dalle, ecran, 0, 0, 16.8)
-    pose(bloc, alu, 84, 206, -17, Math.PI)
-    pose(lentille, verre, 84, 242, -24.6, Math.PI)
-    pose(lentille, verre, 84, 170, -24.6, Math.PI)
+    const t = new Group(), face = new Mesh(dalle, ecran)
+    face.position.z = 19
+    t.add(modele.clone(), face)
     groupe.add(t)
     return t
   })
   const g = cv.getContext('2d')
-  let dernier = -1
-  const police = (t, w = 500) => { g.font = `${w} ${t}px "Inter Tight Variable", Arial, sans-serif` }
+  g.scale(NET, NET)
+  let dernier = ''
+  const police = (t, w = 400) => { g.font = `${w} ${t}px "Inter Tight Variable", Arial, sans-serif` }
   const boite = (x, y, l, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, l, h, r); g.fill() }
   const mot = (t, x, y, c = '#1d1d1f', a = 'left') => { g.fillStyle = c; g.textAlign = a; g.fillText(t, x, y) }
+  const trait = (y) => boite(20, y, L - 20, .5, 0, '#c6c6c8')
+  const lignes = ['Bonjour,', 'Mon PC portable ne démarre plus depuis', 'ce matin : il affiche un écran bleu.', 'Pouvez-vous m’aider ?'], total = lignes.join('').length
+  const barre = () => {
+    police(17, 600); mot('9:41', 62, 40, '#000', 'center')
+    for (let i = 0; i < 4; i++) boite(308 + i * 5, 36 - i * 2.6, 3.2, 4 + i * 2.6, 1, '#000')
+    g.strokeStyle = '#000'; g.lineWidth = 2.2
+    for (const r of [4.5, 9]) { g.beginPath(); g.arc(340, 39, r, -Math.PI * .75, -Math.PI * .25); g.stroke() }
+    g.fillStyle = '#000'; g.beginPath(); g.arc(340, 38, 1.7, 0, 7); g.fill()
+    g.strokeStyle = '#0006'; g.lineWidth = 1; g.beginPath(); g.roundRect(355.5, 28.5, 24, 12, 3.8); g.stroke()
+    boite(357.5, 30.5, 20, 8, 2.2, '#000'); boite(381, 32.5, 1.4, 4, .7, '#0006')
+    boite(139, 13, 124, 36, 18, '#000')
+  }
+  const clavier = () => {
+    boite(0, 584, L, 290, 0, '#d1d3d9')
+    const touche = (t, x, y, l, c = '#fff') => { boite(x, y + 1, l, 43, 5.5, '#898a8d'); boite(x, y, l, 43, 5.5, c); if (t) { police(t.length > 1 ? 16 : 23); mot(t, x + l / 2, y + (t.length > 1 ? 27 : 29), '#000', 'center') } }
+    ;['azertyuiop', 'qsdfghjklm', 'wxcvbn'].forEach((rang, j) => { const l = j === 2 ? 43 : 33.4, x0 = j === 2 ? 57 : 6; [...rang].forEach((t, i) => touche(t, x0 + i * (l + (j === 2 ? 6 : 6.2)), 594 + j * 55, l)) })
+    touche('', 6, 704, 43, '#abafb8'); touche('', 353, 704, 43, '#abafb8')
+    g.strokeStyle = '#000'; g.lineWidth = 1.7; g.lineJoin = 'round'
+    g.beginPath(); g.moveTo(27.5, 717); g.lineTo(36, 726); g.lineTo(31.5, 726); g.lineTo(31.5, 733); g.lineTo(23.5, 733); g.lineTo(23.5, 726); g.lineTo(19, 726); g.closePath(); g.stroke()
+    g.beginPath(); g.moveTo(364, 725); g.lineTo(370, 718); g.lineTo(385, 718); g.lineTo(385, 732); g.lineTo(370, 732); g.closePath(); g.moveTo(374, 722); g.lineTo(380, 728); g.moveTo(380, 722); g.lineTo(374, 728); g.stroke()
+    touche('123', 6, 759, 92, '#abafb8'); touche('espace', 104, 759, 194); touche('retour', 304, 759, 92, '#abafb8')
+  }
   return {
     groupe, corps, tex,
     ecran(temps) {
-      const pas = Math.floor(temps * 20)
-      if (pas === dernier) return
-      dernier = pas
-      const cycle = (temps % 8) / 8
-      boite(0, 0, 558, 1184, 0, '#f5f5f7')
-      police(26, 600); mot('9:41', 56, 62); boite(209, 32, 140, 40, 20, '#000')
-      police(46); mot('Nouveau mail', 40, 176)
-      police(26); mot('À', 40, 246, '#6e6e73'); mot(societe.mail, 110, 246); boite(40, 272, 478, 2, 1, '#e0e0e5')
-      mot('Objet', 40, 322, '#6e6e73'); mot('PC en panne', 130, 322); boite(40, 348, 478, 2, 1, '#e0e0e5')
-      const lignes = ['Bonjour, mon PC portable ne', 'démarre plus depuis ce matin.', 'Il affiche un écran bleu.', 'Pouvez-vous m’aider ?']
-      let reste = Math.floor(borne(cycle / .5) * lignes.join('').length)
-      lignes.forEach((t, i) => { mot(t.slice(0, Math.max(0, reste)), 40, 410 + i * 42); reste -= t.length })
-      const parti = cycle > .56
-      boite(40, 600, 478, 84, 42, parti ? '#e5e5ea' : '#d22a26'); police(28, 600); mot(parti ? 'Envoyé' : 'Envoyer', 279, 652, parti ? '#6e6e73' : '#fff', 'center')
-      if (cycle > .68) { boite(40, 740, 478, 250, 32, '#fff'); police(26, 600); mot('Orvanes', 72, 796); police(26); ['Bonjour, on regarde ça', 'à distance d’abord. Sinon,', 'on passe chez vous.'].forEach((t, i) => mot(t, 72, 846 + i * 42)) }
+      const cycle = (temps % 8) / 8, lettres = Math.floor(borne(cycle / .5) * total), parti = cycle > .58, reponse = Math.round(doux(part(cycle, .66, .7)) * 12) / 12
+      const etat = [lettres, parti, reponse].join()
+      if (etat === dernier) return // rien de neuf : pas de renvoi à la carte graphique
+      dernier = etat
+      boite(0, 0, L, H, 0, parti ? '#f2f2f7' : '#fff')
+      barre()
+      if (!parti) {
+        police(17); mot('Annuler', 20, 92, '#0a7aff')
+        police(32, 700); mot('PC en panne', 20, 146, '#000')
+        boite(L - 54, 118, 34, 34, 17, '#0a7aff')
+        g.strokeStyle = '#fff'; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(L - 37, 143); g.lineTo(L - 37, 127); g.moveTo(L - 43.5, 133.5); g.lineTo(L - 37, 127); g.lineTo(L - 30.5, 133.5); g.stroke()
+        police(17); mot('À :', 20, 190, '#8a8a8e'); mot(societe.mail, 46, 190, '#0a7aff'); trait(206)
+        mot('Objet :', 20, 234, '#8a8a8e'); mot('PC en panne', 78, 234, '#000'); trait(250)
+        let reste = lettres
+        lignes.forEach((t, i) => {
+          const y = 286 + i * 26 + (i ? 12 : 0), vu = t.slice(0, Math.max(0, reste))
+          mot(vu, 20, y, '#000')
+          if (reste >= 0 && (reste < t.length || i === lignes.length - 1)) boite(21 + g.measureText(vu).width, y - 16, 2, 21, 1, '#0a7aff')
+          reste -= t.length
+          if (reste === 0 && i < lignes.length - 1) reste = -1
+        })
+        clavier()
+      } else {
+        police(34, 700); mot('Réception', 20, 118, '#000')
+        const message = (y, h, qui, heure, objet, corps, neuf) => {
+          boite(16, y, L - 32, h, 22, '#fff')
+          if (neuf) boite(30, y + 23, 9, 9, 4.5, '#0a7aff')
+          police(17, 600); mot(qui, 48, y + 33, '#000'); police(15); mot(heure, L - 34, y + 33, '#8a8a8e', 'right'); mot(objet, 48, y + 56, '#000')
+          corps.forEach((t, i) => mot(t, 48, y + 79 + i * 21, '#6c6c70'))
+        }
+        const bas = reponse * 142
+        if (reponse) { g.globalAlpha = reponse; message(146, 130, 'Orvanes', '9:43', 'Re : PC en panne', ['Bonjour, on regarde ça à distance', 'd’abord. Sinon, on passe chez vous.'], true); g.globalAlpha = 1 }
+        message(146 + bas, 130, 'Vous', '9:41', 'PC en panne', ['Bonjour, mon PC portable ne démarre', 'plus depuis ce matin.'], false)
+      }
+      boite(L / 2 - 69, H - 13, 138, 5, 2.5, '#000')
       tex.needsUpdate = true
     },
   }

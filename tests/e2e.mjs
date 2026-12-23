@@ -49,6 +49,12 @@ await Promise.all([
     await page.locator('.nav__liens a').nth(2).click(); await pret(page, 3000)
     assert(await page.locator('#entreprises').evaluate((e) => e.classList.contains('joue')))
   }),
+  t("revenir d'un bond en haut réaffiche les textes de l'accueil", async () => {
+    const { page } = await ouvrir(nav, url, bureau, sansScene)
+    await page.evaluate(() => window.__aller(46)); await pret(page)
+    await page.evaluate(() => window.__aller(0)); await pret(page, 2500)
+    assert.equal(await page.locator('.hero__textes p').first().evaluate((e) => getComputedStyle(e).opacity), '1')
+  }),
   t('une adresse avec ancre ouvre la bonne scène', async () => {
     const { page } = await ouvrir(nav, url + '#montage', bureau, sansScene)
     assert(await page.locator('#montage').evaluate((e) => e.classList.contains('joue')))

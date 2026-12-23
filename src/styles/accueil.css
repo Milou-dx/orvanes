@@ -178,6 +178,8 @@
 .vif:not(.charge) .chargeur { opacity: 0; visibility: hidden }
 .chargeur svg, .chargeur span { grid-area: 1 / 1 }
 .chargeur span { translate: 0 3.5rem; font-weight: 500; font-size: var(--label); font-variant-numeric: tabular-nums }
+/* Cachées, ces images attendent l'ouverture : elles servent bien plus loin dans le récit. */
+.vif.charge :is(.montage__photo, .parc img, .fil img) { display: none }
 .vif.charge, .vif.charge body { overflow: hidden }
 .vif.charge .nav__barre { transform: translateY(calc(-100% - 2rem)) }
 

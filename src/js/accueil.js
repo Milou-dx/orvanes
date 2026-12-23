@@ -125,11 +125,11 @@ function recit() {
   const dansOffres = $$('[data-vue]')
 
   function jouer(p) {
+    const montrer = (el, oui) => change(el.dataset.k ??= Math.random(), oui, () => el.classList.toggle('vu', oui))
     for (const s of sections) {
       const joue = p >= s.a && p < s.b
-      change(s.a, joue, () => { s.el.classList.toggle('joue', joue); if (!joue) s.revele.forEach((r) => r.classList.remove('vu')) })
+      change(s.a, joue, () => { s.el.classList.toggle('joue', joue); if (!joue) s.revele.forEach((r) => montrer(r, false)) })
     }
-    const montrer = (el, oui) => change(el.dataset.k ??= Math.random(), oui, () => el.classList.toggle('vu', oui))
     for (const s of sections) {
       if (p < s.a - .1 || p > s.b + .1) continue
       let a = s.a + .05, b = s.b - .45

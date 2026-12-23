@@ -27,9 +27,7 @@ const anneau = (i, t, m, cy = 0, large = 1, haut = .92) => {
   const n = 9
   if (i >= n) return null
   const a = (i / n) * TAU + t * .22, r = (m.etroit ? 150 : 292) * m.u * large
-  // Les affiches se floutent en passant d'un côté de l'anneau, comme une photo de mouvement.
-  const flou = Math.pow(Math.max(0, Math.sin(a * 2 + 1)), 2)
-  return [Math.cos(a) * r, Math.sin(a) * r * haut - cy, 0, 0, 0, a + Math.PI / 2 + .25, 132 * m.u, 0, 1, flou]
+  return [Math.cos(a) * r, Math.sin(a) * r * haut - cy, 0, 0, 0, a + Math.PI / 2 + .25, 132 * m.u, 0, 1, 0]
 }
 
 const manege = (i, t, m, p) => {
@@ -110,7 +108,7 @@ export function pose(i, p, t, m, extra = {}) {
   if (p > 51.5) return null
   let k = -1
   while (k + 1 < PASSAGES.length && p > PASSAGES[k + 1][0]) k++
-  const figure = (j) => (j < 0 ? anneau(i, t, m) : PASSAGES[j][3](i, t, m, j === 5 ? extra.cadre : p))
+  const figure = (j) => (j < 0 ? anneau(i, t, m, ...(m.moyen ? [] : [-30 * m.u, .88])) : PASSAGES[j][3](i, t, m, j === 5 ? extra.cadre : p))
   if (k < 0) return figure(-1)
   const [a, b, d] = PASSAGES[k], f = doux(part(p, a + (i % 24) * d, b + (i % 24) * d))
   if (f >= 1) return figure(k)
