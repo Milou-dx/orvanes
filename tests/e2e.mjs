@@ -31,7 +31,7 @@ await Promise.all([
     assert.deepEqual(erreurs, [])
   }),
   t('la 3D démarre sans erreur', async () => {
-    const { page, erreurs } = await ouvrir(nav, url, { width: 640, height: 400 })
+    const { page, erreurs } = await ouvrir(nav, url, { width: 960, height: 520 })
     assert(!(await page.evaluate(() => document.documentElement.classList.contains('sans-3d'))))
     await page.evaluate(() => window.__aller(31.5)); await pret(page)
     await page.evaluate(() => window.__aller(45)); await pret(page)
@@ -80,6 +80,11 @@ await Promise.all([
     await page.keyboard.press('Escape')
     assert(!(await page.locator('#menu').isVisible()))
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
+  }),
+  t('téléphone couché : page simple, rien ne déborde', async () => {
+    const { page } = await ouvrir(nav, url, { width: 844, height: 390 }, sansScene)
+    assert(!(await page.evaluate(() => document.documentElement.classList.contains('vif'))))
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 844)
   }),
   t('chaque lien interne existe', async () => {
     const { page } = await ouvrir(nav, url, bureau, sansScene)

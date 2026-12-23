@@ -15,8 +15,9 @@ for (let i = 9; i < N; i++) {
 }
 
 export function mesures(vw, vh) {
-  const rem = vw <= 1024 ? (vw < 390 ? Math.max(12, vw * .0410256) : 16) : Math.max(12, vw * .0111111)
-  const etroit = vw <= 640 && vh >= vw, moyen = vw <= 1024
+  const moyen = vw < 950 || (vw <= 1024 && vh >= vw)
+  const rem = moyen ? (vw < 390 ? Math.max(12, vw * .0410256) : 16) : Math.max(12, vw * .0111111)
+  const etroit = vw <= 640 && vh >= vw
   const marge = etroit ? rem : moyen ? 2 * rem : 4 * rem, gouttiere = etroit ? .75 * rem : moyen ? rem : 1.25 * rem
   const col7 = marge + ((vw - 2 * marge - 11 * gouttiere) / 12 + gouttiere) * 7
   return { vw, vh, rem, etroit, moyen, marge, col7, u: Math.min(vw / 1440, vh / 900) * (etroit ? 2 : moyen ? 1.35 : 1) }
@@ -58,9 +59,10 @@ const formes = [
   (i, t, m) => { const k = ((i / 9 + t * .09) % 1); return i < 9 && [mix(-46, 46, k) * m.u, mix(40, -40, k) * m.u, k * 160 * m.u, 0, 0, mix(-.14, .1, k), 232 * m.u * mix(.86, 1, k), 0, borne(Math.min(k * 8, (1 - k) * 8)), 0] },
   (i, t, m) => { const k = i / 13, a = k * 3.4 + t * .35; return i < 13 && [Math.sin(a) * 190 * m.u, mix(250, -250, k) * m.u, Math.cos(a) * 150 * m.u, -.1, Math.sin(a) * .5, Math.cos(a) * .22, 108 * m.u, .2, 1, 0] },
 ]
-const service = (i, t, m, p) => {
+const service = (i, t, ecran, p) => {
+  const m = ecran.moyen && !ecran.etroit ? { ...ecran, u: ecran.u * .7 } : ecran
   const x = borne(((p - S.services[0]) / (S.services[1] - S.services[0])) * 7, 0, 6.999), k = Math.floor(x)
-  const cx = m.moyen && !m.etroit ? m.vw * .26 : m.etroit ? 0 : (m.col7 + m.vw) / 2 - m.vw / 2, cy = m.etroit ? m.vh * .27 : 0
+  const cx = m.moyen && !m.etroit ? m.vw * .3 : m.etroit ? 0 : (m.col7 + m.vw) / 2 - m.vw / 2, cy = m.etroit ? m.vh * .27 : 0
   const pose = (j) => { const q = formes[j](i, t, m); return !q ? null : [q[0] + cx, q[1] + cy, ...q.slice(2)] }
   const f = doux(part(x - k, .8 + (i % 9) * .006, .94 + (i % 9) * .006))
   if (k === 6 || f <= 0) return pose(k)

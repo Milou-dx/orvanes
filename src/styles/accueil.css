@@ -7,7 +7,7 @@
 
 /* Mot qui défile entre parenthèses */
 .crochet { white-space: nowrap }
-.defile { display: inline-block; position: relative; clip-path: inset(-.5em 0) }
+.defile { display: inline-block; position: relative; overflow-x: clip }
 .defile > i { visibility: hidden }
 .defile i { font-style: normal }
 .defile b { position: absolute; top: 0; left: 0; display: flex; font-weight: inherit; animation: defile 3s linear infinite }
@@ -23,7 +23,7 @@
 .hero__textes p { max-width: 17.375rem }
 .hero__textes p:nth-child(2) { margin-left: var(--pas) }
 .hero__textes p:nth-child(3) { margin-left: calc(var(--pas) * 2) }
-@media (width <= 1024px) { .hero { padding-top: 8.5rem; padding-bottom: 3rem } .hero__titre { flex-direction: column; gap: .5rem; padding: 0 } .hero__titre > span:last-child { align-self: flex-end } .hero__textes { --pas: 12.5rem } }
+@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { .hero { padding-top: 8.5rem; padding-bottom: 3rem } .hero__titre { flex-direction: column; gap: .5rem; padding: 0 } .hero__titre > span:last-child { align-self: flex-end } .hero__textes { --pas: 12.5rem } }
 @media (width <= 640px) and (aspect-ratio <= 1) { .hero { padding-top: 6.5rem; padding-bottom: 2rem } .hero__textes { --pas: 6.625rem } .hero__textes p { max-width: 14.75rem } }
 
 /* 2. Mur d'affiches */
@@ -35,16 +35,19 @@
 .mur__copie p + p { margin-left: 13.8125rem }
 .mur__fixe { position: absolute; top: 50%; left: -7rem; width: 58rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; transform: translateY(-50%) rotate(-28deg) skewX(12deg) }
 .mur__fixe img { border-radius: var(--r-carte); width: 100%; height: auto }
-.mur::before { content: ''; position: absolute; z-index: 0; inset: 0 0 0 44.375rem; background: var(--fond) }
+.mur::before { content: ''; position: absolute; z-index: 1; inset: 0 0 0 44.375rem; background: var(--fond) }
 .vif:not(.sans-3d) .mur::before { content: none }
-.mur__texte { position: relative }
-@media (width <= 1024px) {
+.mur__texte { position: relative; z-index: 2 }
+@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) {
   .mur { align-items: flex-end; padding-bottom: 4rem }
   .mur__texte { margin: 0 var(--marge); gap: 2.5rem } .mur__texte h2 { max-width: none }
   .mur::before { inset: 52% 0 0 }
   .mur__fixe { top: 22%; width: 120% }
 }
 @media (width <= 640px) and (aspect-ratio <= 1) { .mur { padding-bottom: 2rem } .mur__texte { gap: 1.75rem } .mur__copie p { max-width: 13.75rem } .mur__copie p + p { margin-left: 8.625rem } }
+/* Téléphone couché : trop bas pour le mur sous le texte, il passerait derrière le titre. */
+@media (aspect-ratio > 1) and (width < 950px), (aspect-ratio > 1) and (height < 500px) { .mur { min-height: 0; padding-block: 4rem } .mur__fixe, .mur::before { display: none } }
+:root:not(.vif) .services { overflow: clip }
 
 /* 3. Services */
 .services { min-height: 100svh; display: flex; align-items: center; padding: 2rem var(--marge) 1.25rem; font-weight: 500; font-size: clamp(5rem, (100svh - 3.25rem) / 6.9, 6.25rem); line-height: .9 }
@@ -99,8 +102,8 @@
 .wifi__signal i { position: absolute; top: .4375rem; bottom: .4375rem; left: .4375rem; width: calc((100% - .875rem) * var(--plein, .28)); border-radius: var(--r-pilule); background: var(--champ); transition: width .6s var(--sortie) }
 .wifi__signal span, .wifi__signal output { position: relative }
 .wifi__signal output { font-size: 1.3125rem; font-weight: 600; font-variant-numeric: tabular-nums }
-@media (width <= 1024px) { .wifi h2 { top: 3rem; left: var(--marge) } .wifi__reglages { bottom: 3rem } }
-@media (width < 800px), (width <= 1024px) and (height < 600px) { .wifi__signal { width: 10rem; height: 2.4375rem; padding: 0 .8125rem; font-size: var(--label) } .wifi__signal i { top: .1875rem; bottom: .1875rem; left: .1875rem; width: calc((100% - .375rem) * var(--plein, .28)) } .wifi__signal output { font-size: .75rem } }
+@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { .wifi h2 { top: 3rem; left: var(--marge) } .wifi__reglages { bottom: 3rem } }
+@media (width < 1000px) { .wifi__signal { width: 10rem; height: 2.4375rem; padding: 0 .8125rem; font-size: var(--label) } .wifi__signal i { top: .1875rem; bottom: .1875rem; left: .1875rem; width: calc((100% - .375rem) * var(--plein, .28)) } .wifi__signal output { font-size: .75rem } }
 @media (width <= 640px) and (aspect-ratio <= 1) { .wifi h2 { top: 2.5rem } .wifi__reglages { flex-direction: column; align-items: flex-start; gap: .5rem; bottom: 2rem } }
 
 /* 7. Entreprises */
@@ -160,7 +163,7 @@
 .plan__note { font-weight: 500; font-size: var(--label); line-height: 1; color: var(--gris); margin-bottom: 1.75rem }
 .plan ul { border-bottom: 1px solid var(--filet) }
 .plan li { height: 2.75rem; display: flex; align-items: center; border-top: 1px solid var(--filet) }
-@media (width <= 1024px) { .plans { grid-template-columns: 1fr } .plan { min-height: 0 } .plan__promesse { min-height: 0 } .plan__prix { margin-top: 1.75rem } }
+@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { .plans { grid-template-columns: 1fr } .plan { min-height: 0 } .plan__promesse { min-height: 0 } .plan__prix { margin-top: 1.75rem } }
 @media (width <= 640px) { .plan__prix { font-size: 3.5rem } }
 
 /* Fin */
@@ -289,7 +292,7 @@
 .web__formes > i + i { height: 55.36%; aspect-ratio: 16 / 9 }
 .web__fixe { position: absolute; inset: 0; margin: auto; height: 60%; aspect-ratio: 1; border-radius: var(--r-xl); background: #000 url(/affiches/7.webp) center / 45% no-repeat }
 
-@media (width <= 1024px) {
+@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) {
   .vif .mur { align-items: flex-end; padding-bottom: 4rem }
   .vif .services { font-size: clamp(3.5rem, (100svh - 8rem) / 8.7, 5rem) }
   .vif .services ul { gap: .4em }
@@ -304,7 +307,7 @@
   .vif .web__mots { top: 3rem; bottom: 3rem; width: auto; right: var(--marge); transform: none; justify-content: space-between }
   .vif .web__formes { left: var(--marge); top: 46%; height: min(34rem, 42svh) }
 }
-@media (width <= 1024px) and (height >= 608px), (width <= 640px) and (aspect-ratio <= 1) {
+@media (width <= 1024px) and (aspect-ratio <= 1) {
   .vif .montage__panneau { top: 2rem; bottom: auto; margin: 0 auto; left: 0; right: 0; width: min(100% - 2 * var(--marge), 48svh) }
   .vif .montage__etapes { top: calc(4rem + min(100vw - 2 * var(--marge), 48svh) * .925); left: var(--marge); bottom: 1.5rem; height: auto; transform: none }
   .vif .montage__vue { height: 100% }

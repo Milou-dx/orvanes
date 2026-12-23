@@ -9,6 +9,6 @@
   --h1: 6.25rem; --h2: 3.25rem; --h3: 2.25rem; --texte: 1rem; --label: .9375rem; --commande: 1.75rem;
   --sortie: cubic-bezier(.16, 1, .3, 1);
 }
-@media (width <= 1024px) { :root { --marge: 2rem; --gouttiere: 1rem; --h1: 5rem; --h2: 2.75rem; --h3: 1.875rem } }
+@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { :root { --marge: 2rem; --gouttiere: 1rem; --h1: 5rem; --h2: 2.75rem; --h3: 1.875rem } }
 @media (width <= 640px) { :root { --h1: 3.5rem; --h2: 2rem; --h3: 1.5rem } }
 @media (width <= 640px) and (aspect-ratio <= 1) { :root { --marge: 1rem; --gouttiere: .75rem } }

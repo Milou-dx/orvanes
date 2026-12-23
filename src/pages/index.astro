@@ -14,7 +14,8 @@ const formats = [...web.sites, ...web.outils]
 ---
 <Base accueil titre={`${societe.nom} : dépannage, montage PC et maintenance informatique`} description="Dépannage, montage de PC, Wi-Fi, sauvegarde et maintenance informatique pour les particuliers et les petites entreprises.">
   <script slot="tete" is:inline>
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('vif', 'charge')
+    // Mouvement réduit ou écran couché trop petit pour les scènes épinglées : page simple, tout visible.
+    if (!matchMedia('(prefers-reduced-motion: reduce), (aspect-ratio > 1) and (width < 950px), (aspect-ratio > 1) and (height < 500px)').matches) document.documentElement.classList.add('vif', 'charge')
   </script>
   <div class="chargeur" aria-hidden="true"><Marque width="64" height="64" /><span>0</span></div>
   <div class="regle" aria-hidden="true"><canvas></canvas></div>

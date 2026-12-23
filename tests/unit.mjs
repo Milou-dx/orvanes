@@ -5,7 +5,7 @@ import { etape, milieu, part, S } from '../src/js/temps.js'
 let echecs = 0
 const t = (nom, fn) => { try { fn(); console.log('ok', nom) } catch (e) { echecs++; console.log('KO', nom, '\n  ', e.message) } }
 
-const ecrans = [[1440, 900], [1024, 768], [820, 1180], [390, 844]]
+const ecrans = [[1440, 900], [1024, 768], [960, 600], [820, 1180], [390, 844]]
 const cadre = { x: 200, y: 0 }
 
 t('chaque affiche a une pose finie ou aucune, sur tout le récit et tous les écrans', () => {

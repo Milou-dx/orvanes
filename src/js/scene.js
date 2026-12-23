@@ -11,14 +11,16 @@ void main(){ float marge = uFlou < .02 ? 1.03 : 1.4; vUv = (uv - .5) * marge + .
   gl_Position = projectionMatrix * modelViewMatrix * vec4(q, 1.); }`
 
 // Coins arrondis, flou directionnel aux franges colorées, découpe à un rectangle de l'écran.
-const COUPE = `uniform vec4 uCoupe; uniform float uRayon; uniform float uDpr;
+// Le grain décale chaque échantillon : huit suffisent, sans bandes visibles.
+const COUPE = `float grain(){ return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); }
+uniform vec4 uCoupe; uniform float uRayon; uniform float uDpr;
 float coupe(){ vec2 c = (uCoupe.xy + uCoupe.zw) * .5, d = (uCoupe.zw - uCoupe.xy) * .5; vec2 q = abs(gl_FragCoord.xy / uDpr - c) - d + uRayon; return 1. - smoothstep(-.5, .5, length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uRayon); }`
 const FRAGMENT = `precision highp float; uniform sampler2D uImage; uniform float uAlpha, uFlou; varying vec2 vUv; ${COUPE}
 float bord(vec2 u){ vec2 q = abs(u - .5) * vec2(3., 4.) - vec2(1.5, 2.) + .16; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .16; float w = fwidth(u.x) * 3.; return 1. - smoothstep(-w, w, d); }
 void main(){ vec4 s = vec4(0.);
   if (uFlou < .02) { s = vec4(texture2D(uImage, vUv).rgb, 1.) * bord(vUv); }
-  else { vec3 poids = vec3(0.); vec3 c = vec3(0.); float a = 0.;
-    for (int i = 0; i < 8; i++) { float t = float(i) / 7.; vec2 u = vUv + vec2(.04, (t - .5) * .3) * uFlou; vec3 w = vec3(smoothstep(.75, 0., t), 1. - abs(t - .5) * 1.7, smoothstep(.25, 1., t)); float b = bord(u); c += texture2D(uImage, u).rgb * b * w; a += b / 8.; poids += w; }
+  else { vec3 poids = vec3(0.); vec3 c = vec3(0.); float a = 0., g = grain();
+    for (int i = 0; i < 8; i++) { float t = (float(i) + g) / 8.; vec2 u = vUv + vec2(.04, (t - .5) * .3) * uFlou; vec3 w = vec3(smoothstep(.75, 0., t), 1. - abs(t - .5) * 1.7, smoothstep(.25, 1., t)); float b = bord(u); c += texture2D(uImage, u).rgb * b * w; a += b / 8.; poids += w; }
     s = vec4(c / poids, a); }
   s *= uAlpha * coupe(); if (s.a < .004) discard; gl_FragColor = s; }`
 
@@ -28,7 +30,7 @@ const ONDE = `precision highp float; uniform sampler2D uAtlas; uniform vec3 uEff
 vec2 lieu(vec2 u, float k){ vec2 q = u - .5; q.x *= uEcran.x / uEcran.y; float r = dot(q, q); q *= 1. - uEffet.x * .75 * r + k; q.x += sin(q.y * 9. + uTemps * 1.3) * uEffet.x * .025; return vec2(q.x / .75, q.y) * .5 + vec2(.5 + uTemps * .012, .5); }
 void main(){ vec3 c = vec3(0.); vec3 p = vec3(0.); float bord = length(vUv - .5);
   if (uEffet.y + uEffet.z < .02) { c = texture2D(uAtlas, lieu(vUv, 0.)).rgb; p = vec3(1.); }
-  else for (int i = 0; i < 8; i++) { float t = float(i) / 7.; vec3 w = vec3(smoothstep(.8, 0., t), 1. - abs(t - .5) * 1.7, smoothstep(.2, 1., t)); float k = (t - .5) * bord * (uEffet.y * .3 + uEffet.z * .1); c += texture2D(uAtlas, lieu(vUv, k)).rgb * w; p += w; }
+  else for (int i = 0; i < 8; i++) { float t = (float(i) + grain()) / 8.; vec3 w = vec3(smoothstep(.8, 0., t), 1. - abs(t - .5) * 1.7, smoothstep(.2, 1., t)); float k = (t - .5) * bord * (uEffet.y * .3 + uEffet.z * .1); c += texture2D(uAtlas, lieu(vUv, k)).rgb * w; p += w; }
   float a = uAlpha * coupe(); gl_FragColor = vec4(c / p * mix(.4, .92, min(1., smoothstep(.0, .3, vUv.y) * smoothstep(1.05, .68, vUv.y) + smoothstep(.45, .8, vUv.x))), 1.) * a; }`
 
 const charger = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('image ' + src)); i.src = src })
@@ -178,7 +180,7 @@ export async function creer(canvas, progres, abandonner) {
           t.rotation.x = Math.sin(temps * .5 + k) * .03
         })
         tel.groupe.scale.setScalar(h / 616)
-        tel.groupe.position.x = m.moyen ? 0 : 3.5 * m.rem * reunis
+        tel.groupe.position.x = m.moyen ? 0 : 3.5 * m.rem * reunis + Math.max(0, 1200 - vw) * .25
         tel.groupe.position.y = mix(-vh * 1.1, 0, entre) + sort * vh * 1.1 - (m.etroit ? vh * .015 : 0)
         tel.ecran(temps)
       }

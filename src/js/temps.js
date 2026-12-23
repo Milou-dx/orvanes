@@ -2,7 +2,7 @@
 export const SCENES = {
   duree: 51.226,
   hero: '-1,.6', mur: '3.4,6.4', services: '8.2,17.2', slogan: '17.5,20.3', montage: '20.4,30.6',
-  wifi: '30.7,34.9', pro: '35.2,43.4', distance: '44.2,47.5', web: '47.7,51.8',
+  wifi: '30.7,34.9', pro: '35.2,43.4', distance: '44.9,47.5', web: '47.7,51.8',
   ancres: { services: 8.9, montage: 21.5, wifi: 31.8, pro: 36.9, web: 48.6 },
 }
 

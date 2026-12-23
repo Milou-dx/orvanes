@@ -204,7 +204,7 @@ function recit() {
         vues.forEach((v, k) => v.classList.toggle('oui', k === i))
         avis.forEach((v, k) => v.classList.toggle('oui', k === i && repond && commence))
         menuParc.forEach((m, k) => m.classList.toggle('oui', k === echanges[i].service))
-        parc.style.setProperty('--mx', repond ? '58cqw' : '10cqw')
+        parc.style.setProperty('--mx', repond ? '51cqw' : '10cqw')
         parc.style.setProperty('--my', repond ? '29cqw' : 11.5 + echanges[i].service * 4.6 + 'cqw')
       })
       // La question suivante se tape à la fin de chaque échange.
