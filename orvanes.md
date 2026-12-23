@@ -5,7 +5,7 @@ Site vitrine d'Orvanes, services informatiques pour particuliers et entreprises 
 - Une page d'accueil racontée au défilement (scène 3D), plus les mentions légales, la confidentialité et une page 404.
 - Site statique Astro. Aucun compte, aucun formulaire, aucun cookie de mesure : le contact passe par mail.
 - Tous les textes, services, offres et prix sont dans `src/contenu.js`. Un prix à `null` s'affiche « Sur devis ».
-- La mise en page et le rythme s'inspirent de premotio.com ; le code, les affiches, le logo et les textes sont originaux.
+- La mise en page et le rythme s'inspirent de premotio.com ; le code, le logo et les textes sont originaux, les photos viennent d'Unsplash.
 
 ## À remplir avant la mise en ligne
 

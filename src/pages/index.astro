@@ -5,9 +5,8 @@ import Lettres from '../components/Lettres.astro'
 import Bouton from '../components/Bouton.astro'
 import Choix from '../components/Choix.astro'
 import Marque from '../components/Marque.astro'
-import Tour from '../components/Tour.astro'
 import { RYTHME, SCENES } from '../js/temps.js'
-import { societe, mailto, particuliers, montage, boitiers, wifi, entreprises, echanges, web, offres } from '../contenu.js'
+import { societe, mailto, particuliers, montage, eclairages, wifi, entreprises, echanges, web, offres } from '../contenu.js'
 const h = SCENES
 const deux = (n) => String(n).padStart(2, '0')
 const formats = [...web.sites, ...web.outils]
@@ -33,7 +32,7 @@ const formats = [...web.sites, ...web.outils]
         </section>
 
         <section class="mur" data-scene={h.mur}>
-          <div class="mur__fixe secours" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <img src={`/affiches/${((i * 5 + Math.floor(i / 4)) % 12) + 1}.webp`} alt="" loading="lazy" width="600" height="800" />)}</div>
+          <div class="mur__fixe secours" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <img src={`/affiches/${((i * 5 + Math.floor(i / 4)) % 13) + 1}.webp`} alt="" loading="lazy" width="600" height="800" />)}</div>
           <div class="mur__texte">
             <h2 class="grand" data-titre><Lettres texte="D'abord, on répare" /></h2>
             <div class="mur__copie"><p data-texte>PC lent, panne, virus, Windows qui ne démarre plus.</p><p data-texte>À distance quand c'est possible, chez vous quand il le faut</p></div>
@@ -58,11 +57,11 @@ const formats = [...web.sites, ...web.outils]
 
         <section class="montage" id="montage" data-scene={h.montage} data-cible={h.ancres.montage}>
           <h2 class="sr">Montage PC sur mesure</h2>
-          <div class="montage__panneau"><Tour /><div class="montage__test" aria-hidden="true"><span>Processeur <b>62 °C</b></span><span>Carte graphique <b>68 °C</b></span><span>Stabilité <b>Stable</b></span></div></div>
+          <div class="montage__panneau">{[1, 2, 3, 4, 5, 6].map((i) => <img class:list={['montage__photo', i === 3 && 'oui']} src={`/montage/${i}.webp`} alt={i === 3 ? 'PC monté dans un boîtier vitré, ventilateurs éclairés' : ''} width="1208" height="1117" loading="lazy" />)}<div class="montage__test" aria-hidden="true"><span>Processeur <b>62 °C</b></span><span>Carte graphique <b>68 °C</b></span><span>Stabilité <b>Stable</b></span></div></div>
           <div class="montage__etapes">
             <div class="reglette" aria-hidden="true"><canvas></canvas></div>
             <div class="montage__vue">
-              <ol>{montage.map(([nom, detail], i) => <li><button type="button"><i>{deux(i + 1)}</i><b>{nom}</b></button><p>{detail}</p>{i === 2 && <div class="couleurs" role="group" aria-label="Couleur du boîtier">{boitiers.map(([n, c], k) => <button type="button" aria-label={n} aria-pressed={String(k === 0)} style={`background:${c}`} data-couleur={c}></button>)}</div>}</li>)}</ol>
+              <ol>{montage.map(([nom, detail], i) => <li><button type="button"><i>{deux(i + 1)}</i><b>{nom}</b></button><p>{detail}</p>{i === 2 && <div class="couleurs" role="group" aria-label="Éclairage du PC">{eclairages.map(([n, c], k) => <button type="button" aria-label={n} aria-pressed={String(k === 0)} style={`background:${c}`} data-couleur></button>)}</div>}</li>)}</ol>
             </div>
           </div>
           <p class="montage__suite" data-titre><span><Lettres fleche texte="Dites-nous" /></span><span><Lettres texte="votre budget" /></span><span><Lettres texte="on trouve" /></span><span><Lettres texte="la machine" /></span><span><Lettres texte="qui va (avec)" /></span></p>

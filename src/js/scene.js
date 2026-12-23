@@ -42,7 +42,7 @@ export async function creer(canvas, progres, abandonner) {
   const infos = contexte.getExtension('WEBGL_debug_renderer_info')
   if (infos && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(contexte.getParameter(infos.UNMASKED_RENDERER_WEBGL))) throw new Error('rendu logiciel')
   let faits = 0
-  const images = await Promise.all(Array.from({ length: 12 }, (_, i) => charger(`/affiches/${i + 1}.webp`).then((im) => { progres(++faits / 12); return im })))
+  const images = await Promise.all(Array.from({ length: 13 }, (_, i) => charger(`/affiches/${i + 1}.webp`).then((im) => { progres(++faits / 13); return im })))
 
   const rendu = new WebGLRenderer({ canvas, context: contexte })
   rendu.setClearColor(0, 0)

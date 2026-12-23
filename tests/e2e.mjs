@@ -53,14 +53,14 @@ await Promise.all([
     const { page } = await ouvrir(nav, url + '#montage', bureau, sansScene)
     assert(await page.locator('#montage').evaluate((e) => e.classList.contains('joue')))
   }),
-  t('le réglage Wi-Fi et la couleur du boîtier répondent au clic', async () => {
+  t("le réglage Wi-Fi et l'éclairage du PC répondent au clic", async () => {
     const { page } = await ouvrir(nav, url, bureau, sansScene)
     await page.evaluate(() => window.__aller(31.8)); await pret(page)
     await page.getByRole('button', { name: 'Câble', exact: true }).click()
     assert.equal(await page.locator('.wifi output').innerText(), '100 %')
     await page.evaluate(() => window.__aller(25)); await pret(page)
-    await page.getByRole('button', { name: 'Violet' }).click()
-    assert.equal(await page.locator('.montage__panneau').evaluate((e) => e.style.getPropertyValue('--boitier')), '#6a3fd0')
+    await page.getByRole('button', { name: 'Multicolore' }).click()
+    assert.match(await page.locator('.montage__photo.oui').getAttribute('src'), /montage\/5/)
   }),
   t('les offres changent entre particuliers et entreprises', async () => {
     const { page } = await ouvrir(nav, url, bureau, sansScene)

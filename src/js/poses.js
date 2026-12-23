@@ -11,7 +11,7 @@ export const AFFICHES = [0, 5, 10, 7, 3, 8, 2, 6, 4]
 for (let i = 9; i < N; i++) {
   const voisines = [1, 2, 5, 6, 7].map((d) => AFFICHES[i - d])
   const usage = (k) => AFFICHES.filter((a) => a === k).length
-  AFFICHES.push([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter((k) => !voisines.includes(k)).sort((a, b) => usage(a) - usage(b))[0])
+  AFFICHES.push([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((k) => !voisines.includes(k)).sort((a, b) => usage(a) - usage(b))[0])
 }
 
 export function mesures(vw, vh) {

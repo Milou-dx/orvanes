@@ -69,20 +69,8 @@
 /* 5. Montage */
 .montage { min-height: 100svh; padding: 4rem var(--marge); --larg: min(7 * (100% - 2 * var(--marge) - 11 * var(--gouttiere)) / 12 + 6 * var(--gouttiere), max(20.6875rem, (100svh - 4.375rem) * 755 / 698)) }
 .montage__panneau { position: relative; width: 47.1875rem; max-width: 100%; aspect-ratio: 755 / 698; background: var(--panneau); border-radius: 1.25rem; overflow: hidden }
-.tour { width: 100%; height: 100% }
-.tour__peau { fill: var(--boitier, #17171a); stroke: rgba(255, 255, 255, .16); transition: fill .6s var(--sortie) }
-.tour__vitre { fill: rgba(170, 200, 255, .06); stroke: rgba(255, 255, 255, .1) }
-.tour__tourne { transform-box: fill-box; transform-origin: center }
-.tourne .tour__tourne { animation: tourne 1.8s linear infinite }
-@keyframes tourne { to { rotate: 360deg } }
-.tour__cable { fill: none; stroke: #08080a; stroke-width: 8 }
-.tour__cable--clair { stroke: #45454e; stroke-width: 2 }
-.tour__led { fill: none; stroke: #ff4a36; stroke-width: 3; stroke-linecap: round; opacity: calc(.3 + var(--test, 1)) }
-.tour__led-plein { fill: #ffb3a6; opacity: calc(.3 + var(--test, 1)) }
-.tour__voyant { fill: #6ee787; opacity: calc(.15 + var(--test, 1)) }
-.tour__zoom { transform-origin: 50% 50%; transform: scale(var(--zoom, 1)) }
-.piece { --m: clamp(0, var(--pose, 1) * 2.2 - var(--n, 0) * .2, 1); transform: translate(calc(var(--dx, 0) * (1 - var(--m)) * 1px), calc(var(--dy, 0) * (1 - var(--m)) * 1px)) }
-.piece--caisse { --m: 1 }
+.montage__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.07); transition: opacity 1s var(--sortie), transform 2.4s var(--sortie) }
+.montage__photo.oui { opacity: 1; transform: none }
 .montage__test { position: absolute; left: 1.25rem; right: 1.25rem; bottom: 1.25rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; font-weight: 500; font-size: var(--label); line-height: 1; opacity: var(--test, 1); transform: translateY(calc((1 - var(--test, 1)) * 2rem)) }
 .montage__test span { padding: .625rem 1rem; border-radius: var(--r-pilule); background: var(--blanc) }
 .montage__test b { font-weight: 600; margin-left: .35em }

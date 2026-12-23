@@ -29,10 +29,10 @@ export const particuliers = [
 export const montage = [
   ['Choisir les pièces', 'Selon votre usage et votre budget : jeu, bureautique, ou les deux.'],
   ['Assembler', 'Montage complet, câbles rangés, pâte thermique posée proprement.'],
-  ['Choisir la couleur', 'Un boîtier discret sous le bureau, ou qui se voit de loin.'],
+  ['Choisir l’éclairage', 'Un PC discret sous le bureau, ou qui se voit de loin.'],
   ['Tester', 'Températures, stabilité et mises à jour, avant de vous le rendre.'],
 ]
-export const boitiers = [['Noir', '#17171a'], ['Ivoire', '#e9e5da'], ['Violet', '#6a3fd0'], ['Rouge', '#d22a26']]
+export const eclairages = [['Bleu', '#2f8fff'], ['Rouge', '#d22a26'], ['Multicolore', 'conic-gradient(#ff4d6d, #ffb13d, #3ddc84, #2f8fff, #a45cff, #ff4d6d)']]
 
 export const wifi = [
   // [réglage, signal en %, déformation, franges, traînée]

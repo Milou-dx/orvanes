@@ -27,13 +27,14 @@ addEventListener('resize', reposer)
 
 choix.offres.el.addEventListener('choix', (e) => $$('.plans').forEach((p, i) => { p.hidden = i !== e.detail }))
 
-const couleurs = $$('[data-couleur]')
+const couleurs = $$('[data-couleur]'), photos = $$('.montage__photo')
+// Photos du montage : pièces, assemblage, trois éclairages, test.
+const montrerPhoto = (n) => photos.forEach((im, k) => im.classList.toggle('oui', k === n))
 const peindre = (i) => {
   couleurs.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)))
-  $('.montage__panneau').style.setProperty('--boitier', couleurs[i].dataset.couleur)
 }
 let couleurChoisie = -1
-couleurs.forEach((b, i) => b.addEventListener('click', () => { couleurChoisie = i; peindre(i) }))
+couleurs.forEach((b, i) => b.addEventListener('click', () => { couleurChoisie = i; peindre(i); montrerPhoto(2 + i) }))
 
 const signal = $('.wifi__signal')
 const montrerWifi = (i) => {
@@ -167,11 +168,8 @@ function recit() {
       css(panneau, 'transform', `translateY(${(1 - entre) * vh}px)`)
       css(panneau, 'opacity', 1 - sort)
       const i = etape(p, ...S.montage, 4)
-      const pose = part(p, 22.4, 24), test = part(p, 25.7, 26) * (1 - part(p, 27.4, 27.8))
-      css(panneau, '--pose', pose)
+      const test = part(p, 25.7, 26) * (1 - part(p, 27.4, 27.8))
       css(panneau, '--test', test)
-      change('tourne', test > 0, (oui) => panneau.classList.toggle('tourne', oui))
-      css(panneau, '--zoom', 1 + .12 * doux(part(p, 23.6, 24.6)) - .12 * doux(part(p, 27, 28)))
       montrer(etapes, p > 21 && p < 27.6)
       montrer(suite, p > 27.9 && p < 30.3)
       change('pas', i + ':' + vh, () => {
@@ -179,9 +177,10 @@ function recit() {
         const max = Math.max(0, liste.offsetHeight - vue.clientHeight)
         liste.style.transform = `translateY(${-borne(pas[i].offsetTop - vue.clientHeight * .28, 0, max)}px)`
       })
-      // La couleur suit le défilement tant que la personne n'en a pas choisi une.
-      const k = p < 24.35 ? 0 : etape(p, 24.35, 25.7, 4)
-      change('couleur', k, () => couleurChoisie < 0 && peindre(k))
+      // L'éclairage suit le défilement tant que la personne n'en a pas choisi un.
+      const k = couleurChoisie >= 0 ? couleurChoisie : etape(p, 24.2, 25.7, 3)
+      change('couleur', k, peindre)
+      change('photo', i === 2 ? 2 + k : [0, 1, 0, 5][i], montrerPhoto)
       graduer(rMontage, part(p, ...S.montage))
     }
 
