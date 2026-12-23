@@ -1,7 +1,8 @@
 # Travailler sur ce dépôt
 
 - `npm install`, puis `npm run dev`. `npm run build` crée `dist/`, `npm test` teste ce dossier : construire avant de tester.
-- `npm run affiches` redessine les images de `public/affiches/`.
+- `npm run affiches` modélise les 12 images de `public/affiches/` en 3D (`scripts/atelier.js`) ; `-- 3 7` n'en refait que deux.
+- Vitesse du récit : `RYTHME` dans `src/js/temps.js` (plus grand, plus lent) ; mouvements continus : facteur `.62` dans `src/js/scene.js`.
 - Chaque push sur `seconde/awesome-edison-dt5r8y` met le site en ligne tout seul sur https://orvanes.tech (Workers Builds, Worker `orvanes`).
 
 ## Où est quoi

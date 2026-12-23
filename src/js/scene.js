@@ -1,6 +1,6 @@
 import { WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, Vector4, CanvasTexture, SRGBColorSpace, Texture, DoubleSide, RepeatWrapping, Group, Shape, ExtrudeGeometry, ShapeGeometry, MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, NoColorSpace, LinearFilter } from 'three'
 import { N, AFFICHES, pose, mesures } from './poses.js'
-import { part, doux, mix, borne } from './temps.js'
+import { RYTHME, SCENES, part, doux, mix, borne } from './temps.js'
 import { wifi, web } from '../contenu.js'
 
 const RATIOS = [...web.sites, ...web.outils].map((f) => f[1])
@@ -42,7 +42,7 @@ export async function creer(canvas, progres, abandonner) {
   const infos = contexte.getExtension('WEBGL_debug_renderer_info')
   if (infos && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(contexte.getParameter(infos.UNMASKED_RENDERER_WEBGL))) throw new Error('rendu logiciel')
   let faits = 0
-  const images = await Promise.all(Array.from({ length: 9 }, (_, i) => charger(`/affiches/${i + 1}.webp`).then((im) => { progres(++faits / 9); return im })))
+  const images = await Promise.all(Array.from({ length: 12 }, (_, i) => charger(`/affiches/${i + 1}.webp`).then((im) => { progres(++faits / 12); return im })))
 
   const rendu = new WebGLRenderer({ canvas, context: contexte })
   rendu.setClearColor(0, 0)
@@ -63,8 +63,11 @@ export async function creer(canvas, progres, abandonner) {
 
   /* Fond plein écran du Wi-Fi */
   const atlas = document.createElement('canvas')
-  atlas.width = 1536; atlas.height = 2048
+  const k = innerWidth > 800 ? 1.5 : 1
+  atlas.width = 1536 * k; atlas.height = 2048 * k
   const g = atlas.getContext('2d')
+  g.scale(k, k)
+  g.imageSmoothingQuality = 'high'
   g.fillRect(0, 0, 1536, 2048)
   images.slice(0, 9).forEach((im, i) => { const x = (i % 3) * 512, y = Math.floor(i / 3) * 682.66; g.beginPath(); g.roundRect(x + 10, y + 10, 492, 662, 24); g.save(); g.clip(); g.drawImage(im, x + 10, y + 10, 492, 662); g.restore() })
   const tAtlas = new CanvasTexture(atlas)
@@ -95,7 +98,7 @@ export async function creer(canvas, progres, abandonner) {
   await rendu.compileAsync(scene, camera)
   onde.visible = false
   let echelle = 1, lent = 0, vide = false
-  const regler = () => { const dpr = Math.min(devicePixelRatio || 1, m.vw < 800 ? 2 : 1.75) * echelle; rendu.setPixelRatio(dpr); rendu.setSize(m.vw, m.vh, false); commun.uDpr.value = dpr }
+  const regler = () => { const dpr = Math.min(devicePixelRatio || 1, m.vw < 800 ? 2 : 1.9) * echelle; rendu.setPixelRatio(dpr); rendu.setSize(m.vw, m.vh, false); commun.uDpr.value = dpr }
 
   let m = mesures(innerWidth, innerHeight), ratio = RATIOS[0]
   const effet = onde.material.uniforms.uEffet.value
@@ -113,7 +116,8 @@ export async function creer(canvas, progres, abandonner) {
       camera.fov = (2 * Math.atan(vh / 2 / d) * 180) / Math.PI
       camera.updateProjectionMatrix()
     },
-    dessiner({ p, temps, dt, wifi: w, web: iWeb, cadreWeb, fin }) {
+    dessiner({ p, temps: reel, dt, wifi: w, web: iWeb, cadreWeb, fin }) {
+      const temps = reel * .62 // vitesse des mouvements continus
       const { vw, vh } = m, suivre = (v) => 1 - Math.exp(-v * dt)
       // Machine trop juste : on baisse la définition de la 3D plutôt que la fluidité.
       // Toujours avant le dessin : redimensionner un canevas le vide, et ferait un éclair.
@@ -128,8 +132,8 @@ export async function creer(canvas, progres, abandonner) {
       if (auMur > 0 && p < 8) m.moyen ? (c.y = mix(0, vh * .48, auMur)) : (c.z = mix(vw, 44.375 * m.rem, auMur))
       fond.visible = false
       if (p > 47.6 && p < 51.6 && cadreWeb) {
-        ratio += (RATIOS[iWeb] - ratio) * suivre(9)
-        const x = cadreWeb.left + cadreWeb.width / 2, y = vh - (cadreWeb.top + cadreWeb.height / 2)
+        ratio += (RATIOS[iWeb] - ratio) * suivre(6)
+        const x = cadreWeb.left + cadreWeb.width / 2, y = vh - (cadreWeb.top + cadreWeb.height / 2) + Math.max(0, p - SCENES.duree) * RYTHME * vh // suit la page une fois le récit fini
         let h = cadreWeb.height * Math.min(1, .86 / Math.sqrt(ratio)), l = h * ratio
         if (l > cadreWeb.width) { l = cadreWeb.width; h = l / ratio }
         const k = doux(part(p, 47.8, 48.3)) * (1 - doux(part(p, 51.2, 51.5)))
@@ -160,7 +164,7 @@ export async function creer(canvas, progres, abandonner) {
       onde.visible = p > 30.4 && p < 35.4
       if (onde.visible) {
         const [, , a, b, d] = wifi[w]
-        const s = suivre(4.4); effet.x += (a - effet.x) * s; effet.y += (b - effet.y) * s; effet.z += (d - effet.z) * s
+        const s = suivre(3); effet.x += (a - effet.x) * s; effet.y += (b - effet.y) * s; effet.z += (d - effet.z) * s
         const k = doux(part(p, 30.5, 31.1)), l0 = m.marge, r0 = m.moyen ? vw - m.marge : m.col7 - m.rem * 1.25, h0 = (r0 - l0) * 698 / 755
         coupeOnde.set(mix(l0, 0, k), mix(vh / 2 - h0 / 2, 0, k), mix(r0, vw, k), mix(vh / 2 + h0 / 2, vh, k))
         rayonOnde.value = mix(1.25 * m.rem, 0, k)
@@ -228,7 +232,7 @@ function telephone() {
   return {
     groupe, corps, tex,
     ecran(temps) {
-      const pas = Math.floor(temps * 6)
+      const pas = Math.floor(temps * 20)
       if (pas === dernier) return
       dernier = pas
       const cycle = (temps % 8) / 8

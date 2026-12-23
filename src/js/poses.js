@@ -7,11 +7,11 @@ const TAU = Math.PI * 2
 const alea = (i, s) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x) }
 
 // Quelle affiche sur quelle carte : jamais deux pareilles côte à côte dans le mur (6 colonnes).
-export const AFFICHES = [0, 5, 1, 7, 3, 8, 2, 6, 4]
+export const AFFICHES = [0, 5, 10, 7, 3, 8, 2, 6, 4]
 for (let i = 9; i < N; i++) {
   const voisines = [1, 2, 5, 6, 7].map((d) => AFFICHES[i - d])
   const usage = (k) => AFFICHES.filter((a) => a === k).length
-  AFFICHES.push([0, 1, 2, 3, 4, 5, 6, 7, 8].filter((k) => !voisines.includes(k)).sort((a, b) => usage(a) - usage(b))[0])
+  AFFICHES.push([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter((k) => !voisines.includes(k)).sort((a, b) => usage(a) - usage(b))[0])
 }
 
 export function mesures(vw, vh) {
@@ -107,7 +107,7 @@ const PASSAGES = [
 
 export function pose(i, p, t, m, extra = {}) {
   if (extra.fin != null) return anneau(i, t, m, extra.fin - m.vh / 2, m.etroit ? 2.3 : 1.32, m.etroit ? 1.65 : .92)
-  if (p > 51.3) return null
+  if (p > 51.5) return null
   let k = -1
   while (k + 1 < PASSAGES.length && p > PASSAGES[k + 1][0]) k++
   const figure = (j) => (j < 0 ? anneau(i, t, m) : PASSAGES[j][3](i, t, m, j === 5 ? extra.cadre : p))

@@ -1,4 +1,6 @@
 // Horloge du récit, en hauteurs d'écran (relevé de la référence à 1440 × 900).
+// Une unité d'horloge vaut RYTHME écrans de défilement : plus grand, plus lent.
+export const RYTHME = 1.3
 export const SCENES = {
   duree: 51.226,
   hero: '-1,.6', mur: '3.4,6.4', services: '8.2,17.2', slogan: '17.5,20.3', montage: '20.4,30.6',

@@ -6,7 +6,7 @@ import Bouton from '../components/Bouton.astro'
 import Choix from '../components/Choix.astro'
 import Marque from '../components/Marque.astro'
 import Tour from '../components/Tour.astro'
-import { SCENES } from '../js/temps.js'
+import { RYTHME, SCENES } from '../js/temps.js'
 import { societe, mailto, particuliers, montage, boitiers, wifi, entreprises, echanges, web, offres } from '../contenu.js'
 const h = SCENES
 const deux = (n) => String(n).padStart(2, '0')
@@ -33,7 +33,7 @@ const formats = [...web.sites, ...web.outils]
         </section>
 
         <section class="mur" data-scene={h.mur}>
-          <div class="mur__fixe secours" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <img src={`/affiches/${((i * 4 + Math.floor(i / 4)) % 9) + 1}.webp`} alt="" loading="lazy" width="600" height="800" />)}</div>
+          <div class="mur__fixe secours" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <img src={`/affiches/${((i * 5 + Math.floor(i / 4)) % 12) + 1}.webp`} alt="" loading="lazy" width="600" height="800" />)}</div>
           <div class="mur__texte">
             <h2 class="grand" data-titre><Lettres texte="D'abord, on répare" /></h2>
             <div class="mur__copie"><p data-texte>PC lent, panne, virus, Windows qui ne démarre plus.</p><p data-texte>À distance quand c'est possible, chez vous quand il le faut</p></div>
@@ -118,7 +118,7 @@ const formats = [...web.sites, ...web.outils]
           </div>
         </section>
       </div>
-      <div class="recit__piste" style={`--duree:${h.duree}`}></div>
+      <div class="recit__piste" style={`--duree:${h.duree * RYTHME}`}></div>
     </div>
 
     <section class="offres" id="offres">

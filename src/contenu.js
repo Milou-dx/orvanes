@@ -3,7 +3,7 @@
 export const societe = {
   nom: 'Orvanes',
   // À VÉRIFIER avant la mise en ligne : cette boîte doit exister et être relevée.
-  mail: 'contact@orvanes.tech',
+  mail: 'general@orvanes.tech',
 }
 
 export const mailto = (sujet) => `mailto:${societe.mail}?subject=${encodeURIComponent(sujet)}`
@@ -56,11 +56,11 @@ export const entreprises = [
 export const echanges = [
   { dit: "L'imprimante du 2e ne répond plus.", affiche: 4, outil: 'Orvanes / réseau', detail: 'Conflit d’adresse IP', repond: "C'est réglé, vous pouvez imprimer.",
     service: 1, avis: 'Orvanes a corrigé « Imprimante 2e étage »', lignes: [['Switch étage 1', '24 ports', 'En ligne'], ['Imprimante 2e étage', '10.0.2.40', 'Corrigé'], ['Borne Wi-Fi accueil', '12 appareils', 'En ligne'], ['Pare-feu', 'VPN actif', 'En ligne'], ['VLAN invités', 'isolé', 'En ligne']] },
-  { dit: 'Une collègue arrive lundi.', affiche: 9, outil: 'Orvanes / comptes', detail: 'Active Directory, Microsoft 365', repond: 'Son compte et son PC sont prêts.',
+  { dit: 'Une collègue arrive lundi.', affiche: 10, outil: 'Orvanes / comptes', detail: 'Active Directory, Microsoft 365', repond: 'Son compte et son PC sont prêts.',
     service: 3, avis: 'Orvanes a ajouté 1 compte', lignes: [['Accueil', 'groupe Bureau', 'Actif'], ['Nouvelle arrivée', 'groupe Compta', 'Créé'], ['Comptabilité', 'groupe Compta', 'Actif'], ['Atelier', 'groupe Terrain', 'Actif'], ['Direction', 'double authentification', 'Actif']] },
   { dit: 'Nos sauvegardes marchent ?', affiche: 6, outil: 'Orvanes / sauvegarde', detail: 'Test de restauration', repond: 'Oui, un fichier restauré ce matin.',
     service: 4, avis: 'Orvanes a testé une restauration', lignes: [['Serveur de fichiers', 'cette nuit', 'Copié'], ['Test de restauration', 'ce matin', 'Réussi'], ['Messagerie', 'cette nuit', 'Copié'], ['Postes', 'cette nuit', 'Copié'], ['Copie hors site', 'hier soir', 'Copié']] },
-  { dit: 'Et les mises à jour ?', affiche: 8, outil: 'Orvanes / sécurité', detail: 'Postes et serveurs', repond: 'Faites hier soir, hors horaires.',
+  { dit: 'Et les mises à jour ?', affiche: 11, outil: 'Orvanes / sécurité', detail: 'Postes et serveurs', repond: 'Faites hier soir, hors horaires.',
     service: 5, avis: 'Orvanes a mis à jour 12 postes', lignes: [['Windows', '12 postes', 'À jour'], ['Antivirus', '12 postes', 'À jour'], ['Double authentification', '9 comptes', 'Activée'], ['Serveur de fichiers', 'redémarré', 'À jour'], ['Pare-feu', 'micrologiciel', 'À jour']] },
 ]
 

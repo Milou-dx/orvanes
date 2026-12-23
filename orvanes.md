@@ -9,6 +9,6 @@ Site vitrine d'Orvanes, services informatiques pour particuliers et entreprises 
 
 ## À remplir avant la mise en ligne
 
-- L'adresse de contact (`societe.mail`), à créer et à tester.
+- L'adresse de contact `general@orvanes.tech` (`societe.mail`) : vérifier qu'elle reçoit bien.
 - Les champs `[à compléter]` des mentions légales et de la confidentialité.
 - Les prix, le logo définitif et la vérification du nom à l'INPI.

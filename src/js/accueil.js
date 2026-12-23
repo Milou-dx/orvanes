@@ -1,5 +1,5 @@
 import Lenis from 'lenis'
-import { SCENES, S, borne, part, doux, mix, etape, milieu } from './temps.js'
+import { RYTHME, S, borne, part, doux, mix, etape, milieu } from './temps.js'
 import { particuliers, wifi as reglagesWifi, echanges, entreprises } from '../contenu.js'
 
 const $ = (q, r = document) => r.querySelector(q)
@@ -46,7 +46,7 @@ if (vif) recit()
 
 function recit() {
   history.scrollRestoration = 'manual'
-  const lenis = new Lenis({ autoRaf: false, lerp: .1 })
+  const lenis = new Lenis({ autoRaf: false, lerp: .075 })
   const sections = $$('[data-scene]').map((el) => {
     const [a, b] = el.dataset.scene.split(',').map(Number)
     return { el, a, b, cible: el.dataset.cible ? +el.dataset.cible : Math.max(0, a + .6), revele: $$('[data-titre], [data-texte], [data-bloc]', el) }
@@ -56,14 +56,14 @@ function recit() {
   for (const b of $$('.services li')) $$('.l', b).forEach((l, i) => l.style.setProperty('--i', i))
 
   let vh = innerHeight, vw = innerWidth, haut = $('.recit').offsetTop
-  const horloge = () => (scrollY - haut) / vh
-  const aller = (p, direct) => lenis.scrollTo(haut + p * vh + 1, direct ? { immediate: true, force: true } : { duration: 1.6 })
+  const horloge = () => (scrollY - haut) / (vh * RYTHME)
+  const aller = (p, direct) => lenis.scrollTo(haut + p * vh * RYTHME + 1, direct ? { immediate: true, force: true } : { duration: 2.4 })
 
   /* Ancres : une scène épinglée n'a pas de position dans la page, on vise son instant. */
   const vers = (hash, direct) => {
     const s = sections.find((x) => x.el.id && '#' + x.el.id === hash)
     if (s) aller(s.cible, direct)
-    else { const el = hash.length > 1 && document.getElementById(hash.slice(1)); if (el) lenis.scrollTo(el.id === 'contenu' ? 0 : el, direct ? { immediate: true, force: true } : { duration: 1.6 }) }
+    else { const el = hash.length > 1 && document.getElementById(hash.slice(1)); if (el) lenis.scrollTo(el.id === 'contenu' ? 0 : el, direct ? { immediate: true, force: true } : { duration: 2.4 }) }
   }
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]')
