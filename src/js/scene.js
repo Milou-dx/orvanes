@@ -44,7 +44,7 @@ export async function creer(canvas, progres, abandonner) {
   const infos = contexte.getExtension('WEBGL_debug_renderer_info')
   if (infos && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(contexte.getParameter(infos.UNMASKED_RENDERER_WEBGL))) throw new Error('rendu logiciel')
   let faits = 0
-  const [modele, ...images] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/modeles/iphone.glb'), ...Array.from({ length: 13 }, (_, i) => charger(`/affiches/${i + 1}.webp`).then((im) => { progres(++faits / 13); return im }))])
+  const images = await Promise.all(Array.from({ length: 13 }, (_, i) => charger(`/affiches/${i + 1}.webp`).then((im) => { progres(++faits / 13); return im })))
 
   const rendu = new WebGLRenderer({ canvas, context: contexte })
   rendu.setClearColor(0, 0)
@@ -87,8 +87,7 @@ export async function creer(canvas, progres, abandonner) {
   fond.renderOrder = -1
   scene.add(fond)
 
-  const tel = telephone(modele.scene)
-  scene.add(tel.groupe)
+  let tel = null
   const studio = new PMREMGenerator(rendu)
   // Studio photo : fond gris et grands panneaux lumineux, dont les reflets dessinent le métal.
   const plateau = new Scene()
@@ -108,10 +107,22 @@ export async function creer(canvas, progres, abandonner) {
 
   /* Tout compiler et tout envoyer à la carte graphique avant d'ouvrir : pas d'accroc à la première apparition. */
   onde.visible = true
-  tel.ecran(0)
-  for (const t of [...textures, tAtlas, tel.tex]) rendu.initTexture(t)
+  for (const t of [...textures, tAtlas]) rendu.initTexture(t)
   await rendu.compileAsync(scene, camera)
   onde.visible = false
+  /* Le téléphone n'arrive qu'à la fin du récit : il se charge une fois le site ouvert, une texture par image. */
+  const chargerTelephone = async () => {
+    const t = telephone((await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/modeles/iphone.glb')).scene)
+    t.ecran(0)
+    const cartesTel = new Set([t.tex])
+    t.groupe.traverse((o) => o.material && Object.values(o.material).forEach((v) => v?.isTexture && cartesTel.add(v)))
+    for (const c of cartesTel) { rendu.initTexture(c); await new Promise(requestAnimationFrame) }
+    await rendu.compileAsync(t.groupe, camera, scene)
+    t.groupe.visible = false
+    scene.add(t.groupe)
+    tel = t
+  }
+  setTimeout(() => chargerTelephone().catch((e) => console.info('Téléphone non chargé :', e.message)), 1500)
   let echelle = 1, lent = 0, vide = false, gros = false, fin3d = true
   const natif = () => Math.min(devicePixelRatio || 1, m.vw < 800 ? 2 : 1.9)
   // Jamais sous la définition de l'écran : étiré, tout devient flou. Le téléphone, léger, est dessiné deux fois plus fin.
@@ -149,7 +160,7 @@ export async function creer(canvas, progres, abandonner) {
         if (gros ? fin3d : natif() * echelle > 1) { if (gros) fin3d = false; else echelle -= .2; regler() }
         else if (dt > .05 && !window.__essai) return abandonner()
       }
-      if (gros !== (p > 43.3 && p < 47.9)) { gros = !gros; lent = 0; regler() }
+      if (gros !== (!!tel && p > 43.3 && p < 47.9)) { gros = !gros; lent = 0; regler() }
       /* Découpe commune : le mur s'arrête au milieu de l'écran, le cadre web suit son format. */
       const c = commun.uCoupe.value
       c.set(0, 0, vw, vh)
@@ -199,8 +210,8 @@ export async function creer(canvas, progres, abandonner) {
         onde.material.uniforms.uAlpha.value = part(p, 30.45, 30.75) * (1 - part(p, 34.85, 35.25))
       }
 
-      tel.groupe.visible = gros
-      if (tel.groupe.visible) {
+      if (tel) tel.groupe.visible = gros
+      if (gros) {
         const entre = doux(part(p, 43.4, 44.3)), sort = doux(part(p, 47.2, 47.8))
         const h = hauteurTel()
         const reunis = doux(part(p, 44.5, 45.1))
@@ -216,7 +227,7 @@ export async function creer(canvas, progres, abandonner) {
         tel.ecran(temps)
       }
       // Rien à montrer (offres, pied de page) : on efface une fois, puis la carte graphique se repose.
-      const rien = !fond.visible && !onde.visible && !tel.groupe.visible && !cartes.some((c) => c.visible)
+      const rien = !fond.visible && !onde.visible && !gros && !cartes.some((c) => c.visible)
       if (rien && vide) return
       vide = rien
       rendu.render(scene, camera)
@@ -224,24 +235,23 @@ export async function creer(canvas, progres, abandonner) {
   }
 }
 
-/* iPhone 17 Pro (public/modeles/LICENCE.txt), 616 de haut comme sur la référence. L'écran est dessiné ici : un mail qui s'écrit, puis la réponse. */
+/* iPhone 15 Pro (public/modeles/LICENCE.txt), 616 de haut comme sur la référence. L'écran est dessiné ici : un mail qui s'écrit, puis la réponse. */
 function telephone(modele) {
   const contour = (l, h, r) => { const s = new Shape(), x = -l / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + l - r, y); s.absarc(x + l - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + l, y + h - r); s.absarc(x + l - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s }
-  const L = 402, H = 874 // points d'un iPhone 17 Pro
-  const dalle = new ShapeGeometry(contour(274.6, 597, 42.7), 24)
+  const L = 402, H = 874 // définition de l'écran, en points
+  const dalle = new ShapeGeometry(contour(274.4, 592.6, 38.5), 24)
   const uv = dalle.attributes.uv, pos = dalle.attributes.position
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 274.6 + .5, pos.getY(i) / 597 + .5)
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 274.4 + .5, pos.getY(i) / 592.6 + .5)
   const cv = document.createElement('canvas')
   cv.width = L * 2; cv.height = H * 2
   const tex = new CanvasTexture(cv)
   tex.colorSpace = SRGBColorSpace
   tex.anisotropy = 16
   const ecran = new MeshBasicMaterial({ map: tex, toneMapped: false })
-  modele.scale.setScalar(616 / 4.038)
   const groupe = new Group()
   const corps = [0, 1, 2].map(() => {
     const t = new Group(), face = new Mesh(dalle, ecran)
-    face.position.z = 19
+    face.position.z = 17.6
     t.add(modele.clone(), face)
     groupe.add(t)
     return t
@@ -278,7 +288,7 @@ function telephone(modele) {
     groupe, corps, tex,
     // L'écran est dessiné à la taille exacte où il s'affiche : réduit ou agrandi, son texte baverait.
     definition(h) {
-      const net = Math.round(borne(h / 616 * 597 / H * 1.05, 1, 4) * 20) / 20
+      const net = Math.round(borne(h / 616 * 592.6 / H * 1.05, 1, 4) * 20) / 20
       if (cv.width === Math.round(L * net)) return
       cv.width = Math.round(L * net); cv.height = Math.round(H * net)
       g.setTransform(net, 0, 0, net, 0, 0)
