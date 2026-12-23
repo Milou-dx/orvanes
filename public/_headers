@@ -4,3 +4,10 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
+# no-transform : Cloudflare n'ajoute pas sa mesure d'audience, la page confidentialité promet qu'il n'y en a pas.
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/mentions-legales/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/confidentialite/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
