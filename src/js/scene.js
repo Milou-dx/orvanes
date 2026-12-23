@@ -1,4 +1,4 @@
-import { WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, Vector4, CanvasTexture, SRGBColorSpace, Texture, DoubleSide, RepeatWrapping, Group, Shape, ShapeGeometry, MeshBasicMaterial, DirectionalLight, PMREMGenerator, Color, NeutralToneMapping, NoColorSpace } from 'three'
+import { WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, Vector4, CanvasTexture, SRGBColorSpace, Texture, DoubleSide, RepeatWrapping, Group, MeshBasicMaterial, CustomBlending, OneFactor, DirectionalLight, PMREMGenerator, Color, NeutralToneMapping, NoColorSpace } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { N, AFFICHES, pose, mesures } from './poses.js'
@@ -48,7 +48,7 @@ export async function creer(canvas, progres, abandonner) {
 
   const rendu = new WebGLRenderer({ canvas, context: contexte })
   rendu.setClearColor(0, 0)
-  const scene = new Scene(), camera = new PerspectiveCamera(30, 1, 10, 6000)
+  const scene = new Scene(), camera = new PerspectiveCamera(30, 1, 100, 6000)
   const commun = { uCoupe: { value: new Vector4() }, uRayon: { value: 0 }, uDpr: { value: 1 } }
   const melangeur = { transparent: true, premultipliedAlpha: true, depthWrite: false }
 
@@ -91,17 +91,17 @@ export async function creer(canvas, progres, abandonner) {
   const studio = new PMREMGenerator(rendu)
   // Studio photo : fond gris et grands panneaux lumineux, dont les reflets dessinent le métal.
   const plateau = new Scene()
-  plateau.background = new Color(.32, .33, .36)
-  for (const [x, y, z, l, h, force] of [[-5, 1, 2.5, 1.6, 8, 9], [5, 0, 3, 1, 8, 7], [0, 6, 2, 7, 3, 6], [-2.5, 3, 7, 4, 3, 2.4], [4, 1, -5, 3, 7, 3], [-4, 1, -5, 3, 7, 3]]) {
+  plateau.background = new Color(.16, .17, .2)
+  for (const [x, y, z, l, h, force] of [[-6, 1, 1, 2, 9, 14], [6, 0, 1.5, 1.4, 9, 12], [0, 7, 1, 8, 2.5, 9], [-3.2, 3.6, 7, 2.6, 2.6, 7], [3.4, -1, 7, .7, 5, 5], [0, -6, 3, 7, 2, 2], [4, 1, -5, 3, 7, 3], [-4, 1, -5, 3, 7, 3]]) {
     const panneau = new Mesh(new PlaneGeometry(l, h), new MeshBasicMaterial({ color: new Color(force, force, force), side: DoubleSide }))
     panneau.position.set(x, y, z)
     panneau.lookAt(0, 0, 0)
     plateau.add(panneau)
   }
-  scene.environment = studio.fromScene(plateau, .02).texture
+  scene.environment = studio.fromScene(plateau, .008).texture
   studio.dispose()
   rendu.toneMapping = NeutralToneMapping // garde le relief dans les reflets au lieu de les brûler
-  const soleil = new DirectionalLight(0xffffff, 1)
+  const soleil = new DirectionalLight(0xffffff, 1.8)
   soleil.position.set(-400, 600, 900)
   scene.add(soleil)
 
@@ -127,11 +127,11 @@ export async function creer(canvas, progres, abandonner) {
   const natif = () => Math.min(devicePixelRatio || 1, m.vw < 800 ? 2 : 1.9)
   // Jamais sous la définition de l'écran : étiré, tout devient flou. Le téléphone, léger, est dessiné deux fois plus fin.
   const regler = () => {
-    const dpr = gros && fin3d ? Math.max(natif(), Math.min(3, Math.max(2, devicePixelRatio || 1), Math.sqrt(9e6 / (m.vw * m.vh)))) : Math.max(1, natif() * echelle)
+    const dpr = gros ? Math.max(natif(), Math.min(3, Math.max(2, devicePixelRatio || 1), Math.sqrt(9e6 / (m.vw * m.vh))) * (fin3d ? 1 : .75)) : Math.max(1, natif() * echelle)
     rendu.setPixelRatio(dpr); rendu.setSize(m.vw, m.vh, false); commun.uDpr.value = dpr
     if (gros) tel.definition(hauteurTel() * dpr)
   }
-  const hauteurTel = () => (m.etroit ? Math.min(22.5 * m.rem, m.vh * .52) : m.moyen ? Math.min(38.75 * m.rem, m.vh * .56) : Math.min(38.5 * m.rem, m.vh * .8))
+  const hauteurTel = () => (m.etroit ? Math.min(22.5 * m.rem, m.vh * .52) : m.moyen ? Math.min(38.75 * m.rem, m.vh * .56) : Math.min(42 * m.rem, m.vh * .84))
 
   let m = mesures(innerWidth, innerHeight), ratio = RATIOS[0]
   const effet = onde.material.uniforms.uEffet.value
@@ -154,7 +154,7 @@ export async function creer(canvas, progres, abandonner) {
       const { vw, vh } = m, suivre = (v) => 1 - Math.exp(-v * dt)
       // Machine trop juste : on baisse la définition de la 3D plutôt que la fluidité.
       // Toujours avant le dessin : redimensionner un canevas le vide, et ferait un éclair.
-      if (!vide) lent = dt > .022 ? lent + 1 : Math.max(0, lent - .5)
+      if (!vide) lent = dt > (gros ? .04 : .022) ? lent + 1 : Math.max(0, lent - .5)
       if (lent > 40) {
         lent = 0
         if (gros ? fin3d : natif() * echelle > 1) { if (gros) fin3d = false; else echelle -= .2; regler() }
@@ -220,6 +220,10 @@ export async function creer(canvas, progres, abandonner) {
           t.position.x = (k - 1) * mix(.86, 0, reunis) * 616
           t.rotation.y = mix([1.05, .12, 3.6][k], [0, 0, Math.PI * 2][k], reunis) + (k === 1 ? doux(part(p, 45.9, 46.7)) * Math.PI * 2 : 0) + Math.sin(temps * .7) * .08
           t.rotation.x = Math.sin(temps * .5 + k) * .03
+          const o = tel.ombres[k]
+          o.visible = t.visible && (k === 1 || reunis < .5)
+          o.position.x = t.position.x
+          o.scale.set((Math.abs(Math.cos(t.rotation.y)) * .85 + .15) * 640, 860, 1)
         })
         tel.groupe.scale.setScalar(h / 616)
         tel.groupe.position.x = m.moyen ? 0 : 3.5 * m.rem * reunis + Math.max(0, 1200 - vw) * .25
@@ -237,22 +241,40 @@ export async function creer(canvas, progres, abandonner) {
 
 /* iPhone 15 Pro (public/modeles/LICENCE.txt), 616 de haut comme sur la référence. L'écran est dessiné ici : un mail qui s'écrit, puis la réponse. */
 function telephone(modele) {
-  const contour = (l, h, r) => { const s = new Shape(), x = -l / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + l - r, y); s.absarc(x + l - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + l, y + h - r); s.absarc(x + l - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s }
   const L = 402, H = 874 // définition de l'écran, en points
-  const dalle = new ShapeGeometry(contour(274.4, 592.6, 38.5), 24)
-  const uv = dalle.attributes.uv, pos = dalle.attributes.position
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 274.4 + .5, pos.getY(i) / 592.6 + .5)
   const cv = document.createElement('canvas')
   cv.width = L * 2; cv.height = H * 2
   const tex = new CanvasTexture(cv)
   tex.colorSpace = SRGBColorSpace
   tex.anisotropy = 16
-  const ecran = new MeshBasicMaterial({ map: tex, toneMapped: false })
-  const groupe = new Group()
-  const corps = [0, 1, 2].map(() => {
-    const t = new Group(), face = new Mesh(dalle, ecran)
-    face.position.z = 17.6
-    t.add(modele.clone(), face)
+  // Sans test de profondeur : rien n'est devant l'écran, et les pièces internes vues par la tranche le piquaient de points noirs.
+  const ecran = new MeshBasicMaterial({ map: tex, toneMapped: false, alphaTest: .5, alphaToCoverage: true, depthTest: false }), carre = new PlaneGeometry(1, 1)
+  // Transparences dessinées dans l'ordre voulu (renderOrder) et non après tout le reste.
+  const calque = { transparent: false, blending: CustomBlending, blendSrcAlpha: OneFactor }
+  // Ombre douce derrière l'appareil, pour le poser dans la page.
+  const co = document.createElement('canvas'); co.width = 256; co.height = 384
+  const o = co.getContext('2d'); o.shadowColor = '#fff'; o.shadowBlur = 44; o.shadowOffsetX = 512; o.beginPath(); o.roundRect(66 - 512, 66, 124, 252, 24); o.fill() // tracé hors champ : seule l'ombre se voit (Safari ignore filter)
+  const ombre = new MeshBasicMaterial({ map: new CanvasTexture(co), color: 0x141828, opacity: .26, depthWrite: false, toneMapped: false, ...calque })
+  modele.traverse((o) => o.material?.transparent && Object.assign(o.material, calque))
+  const groupe = new Group(), ombres = []
+  // Un téléphone après l'autre, celui du centre en dernier : à la réunion, les autres glissent derrière lui sans le traverser.
+  const corps = [10, 30, 20].map((rang) => {
+    const t = new Group(), face = new Mesh(carre, ecran), sol = new Mesh(carre, ombre)
+    face.position.z = 17.8
+    face.scale.set(274.4, 592.6, 1)
+    face.renderOrder = rang + 3
+    sol.renderOrder = -1
+    sol.position.set(0, -34, -200)
+    ombres.push(sol)
+    groupe.add(sol)
+    const coque = modele.clone()
+    let premier = true
+    coque.traverse((o) => {
+      if (!o.isMesh) return
+      o.renderOrder = rang + (o.material.blending === CustomBlending ? 2 : premier ? 0 : 1)
+      if (o.renderOrder === rang) { premier = false; o.frustumCulled = false; o.onBeforeRender = (rendu) => rendu.clearDepth() }
+    })
+    t.add(coque, face)
     groupe.add(t)
     return t
   })
@@ -263,7 +285,7 @@ function telephone(modele) {
   const boite = (x, y, l, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, l, h, r); g.fill() }
   const mot = (t, x, y, c = '#1d1d1f', a = 'left') => { g.fillStyle = c; g.textAlign = a; g.fillText(t, x, y) }
   const trait = (y) => boite(20, y, L - 20, .5, 0, '#c6c6c8')
-  const lignes = ['Bonjour,', 'Mon PC portable ne démarre plus depuis', 'ce matin : il affiche un écran bleu.', 'Pouvez-vous m’aider ?'], total = lignes.join('').length
+  const lignes = ['Bonjour,', 'Mon PC portable est très lent et des', 'publicités s’ouvrent toutes seules.', 'Pouvez-vous m’aider ?'], total = lignes.join('').length
   const barre = () => {
     police(17, 600); mot('9:41', 62, 40, '#000', 'center')
     for (let i = 0; i < 4; i++) boite(308 + i * 5, 36 - i * 2.6, 3.2, 4 + i * 2.6, 1, '#000')
@@ -285,7 +307,7 @@ function telephone(modele) {
     touche('123', 6, 759, 92, '#abafb8'); touche('espace', 104, 759, 194); touche('retour', 304, 759, 92, '#abafb8')
   }
   return {
-    groupe, corps, tex,
+    groupe, corps, ombres, tex,
     // L'écran est dessiné à la taille exacte où il s'affiche : réduit ou agrandi, son texte baverait.
     definition(h) {
       const net = Math.round(borne(h / 616 * 592.6 / H * 1.05, 1, 4) * 20) / 20
@@ -300,15 +322,16 @@ function telephone(modele) {
       const etat = [lettres, parti, reponse].join()
       if (etat === dernier) return // rien de neuf : pas de renvoi à la carte graphique
       dernier = etat
+      g.save(); g.clearRect(0, 0, L, H); g.beginPath(); g.roundRect(0, 0, L, H, 56); g.clip()
       boite(0, 0, L, H, 0, parti ? '#f2f2f7' : '#fff')
       barre()
       if (!parti) {
         police(17); mot('Annuler', 20, 92, '#0a7aff')
-        police(32, 700); mot('PC en panne', 20, 146, '#000')
+        police(32, 700); mot('PC très lent', 20, 146, '#000')
         boite(L - 54, 118, 34, 34, 17, '#0a7aff')
         g.strokeStyle = '#fff'; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(L - 37, 143); g.lineTo(L - 37, 127); g.moveTo(L - 43.5, 133.5); g.lineTo(L - 37, 127); g.lineTo(L - 30.5, 133.5); g.stroke()
         police(17); mot('À :', 20, 190, '#8a8a8e'); mot(societe.mail, 46, 190, '#0a7aff'); trait(206)
-        mot('Objet :', 20, 234, '#8a8a8e'); mot('PC en panne', 78, 234, '#000'); trait(250)
+        mot('Objet :', 20, 234, '#8a8a8e'); mot('PC très lent', 78, 234, '#000'); trait(250)
         let reste = lettres
         lignes.forEach((t, i) => {
           const y = 286 + i * 26 + (i ? 12 : 0), vu = t.slice(0, Math.max(0, reste))
@@ -319,18 +342,28 @@ function telephone(modele) {
         })
         clavier()
       } else {
-        police(34, 700); mot('Réception', 20, 118, '#000')
+        police(17); mot('‹  Boîtes', 16, 84, '#0a7aff'); mot('Modifier', L - 20, 84, '#0a7aff', 'right')
+        police(34, 700); mot('Réception', 20, 130, '#000')
+        boite(16, 146, L - 32, 38, 11, '#e3e3e9'); police(17); mot('Rechercher', 50, 171, '#8a8a8e')
+        g.strokeStyle = '#8a8a8e'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.arc(33, 163.5, 5.5, 0, 7); g.moveTo(37.5, 168); g.lineTo(41.5, 172); g.stroke()
         const message = (y, h, qui, heure, objet, corps, neuf) => {
-          boite(16, y, L - 32, h, 22, '#fff')
-          if (neuf) boite(30, y + 23, 9, 9, 4.5, '#0a7aff')
-          police(17, 600); mot(qui, 48, y + 33, '#000'); police(15); mot(heure, L - 34, y + 33, '#8a8a8e', 'right'); mot(objet, 48, y + 56, '#000')
-          corps.forEach((t, i) => mot(t, 48, y + 79 + i * 21, '#6c6c70'))
+          boite(16, y, L - 32, h, 20, '#fff')
+          if (neuf) boite(27, y + 21, 10, 10, 5, '#0a7aff')
+          police(18, 650); mot(qui, 46, y + 33, '#000'); police(15); mot(heure, L - 32, y + 33, '#8a8a8e', 'right'); police(16, 550); mot(objet, 46, y + 57, '#000')
+          police(16); corps.forEach((t, i) => mot(t, 46, y + 82 + i * 22, '#55555a'))
         }
-        const bas = reponse * 142
-        if (reponse) { g.globalAlpha = reponse; message(146, 130, 'Orvanes', '9:43', 'Re : PC en panne', ['Bonjour, on regarde ça à distance', 'd’abord. Sinon, on passe chez vous.'], true); g.globalAlpha = 1 }
-        message(146 + bas, 130, 'Vous', '9:41', 'PC en panne', ['Bonjour, mon PC portable ne démarre', 'plus depuis ce matin.'], false)
+        g.save(); g.beginPath(); g.rect(0, 190, L, H); g.clip()
+        if (reponse) { g.globalAlpha = reponse; message(200, 246, 'Orvanes', '9:52', 'Re : PC très lent', ['Bonjour,', 'On peut regarder ça à distance.', 'Ouvrez « Assistance rapide » dans', 'Windows, on vous donne le code.', 'Vous voyez tout ce qu’on fait.', 'Sinon, on passe chez vous.', 'Orvanes'], true); g.globalAlpha = 1 }
+        const bas = 200 + reponse * 258
+        message(bas, 160, 'Vous', '9:41', 'PC très lent', ['Bonjour,', 'Mon PC portable est très lent et', 'des publicités s’ouvrent toutes…'], false)
+        g.restore()
+        boite(0, H - 82, L, 82, 0, '#f9f9fb'); boite(0, H - 82, L, .5, 0, '#c6c6c8')
+        police(12); mot(reponse > .5 ? '1 message non lu' : 'Mis à jour à l’instant', L / 2, H - 48, '#3c3c43', 'center')
+        g.strokeStyle = '#0a7aff'; g.lineWidth = 1.8; g.lineJoin = 'round'
+        g.beginPath(); g.roundRect(L - 44, H - 64, 20, 20, 4); g.moveTo(L - 36, H - 52); g.lineTo(L - 22, H - 66); g.stroke()
       }
       boite(L / 2 - 69, H - 13, 138, 5, 2.5, '#000')
+      g.restore()
       tex.needsUpdate = true
     },
   }
