@@ -11,7 +11,7 @@ const LOTS = {
   // Étapes du montage : pièces, assemblage, éclairage bleu, rouge, multicolore, test
   montage: [1208, 1117, 'center', ['1591799264318-7e6ef8ddb7ea', '1624705002806-5d72df19c3ad', '1587202372775-e229f172b9d7', '1587202372583-49330a15584d', '1597872200969-2b65d56bd16b', '1593640408182-31c70c8268f5']],
   // Fiches des tarifs, au nom de `photo` dans src/contenu.js. Les deux grandes fiches sont en largeur.
-  services: [900, 1200, 'entropy', SERVICES],
+  services: [900, 1200, 'center', SERVICES],
   'services/large': [1400, 933, 'entropy', { depannage: SERVICES.depannage, forfait: SERVICES.forfait }],
 }
 
