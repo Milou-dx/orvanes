@@ -27,6 +27,9 @@ addEventListener('resize', reposer)
 
 choix.offres.el.addEventListener('choix', (e) => $$('.tarifs').forEach((p, i) => { p.hidden = i !== e.detail }))
 
+// Les photos de l'autre onglet arrivent avant le clic : sinon, les cadres restent gris un instant.
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); for (const im of $$('.fiche img')) im.loading = 'eager' } }).observe($('.offres'))
+
 /* Fiches des services : <dialog> natif (Échap, focus rendu au bouton) ; un clic à côté ferme aussi. */
 for (const b of $$('[data-fiche]')) b.addEventListener('click', () => document.getElementById(b.dataset.fiche).showModal())
 for (const d of $$('.fiche dialog')) d.addEventListener('click', (e) => e.target === d && d.close())
@@ -61,7 +64,7 @@ function recit() {
   })
   for (const t of $$('[data-titre]')) $$('.l', t).forEach((l, i) => l.style.setProperty('--i', i))
   for (const s of sections) $$('[data-texte], [data-bloc]', s.el).forEach((t, i) => t.style.setProperty('--rang', i % 7))
-  for (const b of $$('.services li')) $$('.l', b).forEach((l, i) => l.style.setProperty('--i', i))
+  for (const b of $$('.services li')) $$('.l', b).forEach((l, i, { length }) => { l.style.setProperty('--i', i); l.style.setProperty('--j', length - 1 - i) })
 
   let vh = innerHeight, vw = innerWidth, haut = $('.recit').offsetTop
   const horloge = () => (scrollY - haut) / (vh * RYTHME)
@@ -157,7 +160,11 @@ function recit() {
         const etroit = vw <= 640 && vh >= vw, y = services[i].offsetTop
         const decale = etroit ? Math.max(0, y - services[1].offsetTop) : 0
         ulServices.style.transform = `translateY(${-decale}px)`
+        // La flèche s'efface puis revient devant le bon service, sans traverser les lettres.
+        const saut = (memo.fleche ?? y - decale) - (y - decale)
+        memo.fleche = y - decale
         fleche.style.transform = `translateY(${y - decale}px)`
+        fleche.firstChild.animate([{ transform: `translateY(${saut}px)`, opacity: 1 }, { transform: `translate(-.35em, ${saut}px)`, opacity: 0, offset: .15 }, { transform: 'translate(-.35em, 0)', opacity: 0, offset: .5 }, { transform: 'none', opacity: 1 }], { duration: 950, easing: 'ease-out' })
         detail.style.opacity = 0
         clearTimeout(memo.minuteur)
         memo.minuteur = setTimeout(() => { detail.textContent = `${particuliers[i].detail} Dès\u00a0${particuliers[i].des}.`; detail.style.opacity = 1 }, 220)

@@ -50,7 +50,7 @@ const deux = (n) => String(n).padStart(2, '0')
           <div class="services__liste">
             <div class="reglette" aria-hidden="true"><canvas></canvas></div>
             <div class="services__rangs">
-              <span class="services__fleche" aria-hidden="true">→</span>
+              <span class="services__fleche" aria-hidden="true"><i>→</i></span>
               <ul>{particuliers.map(({ nom, detail, des }, i) => <li><button type="button" aria-describedby={`s${i}`} data-texte><Lettres texte={nom} /></button><p id={`s${i}`}>{detail} Dès {des}.</p></li>)}</ul>
             </div>
           </div>

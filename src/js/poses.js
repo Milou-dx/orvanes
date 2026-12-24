@@ -62,7 +62,7 @@ const service = (i, t, ecran, p) => {
   const x = borne(((p - S.services[0]) / (S.services[1] - S.services[0])) * 7, 0, 6.999), k = Math.floor(x)
   const cx = m.moyen && !m.etroit ? m.vw * .3 : m.etroit ? 0 : (m.col7 + m.vw) / 2 - m.vw / 2, cy = m.etroit ? m.vh * .27 : 0
   const pose = (j) => { const q = formes[j](i, t, m); return !q ? null : [q[0] + cx, q[1] + cy, ...q.slice(2)] }
-  const f = doux(part(x - k, .8 + (i % 9) * .006, .94 + (i % 9) * .006))
+  const f = doux(part(x - k, .58 + (i % 9) * .008, .92 + (i % 9) * .008))
   if (k === 6 || f <= 0) return pose(k)
   const a = pose(k), b = pose(k + 1), vide = (q) => q.map((v, j) => (j === 6 ? 1 : v))
   return !a && !b ? null : melange(a || vide(b), b || vide(a), f)

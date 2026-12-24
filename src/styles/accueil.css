@@ -232,8 +232,8 @@ html:not(.vif) .distance__fixe img { max-height: 44rem; object-position: 50% 75%
 .vif .services__detail { display: block; position: absolute; left: var(--col7); right: var(--marge); bottom: 4rem; text-align: center; font-size: var(--texte); font-weight: 600; line-height: 1.1; transition: opacity .25s }
 .vif .services li button.vu { opacity: var(--o, 1); transition: opacity .69s }
 .vif .services li .l { transition: transform .97s var(--sortie) calc(var(--i, 0) * 16ms) }
-.vif .services li.oui .l { transform: translateX(1.02em) }
-.vif .services__fleche { display: block; position: absolute; top: 0; left: 0; transition: transform .83s var(--sortie), opacity .55s; opacity: 0 }
+.vif .services li.oui .l { transform: translateX(1.02em); transition-delay: calc(var(--j, 0) * 16ms) } /* la dernière lettre part d'abord : elles ne se tassent pas */
+.vif .services__fleche { display: block; position: absolute; top: 0; left: 0; transition: opacity .55s; opacity: 0 } .services__fleche i { display: block; font-style: normal }
 .vif .joue .services__fleche.vu { opacity: 1 }
 
 .vif .slogan { display: flex; align-items: center; padding: 0 }
