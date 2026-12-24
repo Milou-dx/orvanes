@@ -75,11 +75,13 @@ await Promise.all([
   t('les offres changent entre particuliers et entreprises', async () => {
     const { page } = await ouvrir(nav, url, bureau, sansScene)
     await page.locator('[data-choix=offres] button').nth(1).evaluate((b) => b.click())
-    assert.equal(await page.locator('.tarifs:not([hidden]) h3').first().innerText(), 'Forfait maintenance')
-    for (const s of await page.locator('.tarif').all()) assert.match(await s.textContent(), /€/)
-    const reseau = page.locator('.tarif', { has: page.getByText('Réseau', { exact: true }) })
-    await reseau.locator('summary').evaluate((b) => b.click())
-    assert(await reseau.getByText('VLAN', { exact: false }).first().isVisible())
+    assert.equal(await page.locator('.tarifs:not([hidden]) .fiche > h3').first().innerText(), 'Forfait maintenance')
+    for (const f of await page.locator('.fiche > b').all()) assert.match(await f.textContent(), /€/)
+    const fiche = page.locator('.tarifs:not([hidden]) .fiche', { hasText: 'Wi-Fi des clients' }).first()
+    await fiche.locator('[data-fiche]').evaluate((b) => b.click())
+    assert(await fiche.locator('dialog').getByText('QR code').first().isVisible())
+    await page.keyboard.press('Escape')
+    assert(!(await fiche.locator('dialog').evaluate((d) => d.open)))
   }),
   t('mouvement réduit : tout se lit sans animation ni scène', async () => {
     const { page, erreurs } = await ouvrir(nav, url, bureau, { gl: false, reducedMotion: 'reduce' })

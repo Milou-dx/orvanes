@@ -142,34 +142,46 @@ html:not(.vif) .distance__fixe img { max-height: 44rem; object-position: 50% 75%
 .offres { position: relative; padding: 2rem var(--marge) 4rem; display: flex; flex-direction: column; align-items: center; gap: 2.25rem; text-align: center }
 .offres__intro { width: 18.75rem }
 .offres__zone { max-width: 38rem; line-height: 1.35; font-weight: 500; color: var(--gris) }
-.tarifs { width: 100%; text-align: left }
+.tarifs { width: 100%; margin-top: 1rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.5rem var(--gouttiere); text-align: left }
 .tarifs[hidden] { display: none }
-.prix li { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding: .75rem 0; line-height: 1.3; font-weight: 500 }
-.prix li + li { border-top: 1px solid var(--filet) }
-.prix b, .tarif summary b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums }
-.phare { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 5rem; align-items: end; padding: 2.5rem; border-radius: var(--r-l); background: var(--encre); color: var(--blanc) }
-.phare h3, .famille h3 { font-weight: 500; font-size: var(--h3); line-height: 1.05 }
-.phare p { max-width: 30rem; margin: 1rem 0 1.5rem; font-weight: 500; line-height: 1.4; color: var(--gris-noir) }
-.phare .prix li + li { border-color: rgba(255, 255, 255, .16) }
-.famille { display: grid; grid-template-columns: 3fr 9fr; gap: 1.5rem var(--gouttiere); margin-top: 4rem }
-.famille h3 { padding-top: 1.375rem }
-.tarif { border-top: 1px solid var(--filet) }
-.tarif:last-child { border-bottom: 1px solid var(--filet) }
-.tarif summary { display: grid; grid-template-columns: 13rem 1fr auto 1rem; gap: 1.5rem; align-items: baseline; padding: 1.375rem 0; list-style: none; cursor: pointer; font-weight: 500 }
-.tarif summary::-webkit-details-marker { display: none }
-.tarif h4 { margin: 0; font: inherit; font-size: 1.25rem; line-height: 1.15 }
-.tarif__quoi { line-height: 1.35; color: var(--gris) }
-.tarif summary i { align-self: center; width: .75rem; height: .75rem; background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat; transition: rotate .3s var(--sortie) }
-.tarif[open] summary i { rotate: 45deg }
-@media (hover: hover) { .tarif summary:hover h4 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em } }
-.tarif__plus { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3.5rem; padding: .25rem 2.5rem 2rem 0 }
-.tarif__plus dl { margin: 0; line-height: 1.45; font-weight: 500 }
-.tarif__plus dt { font-weight: 600 }
-.tarif__plus dd { margin: .25rem 0 1.25rem; color: var(--gris) }
-.tarif__plus dd:last-child { margin-bottom: 0 }
-.tarif__plus .prix { margin: -.75rem 0 1rem }
-@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { .famille { grid-template-columns: 1fr; margin-top: 3rem } .famille h3 { padding: 0 } .tarif summary { grid-template-columns: 11rem 1fr auto 1rem } .phare { grid-template-columns: 1fr } }
-@media (width <= 640px) { .phare { padding: 1.5rem 1.25rem } .tarif summary { grid-template-columns: 1fr auto 1rem; gap: .375rem 1rem } .tarif__quoi { grid-column: 1; grid-row: 2 } .tarif__plus { grid-template-columns: 1fr; padding-right: 0 } .tarif__plus .prix { margin-top: 0 } }
+.fiche { position: relative; display: grid; grid-template: 1fr auto auto / 1fr auto; gap: .5rem 1rem; align-content: start; align-items: baseline }
+.fiche:first-child { grid-column: span 2 }
+.fiche__photo { grid-column: 1 / -1; margin-bottom: .5rem; aspect-ratio: 3 / 4; border-radius: var(--r-l); overflow: hidden; background: var(--filet) }
+.fiche:first-child .fiche__photo { aspect-ratio: auto; position: relative; height: 100%; min-height: 20rem }
+.fiche__photo img { width: 100%; height: 100%; object-fit: cover; transition: scale .9s var(--sortie) }
+.fiche:first-child .fiche__photo img { position: absolute; inset: 0 }
+.fiche > h3 { font-weight: 500; font-size: 1.375rem; line-height: 1.1 }
+.fiche > h3 button { text-align: left }
+.fiche > h3 button::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-l) }
+.fiche > h3 button:focus-visible { outline: 0 } .fiche > h3 button:focus-visible::after { outline: 2px solid var(--encre); outline-offset: .375rem }
+.fiche b { font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums }
+.fiche > p { grid-column: 1 / -1; min-height: 4.2em; max-width: 24rem; font-weight: 500; line-height: 1.4; color: var(--gris) }
+@media (hover: hover) { .fiche:hover .fiche__photo img { scale: 1.04 } .fiche:hover > h3 { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .2em } }
+.fiche dialog { width: min(64rem, 100vw - 2rem); max-width: none; max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 0; border-radius: var(--r-xl); background: var(--blanc); color: var(--encre); overflow: auto; overscroll-behavior: contain }
+.fiche dialog::backdrop { background: rgba(20, 20, 24, .5) }
+.fiche__plus { display: grid; grid-template-columns: 5fr 7fr }
+.fiche__plus > img { width: 100%; height: 100%; min-height: 34rem; object-fit: cover }
+.fiche__plus > div { padding: 3rem; align-self: center; font-weight: 500 }
+.fiche__plus h3 { padding-right: 2rem; font-weight: 500; font-size: var(--h2, 2.5rem); line-height: 1 }
+.fiche__plus p { margin-top: 1rem; max-width: 32rem; line-height: 1.45; color: var(--gris) }
+.fiche__plus h3 + p { margin-top: 1.5rem; color: var(--encre) }
+.fiche__plus ul { margin: 1.5rem 0 2rem }
+.fiche__plus li { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding: .75rem 0; line-height: 1.3 }
+.fiche__plus li + li { border-top: 1px solid var(--filet) }
+.fiche__fermer { position: absolute; top: 1rem; right: 1rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--fond) }
+@media (prefers-reduced-motion: no-preference) {
+  .fiche dialog { opacity: 0; translate: 0 1.5rem; transition: opacity .3s, translate .5s var(--sortie), overlay .3s allow-discrete, display .3s allow-discrete }
+  .fiche dialog[open] { opacity: 1; translate: 0 }
+  .fiche dialog::backdrop { opacity: 0; transition: opacity .3s, overlay .3s allow-discrete, display .3s allow-discrete }
+  .fiche dialog[open]::backdrop { opacity: 1 }
+  @starting-style { .fiche dialog[open] { opacity: 0; translate: 0 1.5rem } .fiche dialog[open]::backdrop { opacity: 0 } }
+}
+@media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) { .tarifs { grid-template-columns: 1fr 1fr; gap: 2.5rem 1rem } .fiche:first-child .fiche__photo { aspect-ratio: 3 / 2; height: auto; min-height: 0 } .fiche > p { min-height: 0 } }
+@media (width <= 640px) {
+  .fiche:not(:first-child) { grid-template-columns: 1fr; gap: .25rem } .fiche > h3 { font-size: 1.125rem } .fiche:not(:first-child) > p { display: none }
+  .fiche dialog { width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: var(--r-xl) var(--r-xl) 0 0 }
+  .fiche__plus { grid-template-columns: 1fr } .fiche__plus > img { min-height: 0; height: 11rem } .fiche__plus > div { padding: 1.5rem 1.25rem 2rem }
+}
 
 /* Fin */
 .fin { position: relative; min-height: max(35rem, 100svh); margin-top: 2rem; padding: 0 var(--marge); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; text-align: center }

@@ -27,6 +27,10 @@ addEventListener('resize', reposer)
 
 choix.offres.el.addEventListener('choix', (e) => $$('.tarifs').forEach((p, i) => { p.hidden = i !== e.detail }))
 
+/* Fiches des services : <dialog> natif (Échap, focus rendu au bouton) ; un clic à côté ferme aussi. */
+for (const b of $$('[data-fiche]')) b.addEventListener('click', () => document.getElementById(b.dataset.fiche).showModal())
+for (const d of $$('.fiche dialog')) d.addEventListener('click', (e) => e.target === d && d.close())
+
 const couleurs = $$('[data-couleur]'), photos = $$('.montage__photo')
 // Photos du montage : pièces, assemblage, trois éclairages, test.
 const montrerPhoto = (n) => photos.forEach((im, k) => im.classList.toggle('oui', k === n))

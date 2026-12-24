@@ -1,0 +1,25 @@
+---
+import Bouton from './Bouton.astro'
+import { mailto } from '../contenu.js'
+const { service: s, type, large } = Astro.props
+const id = `${type[0]}-${s.photo}`, prix = (s.tarifs.length > 1 || s.tarifs[0][1].startsWith('dès') ? 'Dès\u00a0' : '') + s.des
+---
+<article class="fiche">
+  <div class="fiche__photo"><img src={`/services/${large ? 'large/' : ''}${s.photo}.webp`} alt="" width={large ? 1400 : 900} height={large ? 933 : 1200} loading="lazy" /></div>
+  <h3><button type="button" data-fiche={id} aria-haspopup="dialog">{s.nom}</button></h3>
+  <b>{prix}</b>
+  <p>{s.detail}</p>
+  <dialog id={id} aria-labelledby={`${id}-t`} data-lenis-prevent>
+    <div class="fiche__plus">
+      <img src={`/services/${s.photo}.webp`} alt="" width="900" height="1200" loading="lazy" />
+      <div>
+        <h3 id={`${id}-t`}>{s.nom}</h3>
+        <p>{s.quand}</p>
+        <p>{s.fait}</p>
+        <ul>{s.tarifs.map(([quoi, combien]) => <li>{quoi}<b>{combien}</b></li>)}</ul>
+        <Bouton texte={s.action} href={mailto(`${s.nom} (${type})`)} />
+      </div>
+      <form method="dialog"><button class="fiche__fermer" aria-label="Fermer"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" /></svg></button></form>
+    </div>
+  </dialog>
+</article>
