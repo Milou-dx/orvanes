@@ -53,6 +53,17 @@ await Promise.all([
     await page.locator('.nav__liens a').nth(2).click(); await pret(page, 3000)
     assert(await page.locator('#entreprises').evaluate((e) => e.classList.contains('joue')))
   }),
+  t('en remontant, la barre de menu ne recouvre aucun titre', async () => {
+    for (const ecran of [bureau, { width: 390, height: 844 }]) {
+      const { page } = await ouvrir(nav, url, ecran, sansScene)
+      for (const p of [46.5, 36.5, 33]) {
+        await page.evaluate((p) => window.__aller(p + .1), p); await pret(page, 300)
+        await page.evaluate((p) => window.__aller(p), p); await pret(page, 900)
+        const [bas, haut] = await page.evaluate(() => [document.querySelector('.nav__barre').getBoundingClientRect().bottom, document.querySelector('.joue h2').getBoundingClientRect().top])
+        assert(bas <= haut, `${ecran.width} px, position ${p} : barre ${bas}, titre ${haut}`)
+      }
+    }
+  }),
   t("revenir d'un bond en haut réaffiche les textes de l'accueil", async () => {
     const { page } = await ouvrir(nav, url, bureau, sansScene)
     await page.evaluate(() => window.__aller(46)); await pret(page)

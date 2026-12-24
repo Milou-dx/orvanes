@@ -5,15 +5,6 @@
 .mot { white-space: nowrap; display: inline-block }
 .l { display: inline-block }
 
-/* Mot qui défile entre parenthèses */
-.crochet { white-space: nowrap }
-.defile { display: inline-block; position: relative; overflow-x: clip }
-.defile > i { visibility: hidden }
-.defile i { font-style: normal }
-.defile b { position: absolute; top: 0; left: 0; display: flex; font-weight: inherit; animation: defile 4.6s linear infinite }
-.defile b i { padding-right: .25em }
-@keyframes defile { to { transform: translateX(-50%) } }
-
 /* 1. Accueil */
 .hero { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2.5rem; padding: 8.0625rem var(--marge) 1.5625rem }
 .hero__titre { width: 100%; display: flex; justify-content: space-between; font-weight: 500; font-size: var(--h1); line-height: .9; padding: 0 .1875rem 0 .125rem }
@@ -185,7 +176,6 @@ html:not(.vif) .distance__fixe img { max-height: 44rem; object-position: 50% 75%
 
 /* Fin */
 .fin { position: relative; min-height: max(35rem, 100svh); margin-top: 2rem; padding: 0 var(--marge); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; text-align: center }
-.vif:not(.sans-3d) :is(.fin h2, .hero, .slogan) { mix-blend-mode: difference; color: var(--fond) }
 .fin h2 { width: min(48.125rem, 100%) }
 .fin > p { width: min(25.4375rem, 100%) }
 .fin__actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .75rem }
@@ -233,16 +223,16 @@ html:not(.vif) .distance__fixe img { max-height: 44rem; object-position: 50% 75%
 .vif .services li button.vu { opacity: var(--o, 1); transition: opacity .69s }
 .vif .services li .l { transition: transform .97s var(--sortie) calc(var(--i, 0) * 16ms) }
 .vif .services li.oui .l { transform: translateX(1.02em); transition-delay: calc(var(--j, 0) * 16ms) } /* la dernière lettre part d'abord : elles ne se tassent pas */
-.vif .services__fleche { display: block; position: absolute; top: 0; left: 0; transition: opacity .55s; opacity: 0 } .services__fleche i { display: block; font-style: normal }
+.vif .services__fleche { display: block; position: absolute; top: 0; left: 0; transition: opacity .2s; opacity: 0 } .services__fleche i { display: block; font-style: normal }
 .vif .joue .services__fleche.vu { opacity: 1 }
 
-.vif .slogan { display: flex; align-items: center; padding: 0 }
+.vif .slogan { display: flex; align-items: flex-end; padding: 0 0 13svh }
 .vif .slogan p { white-space: nowrap; flex: none; will-change: transform }
 
 .vif .montage { padding: 0 }
 .vif .montage__panneau { position: absolute; top: 0; bottom: 0; margin: auto 0; left: var(--marge); width: var(--larg); will-change: transform }
-.vif .montage__etapes { position: absolute; top: 50%; left: var(--col7); right: var(--marge); height: min(43.125rem, 100svh - 4.875rem); transform: translateY(-50%); display: flex; align-items: center; gap: .625rem; opacity: 0; transition: opacity .69s }
-.vif .montage__etapes.vu { opacity: 1 }
+.vif .montage__etapes { position: absolute; top: 50%; left: var(--col7); right: var(--marge); height: min(43.125rem, 100svh - 4.875rem); transform: translateY(-50%); display: flex; align-items: center; gap: .625rem; opacity: 0; transition: opacity .3s }
+.vif .montage__etapes.vu { opacity: 1; transition: opacity .69s .3s }
 .vif .montage__etapes .reglette { align-self: stretch }
 .vif .montage__vue { flex: 1; height: min(33.9375rem, 100%); overflow: hidden; mask-image: linear-gradient(#0000, #000 8% 88%, #0000) }
 .vif .montage ol { transition: transform 1.24s var(--sortie) }
@@ -258,7 +248,7 @@ html:not(.vif) .distance__fixe img { max-height: 44rem; object-position: 50% 75%
 .vif .pro__mots h2 { position: absolute; top: 2rem; left: var(--marge) }
 .vif .pro__mots > p { position: absolute; margin: 0; top: 18.25rem; left: 52.5625rem }
 .vif .pro__mots > p + p { top: 22.375rem; left: 66.5625rem; max-width: 12.625rem }
-.vif .pro__mots { opacity: calc(1 - var(--tard, 0) * 2) }
+.vif .pro__mots { opacity: calc(1 - var(--ouvre, 0) * 2.5) }
 .vif .pro__bulles { display: block; opacity: var(--vient, 0) }
 .pro__bulles span { position: absolute; padding: .75rem 1.25rem; border-radius: var(--r-pilule); background: var(--blanc); box-shadow: var(--ombre); font-weight: 500; line-height: 1; white-space: nowrap; animation: flotte 2.8s ease-in-out infinite alternate }
 .pro__bulles span:nth-child(1) { left: 4rem; top: 22rem; rotate: -5deg }
@@ -273,7 +263,7 @@ html:not(.vif) .distance__fixe img { max-height: 44rem; object-position: 50% 75%
   opacity: calc(var(--vient, 0) * (1 - var(--part, 0))); transform: translateY(calc(var(--t0) + (var(--t1) - var(--t0)) * var(--ouvre, 0) + (var(--t2) - var(--t1)) * var(--tard, 0) + (1 - var(--vient, 0)) * 2.5rem)) }
 .vif .fil__corps { position: absolute; top: 3.6875rem; bottom: 4.5rem; left: 0; right: 0; overflow: hidden }
 .vif .fil li { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 1.125rem 1rem; transition: transform 1.1s var(--sortie), opacity .69s; opacity: 0; transform: translateY(3rem) }
-.vif .fil li.oui { opacity: 1; transform: none }
+.vif .fil li.oui { opacity: 1; transform: none; transition: transform 1.1s var(--sortie), opacity .5s .3s }
 .vif .fil li.vieux { opacity: .5; transform: translateY(-10.5rem) }
 .vif .fil li.vieux.loin { opacity: 0; transform: translateY(-20rem) }
 .vif .fil__outil, .vif .fil__rep { transition: opacity .69s, transform .83s var(--sortie) }
@@ -286,8 +276,11 @@ html:not(.vif) .distance__fixe img { max-height: 44rem; object-position: 50% 75%
 .vif .parc { container-type: inline-size; aspect-ratio: 1.6; display: block; border-radius: 1.25rem; background: var(--blanc); border: 1px solid var(--filet); box-shadow: var(--ombre); position: absolute; right: var(--marge); transform-origin: 100% 0; overflow: hidden;
   top: 0; will-change: transform; --p1: 25.875rem; --p2: min(7.125rem, var(--h) - 36.4rem);
   opacity: calc(var(--vient, 0) * (1 - var(--part, 0))); transform: translateY(calc(var(--p1) + (var(--p2) - var(--p1)) * var(--ouvre, 0) + (1 - var(--vient, 0)) * 6rem)) scale(calc(var(--e, .616) + (1 - var(--e, .616)) * (var(--ouvre, 0) + var(--tard, 0)) / 2)) }
-.vif .parc > div { position: absolute; inset: 0; border: 0; border-radius: 0; display: grid; grid-template-columns: 45% 1fr; opacity: 0; transition: opacity .8s }
-.vif .parc > .oui { opacity: 1 }
+.vif .parc > div { position: absolute; inset: 0; border: 0; border-radius: 0; display: grid; grid-template-columns: 45% 1fr; opacity: 0; transition: opacity 0s .8s }
+/* La fiche suivante se pose sur la précédente, dont le texte s'efface d'abord : jamais deux textes mêlés. */
+.vif .parc > .oui { opacity: 1; z-index: 1; transition: opacity .8s }
+.vif .parc > div > div > * { opacity: 0; transition: opacity .15s }
+.vif .parc > .oui > div > * { opacity: 1; transition: opacity .5s .3s }
 .vif .parc img { height: 100%; aspect-ratio: auto; min-height: 0; transform: scale(1.08); transition: transform 2.4s var(--sortie) }
 .vif .parc > .oui img { transform: none }
 .vif .parc > div > div { position: relative; background: var(--blanc); padding: 4.4cqw; display: flex; flex-direction: column; font-size: 2.1cqw; line-height: 1.25 }
@@ -317,7 +310,7 @@ html:not(.vif) .distance__fixe img { max-height: 44rem; object-position: 50% 75%
   .vif .mur { align-items: flex-end; padding-bottom: 4rem }
   .vif .services { font-size: clamp(3.5rem, (100svh - 8rem) / 8.7, 5rem) }
   .vif .services ul { gap: .4em }
-  .vif .pro__mots { transform: none; opacity: calc(1 - var(--ouvre, 0) * 1.6) }
+  .vif .pro__mots { transform: none }
   .vif .pro__cadre { top: 0; height: 100svh; --h: 100svh }
   .vif .pro__mots h2 { top: 3rem }
   .vif .pro__mots > p { top: 19.5rem; left: auto; right: var(--marge) } .vif .pro__mots > p + p { top: 23.6rem; left: auto; right: var(--marge) }

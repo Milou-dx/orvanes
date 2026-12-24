@@ -30,6 +30,11 @@ const anneau = (i, t, m, cy = 0, large = 1, haut = .92) => {
   return [Math.cos(a) * r, Math.sin(a) * r * haut - cy, 0, 0, 0, a + Math.PI / 2 + .25, 132 * m.u, 0, 1, 0]
 }
 
+// L'anneau d'accueil tient entre les deux moitiés du titre, ou sous le titre sur petit écran : jamais sur le texte.
+const accueil = (i, t, m) => m.moyen
+  ? anneau(i, t, { ...m, u: Math.min(m.u * .8, m.vh * (m.etroit ? .00046 : 1)) }, m.vh * .1, m.etroit ? 1.6 : 1)
+  : anneau(i, t, { ...m, u: m.u * .76 })
+
 const manege = (i, t, m, p) => {
   const n = 36
   if (i >= n) return null
@@ -71,13 +76,9 @@ const service = (i, t, ecran, p) => {
 const pile = (i, t, m) => {
   if (i >= 9) return null
   const k = i - 4
-  return [k * 13 * m.u, k * 3 * m.u, i * 6, 0, 0, -k * .045 + .06, 262 * m.u, 0, 1, 0]
+  return [k * 13 * m.u, k * 3 * m.u + m.vh * .09, i * 6, 0, 0, -k * .045 + .06, 262 * m.u, 0, 1, 0]
 }
-const rangee = (i, t, m) => {
-  const q = pile(i, t, m)
-  if (!q) return null
-  return [m.moyen ? 0 : (m.marge + m.col7) / 2 - m.vw / 2, m.moyen ? m.vh * .25 : 0, q[2], 0, 0, q[5], q[6] * .25, 0, 0, 0]
-}
+const parties = () => null // la pile s'envole avant que la photo du montage n'arrive
 
 const couronne = (i, t, m, cadre) => {
   const n = 24
@@ -99,16 +100,21 @@ const PASSAGES = [
   [2.2, 3.1, .016, mur],
   [6.3, 7.5, .016, service],
   [17, 17.7, .02, pile],
-  [20.35, 20.95, .02, rangee],
+  [20.2, 20.75, .012, parties],
   [47.8, 48.1, .004, couronne],
 ]
 
 export function pose(i, p, t, m, extra = {}) {
-  if (extra.fin != null) return anneau(i, t, m, extra.fin - m.vh / 2, m.etroit ? 2.3 : 1.32, m.etroit ? 1.65 : .92)
+  if (extra.fin != null) {
+    const q = anneau(i, t, m, extra.fin - m.vh / 2, m.etroit ? 2.3 : m.moyen ? 1.32 : 1.75, m.etroit ? 1.85 : m.moyen ? 1.05 : .69)
+    // Écran étroit : pas de place à côté du texte, les photos s'effacent en passant à sa hauteur.
+    if (q && m.moyen) q[8] = borne((Math.abs(q[1] + extra.fin - m.vh / 2) / m.rem - (m.etroit ? 15.2 : 13)) / 2)
+    return q
+  }
   if (p > 51.5) return null
   let k = -1
   while (k + 1 < PASSAGES.length && p > PASSAGES[k + 1][0]) k++
-  const figure = (j) => (j < 0 ? anneau(i, t, m, ...(m.moyen ? [] : [-30 * m.u, .88])) : PASSAGES[j][3](i, t, m, j === 5 ? extra.cadre : p))
+  const figure = (j) => (j < 0 ? accueil(i, t, m) : PASSAGES[j][3](i, t, m, j === 5 ? extra.cadre : p))
   if (k < 0) return figure(-1)
   const [a, b, d] = PASSAGES[k], f = doux(part(p, a + (i % 24) * d, b + (i % 24) * d))
   if (f >= 1) return figure(k)

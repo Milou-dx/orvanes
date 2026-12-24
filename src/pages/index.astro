@@ -27,7 +27,7 @@ const deux = (n) => String(n).padStart(2, '0')
       <div class="recit__plateau">
         <canvas class="scene" aria-hidden="true"></canvas>
         <section class="hero" data-scene={h.hero}>
-          <h1 class="hero__titre"><span data-titre><Lettres texte="Votre PC rame" /></span><span data-titre><Lettres texte="On le fait" /> <span class="crochet"><span class="sr">repartir</span><span class="l" aria-hidden="true">(<span class="defile"><i>repartir</i><b><i>repartir</i><i>repartir</i></b></span>)</span></span></span></h1>
+          <h1 class="hero__titre"><span data-titre><Lettres texte="Votre PC rame" /></span><span data-titre><Lettres texte="On le fait (repartir)" /></span></h1>
           <div class="hero__textes">
             <p data-texte>On dépanne et on monte des PC autour de Merlimont.</p>
             <p data-texte>Écrivez-nous ce qui ne va pas, on vous répond avec un prix.</p>
@@ -140,7 +140,7 @@ const deux = (n) => String(n).padStart(2, '0')
     </section>
 
     <section class="fin" id="contact">
-      <h2 class="grand" data-vue data-titre><Lettres texte="Dites-nous" /><br /><Lettres texte="ce qui" /> <span class="crochet"><span class="sr">coince</span><span class="l" aria-hidden="true">(<span class="defile"><i>coince</i><b><i>coince</i><i>coince</i></b></span>)</span></span></h2>
+      <h2 class="grand" data-vue data-titre><Lettres texte="Dites-nous" /><br /><Lettres texte="ce qui (coince)" /></h2>
       <p data-vue data-texte>Donnez le modèle du PC si vous l’avez, ce qui se passe, et votre ville. On vous répond avec un prix.</p>
       <div class="fin__actions"><Bouton grand texte="Demander un devis" href={mailto('Demande de devis')} /><Bouton grand clair texte="Voir les tarifs" href="#offres" /></div>
     </section>

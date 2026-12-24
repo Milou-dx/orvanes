@@ -98,7 +98,7 @@ function recit() {
   choix.wifi.el.addEventListener('choix', (e) => { wifiForce = e.detail })
   choix.machines.el.addEventListener('choix', (e) => { machineForce = e.detail })
 
-  const etat = { p: 0, dt: .016, temps: 0, vh, vw, service: 0, wifi: 0, machines: 0, fin: null, prete: false }
+  const etat = { p: 0, dt: .016, temps: 0, vh, vw, service: 0, wifi: 0, machines: 0, fin: null, prete: false, panneau: { left: 0, right: 0, top: 0, bottom: 0 } }
   const memo = {}
   // N'écrit dans le DOM que si la valeur change : chaque écriture inutile coûte un recalcul de style.
   const css = (el, prop, v) => { const w = typeof v === 'number' ? +v.toFixed(4) : v, m = (el.memo ??= {}); if (m[prop] !== w) { m[prop] = w; el.style.setProperty(prop, w) } }
@@ -129,7 +129,7 @@ function recit() {
   regle.addEventListener('pointermove', (e) => regle.hasPointerCapture(e.pointerId) && tirer(e))
 
   /* ---- Une image ---- */
-  const slogan = $('.slogan p'), panneau = $('.montage__panneau'), etapes = $('.montage__etapes'), suite = $('.montage__suite'), vue = $('.montage__vue'), liste = $('.montage ol')
+  const slogan = $('.slogan p'), distance = $('.distance'), panneau = $('.montage__panneau'), etapes = $('.montage__etapes'), suite = $('.montage__suite'), vue = $('.montage__vue'), liste = $('.montage ol')
   const mots = $('.pro__mots'), bulles = $('.pro__bulles'), fil = $('.fil'), tours = $$('.fil li'), parc = $('.parc'), vues = $$('.parc > div')
   const saisie = $('.fil__saisie span'), invite = $('.fil__saisie em'), formes = $('.machines__formes'), fin = $('.fin'), ulServices = $('.services ul')
   const dansOffres = $$('[data-vue]')
@@ -150,7 +150,7 @@ function recit() {
     if (p > 8 && p < 17.6) {
       const i = etape(p, ...S.services, services.length)
       etat.service = i
-      montrer(fleche, p > 8.4 && p < 16.8)
+      montrer(fleche, p > 8.4 && p < 16.7)
       change('service', i + ':' + vw + ':' + vh, () => {
         services.forEach((li, k) => {
           li.classList.toggle('oui', k === i)
@@ -181,11 +181,12 @@ function recit() {
       const entre = doux(part(p, 20.45, 21.1)), sort = part(p, 30.45, 30.8)
       css(panneau, 'transform', `translateY(${(1 - entre) * vh}px)`)
       css(panneau, 'opacity', 1 - sort)
+      if (entre === 1) etat.panneau = memo.panneau ??= panneau.getBoundingClientRect()
       const i = etape(p, ...S.montage, 4)
       const test = part(p, 25.7, 26) * (1 - part(p, 27.4, 27.8))
       css(panneau, '--test', test)
       montrer(etapes, p > 21 && p < 27.6)
-      montrer(suite, p > 27.9 && p < 30.3)
+      montrer(suite, p > 27.9 && p < 29.9)
       change('pas', i + ':' + vh, () => {
         pas.forEach((li, k) => li.classList.toggle('oui', k === i))
         const max = Math.max(0, liste.offsetHeight - vue.clientHeight)
@@ -203,7 +204,7 @@ function recit() {
 
     if (p > 35 && p < 43.6) {
       const vient = doux(part(p, 36.2, 36.7)), ouvre = doux(part(p, 37.7, 38.5)), tard = doux(part(p, 38.4, 39)), depart = part(p, 42.9, 43.3)
-      css(mots, '--ouvre', ouvre); css(mots, '--tard', tard); css(bulles, '--vient', vient);
+      css(mots, '--ouvre', ouvre); css(bulles, '--vient', vient);
       for (const el of [fil, parc]) { css(el, '--vient', vient); css(el, '--ouvre', ouvre); css(el, '--tard', tard); css(el, '--part', depart) }
       const x = part(p, ...S.echanges) * echanges.length, i = Math.min(echanges.length - 1, Math.floor(x)), dans = x - i
       const commence = p > 38.1, repond = dans > .4
@@ -221,6 +222,9 @@ function recit() {
       const tape = suivant.slice(0, Math.round(part(dans, .68, .98) * suivant.length))
       change('tape', tape, () => { saisie.textContent = tape; invite.hidden = !!tape })
     }
+
+    // Le titre part vers le haut avec le Mac, qui ne lui passe plus dessus.
+    if (p > 44.8 && p < 48.4) css(distance, 'transform', `translateY(${-doux(part(p, 47.2, 47.8)) * vh * 1.1}px)`)
 
     if (p > 47.4 && p < 52) {
       montrer(formes, p > 47.9 && p < 51.4)
@@ -263,6 +267,7 @@ function recit() {
     tailles.clear()
     delete memo.slogan
     delete memo.cadreMachine
+    delete memo.panneau
     vw = innerWidth; vh = $('.recit__plateau').offsetHeight; haut = $('.recit').offsetTop
     etat.vw = vw; etat.vh = vh
     scene?.taille(vw, vh)

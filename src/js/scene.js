@@ -148,7 +148,7 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
       camera.fov = (2 * Math.atan(vh / 2 / d) * 180) / Math.PI
       camera.updateProjectionMatrix()
     },
-    dessiner({ p, temps: reel, dt, wifi: w, machines: iMachine, cadreMachine, fin }) {
+    dessiner({ p, temps: reel, dt, wifi: w, machines: iMachine, cadreMachine, panneau, fin }) {
       const temps = reel * .62 // vitesse des mouvements continus
       const { vw, vh } = m, suivre = (v) => 1 - Math.exp(-v * dt)
       // Machine trop juste : on baisse la définition de la 3D plutôt que la fluidité.
@@ -202,8 +202,8 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
       if (onde.visible) {
         const [, , a, b, d] = wifi[w]
         const s = suivre(3); effet.x += (a - effet.x) * s; effet.y += (b - effet.y) * s; effet.z += (d - effet.z) * s
-        const k = doux(part(p, 30.5, 31.1)), l0 = m.marge, r0 = m.moyen ? vw - m.marge : m.col7 - m.rem * 1.25, h0 = (r0 - l0) * 698 / 755
-        coupeOnde.set(mix(l0, 0, k), mix(vh / 2 - h0 / 2, 0, k), mix(r0, vw, k), mix(vh / 2 + h0 / 2, vh, k))
+        const k = doux(part(p, 30.5, 31.1)) // part exactement de la photo du montage
+        coupeOnde.set(mix(panneau.left, 0, k), mix(vh - panneau.bottom, 0, k), mix(panneau.right, vw, k), mix(vh - panneau.top, vh, k))
         rayonOnde.value = mix(1.25 * m.rem, 0, k)
         onde.material.uniforms.uTemps.value = temps
         onde.material.uniforms.uAlpha.value = part(p, 30.45, 30.75) * (1 - part(p, 34.85, 35.25))
