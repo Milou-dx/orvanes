@@ -130,7 +130,7 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
     if (gros) tel.definition(hauteur() * dpr)
   }
   // Hauteur de l'image du Mac et de l'iPhone, pour qu'ils tiennent sous le titre.
-  const hauteur = () => (tel.haut ? Math.min(m.vw * CADRE_HAUT, m.vh * .72) : Math.min((m.vw * 1.04 * 9) / 16, (m.vh * .86 - 13.2 * m.rem) / .83))
+  const hauteur = () => (tel.haut ? Math.min(m.vw * CADRE_HAUT, (m.vh - (m.etroit ? 16.3 : 21.5) * m.rem) / .85) : Math.min((m.vw * 1.04 * 9) / 16, (m.vh * .86 - 13.2 * m.rem) / .83))
 
   let m = mesures(innerWidth, innerHeight), ratio = RATIOS[0]
   const effet = onde.material.uniforms.uEffet.value
@@ -165,8 +165,8 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
       c.set(0, 0, vw, vh)
       commun.uRayon.value = 0
       let cadre = null
-      const auMur = doux(part(p, 3, 3.9)) * (1 - doux(part(p, 6.25, 6.7)))
-      if (auMur > 0 && p < 8) m.moyen ? (c.y = mix(0, vh * .48, auMur)) : (c.z = mix(vw, 44.375 * m.rem, auMur))
+      const auMur = doux(part(p, 2.9, 3.45)) // fini avant que le texte paraisse à droite
+      if (auMur > 0 && p < 6.8) m.moyen ? (c.y = mix(0, Math.max(vh * .48, (m.etroit ? 19.6 : 21.3) * m.rem), auMur)) : (c.z = mix(vw, 44.375 * m.rem, auMur))
       fond.visible = false
       if (p > 47.6 && p < 51.6 && cadreMachine) {
         ratio += (RATIOS[iMachine] - ratio) * suivre(6)
@@ -174,21 +174,19 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
         let h = cadreMachine.height * Math.min(1, .86 / Math.sqrt(ratio)), l = h * ratio
         if (l > cadreMachine.width) { l = cadreMachine.width; h = l / ratio }
         const k = doux(part(p, 47.8, 48.3)) * (1 - doux(part(p, 51.2, 51.5)))
-        l *= mix(.8, 1, k); h *= mix(.8, 1, k)
+        h *= k // le cadre s'ouvre comme un volet, sans transparence
         c.set(x - l / 2, y - h / 2, x + l / 2, y + h / 2)
-        commun.uRayon.value = 1.25 * m.rem
+        commun.uRayon.value = Math.min(1.25 * m.rem, h / 2)
         cadre = { x: x - vw / 2, y: y - vh / 2 }
-        fond.visible = true
-        fond.material.uniforms.uAlpha.value = k
+        fond.visible = k > .01
       }
 
-      const voile = fond.visible ? fond.material.uniforms.uAlpha.value : 1
       const cartesVisibles = p < 22 || fond.visible || fin != null
       cartes.forEach((carte, i) => {
         carte.visible = false
         if (!cartesVisibles) return
         const q = pose(i, p, temps, m, { cadre, fin })
-        const a = q ? q[8] * voile : 0
+        const a = q ? q[8] : 0
         if (a < .01) return
         carte.visible = true
         carte.position.set(q[0], q[1], q[2])
@@ -198,15 +196,15 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
         u.uCourbe.value = q[7]; u.uAlpha.value = a; u.uFlou.value = q[9]
       })
 
-      onde.visible = p > 30.4 && p < 35.4
+      onde.visible = p > 30.35 && p < 35.4
       if (onde.visible) {
         const [, , a, b, d] = wifi[w]
         const s = suivre(3); effet.x += (a - effet.x) * s; effet.y += (b - effet.y) * s; effet.z += (d - effet.z) * s
-        const k = doux(part(p, 30.5, 31.1)) // part exactement de la photo du montage
+        const k = doux(part(p, 30.65, 31.15)) // part exactement de la photo du montage, encore posée dessus
         coupeOnde.set(mix(panneau.left, 0, k), mix(vh - panneau.bottom, 0, k), mix(panneau.right, vw, k), mix(vh - panneau.top, vh, k))
         rayonOnde.value = mix(1.25 * m.rem, 0, k)
         onde.material.uniforms.uTemps.value = temps
-        onde.material.uniforms.uAlpha.value = part(p, 30.45, 30.75) * (1 - part(p, 34.85, 35.25))
+        onde.material.uniforms.uAlpha.value = 1 - part(p, 34.85, 35.25)
       }
 
       if (tel) tel.plan.visible = decor.visible = gros
@@ -215,7 +213,7 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
         decor.material.uniforms.uAlpha.value = doux(part(p, 43.4, 44.1)) * (1 - sort)
         const h = hauteur() * mix(.94, 1 + .035 * part(p, 45.2, 47.2), entre)
         tel.plan.scale.set(h * tel.format, h, 1)
-        tel.plan.position.set(0, mix(-vh * .8, tel.haut ? -vh * .06 : -vh * .47 + h * .435, entre) + sort * vh * 1.1, 0)
+        tel.plan.position.set(0, mix(-vh * .8, tel.haut ? (m.etroit ? -.75 : -1.9) * m.rem - h * .02 : -vh * .47 + h * .435, entre) + sort * vh * 1.1, 0)
         tel.image(part(p, 43.9, 45.5) * (tel.vues.length - 1))
         tel.ecran(temps)
       }

@@ -100,7 +100,7 @@ const deux = (n) => String(n).padStart(2, '0')
 
         <section class="distance" data-scene={h.distance}>
           <picture class="distance__fixe secours">
-            <source media="(width <= 640px)" srcset="/modeles/secours-haut.webp" width="780" height="1688" />
+            <source media="(width <= 640px), (width <= 1024px) and (aspect-ratio <= 1)" srcset="/modeles/secours-haut.webp" width="780" height="1688" />
             <img src="/modeles/secours-large.webp" alt="Un mail « PC très lent » écrit sur un iPhone, et la réponse d’Orvanes sur un MacBook" width="2160" height="1350" loading="lazy" />
           </picture>
           <h2 class="grand" data-titre><Lettres texte="À distance" /><br /><Lettres fleche texte="sur place" /></h2>

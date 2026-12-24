@@ -1,5 +1,6 @@
 import Lenis from 'lenis'
 import { RYTHME, S, borne, part, doux, mix, etape, milieu } from './temps.js'
+import { montee } from './poses.js'
 import { particuliers, wifi as reglagesWifi, echanges, machines } from '../contenu.js'
 
 const $ = (q, r = document) => r.querySelector(q)
@@ -129,7 +130,7 @@ function recit() {
   regle.addEventListener('pointermove', (e) => regle.hasPointerCapture(e.pointerId) && tirer(e))
 
   /* ---- Une image ---- */
-  const slogan = $('.slogan p'), distance = $('.distance'), panneau = $('.montage__panneau'), etapes = $('.montage__etapes'), suite = $('.montage__suite'), vue = $('.montage__vue'), liste = $('.montage ol')
+  const slogan = $('.slogan p'), distance = $('.distance'), hero = $('.hero'), panneau = $('.montage__panneau'), etapes = $('.montage__etapes'), suite = $('.montage__suite'), vue = $('.montage__vue'), liste = $('.montage ol')
   const mots = $('.pro__mots'), bulles = $('.pro__bulles'), fil = $('.fil'), tours = $$('.fil li'), parc = $('.parc'), vues = $$('.parc > div')
   const saisie = $('.fil__saisie span'), invite = $('.fil__saisie em'), formes = $('.machines__formes'), fin = $('.fin'), ulServices = $('.services ul')
   const dansOffres = $$('[data-vue]')
@@ -160,11 +161,10 @@ function recit() {
         const etroit = vw <= 640 && vh >= vw, y = services[i].offsetTop
         const decale = etroit ? Math.max(0, y - services[1].offsetTop) : 0
         ulServices.style.transform = `translateY(${-decale}px)`
-        // La flèche s'efface puis revient devant le bon service, sans traverser les lettres.
-        const saut = (memo.fleche ?? y - decale) - (y - decale)
-        memo.fleche = y - decale
+        // La flèche disparaît, puis revient une fois la place faite : elle ne traverse jamais les lettres.
         fleche.style.transform = `translateY(${y - decale}px)`
-        fleche.firstChild.animate([{ transform: `translateY(${saut}px)`, opacity: 1 }, { transform: `translate(-.35em, ${saut}px)`, opacity: 0, offset: .15 }, { transform: 'translate(-.35em, 0)', opacity: 0, offset: .5 }, { transform: 'none', opacity: 1 }], { duration: 950, easing: 'ease-out' })
+        fleche.firstChild.getAnimations().forEach((a) => a.cancel())
+        fleche.firstChild.animate([{ transform: 'translateX(-.35em)', opacity: 0 }, { transform: 'translateX(-.35em)', opacity: 0, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 950, easing: 'ease-out' })
         detail.style.opacity = 0
         clearTimeout(memo.minuteur)
         memo.minuteur = setTimeout(() => { detail.textContent = `${particuliers[i].detail} Dès\u00a0${particuliers[i].des}.`; detail.style.opacity = 1 }, 220)
@@ -178,9 +178,9 @@ function recit() {
     }
 
     if (p > 20.2 && p < 31) {
-      const entre = doux(part(p, 20.45, 21.1)), sort = part(p, 30.45, 30.8)
+      const entre = doux(part(p, 20.45, 21.1)), sort = doux(part(p, 30.35, 30.65))
       css(panneau, 'transform', `translateY(${(1 - entre) * vh}px)`)
-      css(panneau, 'opacity', 1 - sort)
+      css(panneau, 'clip-path', sort ? `inset(0 0 ${sort * 100}% 0 round 1.25rem)` : 'none')
       if (entre === 1) etat.panneau = memo.panneau ??= panneau.getBoundingClientRect()
       const i = etape(p, ...S.montage, 4)
       const test = part(p, 25.7, 26) * (1 - part(p, 27.4, 27.8))
@@ -223,6 +223,7 @@ function recit() {
       change('tape', tape, () => { saisie.textContent = tape; invite.hidden = !!tape })
     }
 
+    if (p < 2) css(hero, 'transform', `translateY(${-montee(p) * vh}px)`)
     // Le titre part vers le haut avec le Mac, qui ne lui passe plus dessus.
     if (p > 44.8 && p < 48.4) css(distance, 'transform', `translateY(${-doux(part(p, 47.2, 47.8)) * vh * 1.1}px)`)
 

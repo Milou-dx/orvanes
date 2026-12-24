@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
+import { N, pose, mesures } from '../src/js/poses.js'
 import { chromium } from 'playwright'
 import { ouvrir } from './navigateur.mjs'
 import { milieu, S } from '../src/js/temps.js'
@@ -53,10 +54,27 @@ await Promise.all([
     await page.locator('.nav__liens a').nth(2).click(); await pret(page, 3000)
     assert(await page.locator('#entreprises').evaluate((e) => e.classList.contains('joue')))
   }),
+  t('aux hauteurs réelles des écrans, aucune photo ne passe sur un texte', async () => {
+    for (const [width, height] of [[390, 664], [375, 553], [390, 844], [820, 1180], [1366, 625], [1536, 730]]) {
+      const { page } = await ouvrir(nav, url, { width, height }, sansScene), m = mesures(width, height), oeil = height * 1.75
+      // Cadre à l'écran de toutes les photos à l'instant p, comparé aux textes visibles.
+      for (const [p, textes] of [[0, '.hero__titre .mot, .hero__textes p'], [9.2, null], [10.2, null], [11.4, null], [12.4, null], [13.7, null], [14.9, null], [16.2, null]]) {
+        await page.evaluate((p) => window.__aller(p), p); await pret(page, 700)
+        const zones = await page.evaluate((s) => [...document.querySelectorAll(s ?? '.services__detail, .services li button')].flatMap((e) => { const r = document.createRange(); r.selectNodeContents(e); const haut = e.closest('.services__liste')?.getBoundingClientRect().top ?? 0; return [...r.getClientRects()].filter((b) => b.top >= haut - 4).map((b) => [b.left, b.top, b.right, b.bottom]) }).filter((b) => b[3] > b[1] && b[1] < innerHeight), textes)
+        for (let i = 0; i < N; i++) {
+          const q = pose(i, p, 3, m); if (!q || q[8] < .05) continue
+          const k = oeil / (oeil - q[2]), x = width / 2 + q[0] * k, y = height / 2 - q[1] * k, r = q[6] * k * .45 // disque inscrit dans la photo
+          const touche = zones.find(([a, b, c, d]) => x + r > a && x - r < c && y + r > b && y - r < d)
+          assert(!touche, `${width}×${height}, position ${p} : photo ${i} (${Math.round(x)}, ${Math.round(y)}) sur le texte ${touche?.map(Math.round)}`)
+        }
+      }
+      await page.close()
+    }
+  }),
   t('en remontant, la barre de menu ne recouvre aucun titre', async () => {
     for (const ecran of [bureau, { width: 390, height: 844 }]) {
       const { page } = await ouvrir(nav, url, ecran, sansScene)
-      for (const p of [46.5, 36.5, 33]) {
+      for (const p of [49.5, 46.5, 36.5, 33]) {
         await page.evaluate((p) => window.__aller(p + .1), p); await pret(page, 300)
         await page.evaluate((p) => window.__aller(p), p); await pret(page, 900)
         const [bas, haut] = await page.evaluate(() => [document.querySelector('.nav__barre').getBoundingClientRect().bottom, document.querySelector('.joue h2').getBoundingClientRect().top])

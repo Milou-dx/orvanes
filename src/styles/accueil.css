@@ -32,7 +32,7 @@
 @media (width < 950px), (width <= 1024px) and (aspect-ratio <= 1) {
   .mur { align-items: flex-end; padding-bottom: 4rem }
   .mur__texte { margin: 0 var(--marge); gap: 2.5rem } .mur__texte h2 { max-width: none }
-  .mur::before { inset: 52% 0 0 }
+  .mur::before { inset: min(52%, 100% - 21.3rem) 0 0 }
   .mur__fixe { top: 22%; width: 120% }
 }
 @media (width <= 640px) and (aspect-ratio <= 1) { .mur { padding-bottom: 2rem } .mur__texte { gap: 1.75rem } .mur__copie p { max-width: 13.75rem } .mur__copie p + p { margin-left: 8.625rem } }
@@ -48,11 +48,8 @@
 .services li button { display: block; text-align: left; white-space: nowrap }
 .services li p { font-size: var(--texte); font-weight: 600; line-height: 1.1; margin: .5rem 0 1.5rem; max-width: 24rem }
 .services__fleche { display: none }
-.services__fixe { position: absolute; inset: 0 0 0 var(--col7) }
-.services__fixe img { position: absolute; width: 6.5rem; height: auto; border-radius: var(--r-carte) }
-.services__fixe img:nth-child(1) { left: 34%; top: 12% } .services__fixe img:nth-child(2) { left: 58%; top: 15%; width: 8.5rem } .services__fixe img:nth-child(3) { left: 86%; top: 12% }
-.services__fixe img:nth-child(4) { left: 34%; top: 35% } .services__fixe img:nth-child(5) { left: 76%; top: 42% } .services__fixe img:nth-child(6) { left: 0; top: 60% }
-.services__fixe img:nth-child(7) { left: 28%; top: 68%; width: 5rem } .services__fixe img:nth-child(8) { left: 52%; top: 62%; width: 8rem } .services__fixe img:nth-child(9) { left: 84%; top: 70% }
+.services__fixe { position: absolute; inset: 0 0 5rem var(--col7); display: grid; grid-template-columns: repeat(3, min(7.5rem, 13svh)); gap: 1rem; place-content: center }
+.services__fixe img { width: 100%; height: auto; border-radius: var(--r-carte) }
 
 /* 4. Slogan */
 .slogan { padding: 6rem var(--marge) }
@@ -60,9 +57,9 @@
 /* 5. Montage */
 .montage { min-height: 100svh; padding: 4rem var(--marge); --larg: min(7 * (100% - 2 * var(--marge) - 11 * var(--gouttiere)) / 12 + 6 * var(--gouttiere), max(20.6875rem, (100svh - 4.375rem) * 755 / 698)) }
 .montage__panneau { position: relative; width: 47.1875rem; max-width: 100%; aspect-ratio: 755 / 698; background: var(--panneau); border-radius: 1.25rem; overflow: hidden }
-.montage__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.07); transition: opacity 1s var(--sortie), transform 2.4s var(--sortie) }
-.montage__photo.oui { opacity: 1; transform: none }
-.montage__test { position: absolute; left: 1.25rem; right: 1.25rem; bottom: 1.25rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; font-weight: 500; font-size: var(--label); line-height: 1; opacity: var(--test, 1); transform: translateY(calc((1 - var(--test, 1)) * 2rem)) }
+.montage__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(100% 0 0 0); transform: scale(1.07); transition: clip-path 0s .9s, transform 2.4s var(--sortie) } /* volet opaque : jamais deux photos vues l'une à travers l'autre */
+.montage__photo.oui { clip-path: inset(0); z-index: 1; transform: none; transition: clip-path .9s var(--sortie), transform 2.4s var(--sortie) }
+.montage__test { position: absolute; z-index: 2; left: 1.25rem; right: 1.25rem; bottom: 1.25rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; font-weight: 500; font-size: var(--label); line-height: 1; opacity: var(--test, 1); transform: translateY(calc((1 - var(--test, 1)) * 2rem)) }
 .montage__test span { padding: .625rem 1rem; border-radius: var(--r-pilule); background: var(--blanc) }
 .montage__test b { font-weight: 600; margin-left: .35em }
 @media (width <= 640px) { .montage__test { left: .5rem; right: .5rem; bottom: .5rem; gap: .25rem; font-size: .6875rem } .montage__test span { padding: .4375rem .5625rem } }
@@ -276,22 +273,18 @@ html:not(.vif) .distance__fixe img { max-height: 44rem; object-position: 50% 75%
 .vif .parc { container-type: inline-size; aspect-ratio: 1.6; display: block; border-radius: 1.25rem; background: var(--blanc); border: 1px solid var(--filet); box-shadow: var(--ombre); position: absolute; right: var(--marge); transform-origin: 100% 0; overflow: hidden;
   top: 0; will-change: transform; --p1: 25.875rem; --p2: min(7.125rem, var(--h) - 36.4rem);
   opacity: calc(var(--vient, 0) * (1 - var(--part, 0))); transform: translateY(calc(var(--p1) + (var(--p2) - var(--p1)) * var(--ouvre, 0) + (1 - var(--vient, 0)) * 6rem)) scale(calc(var(--e, .616) + (1 - var(--e, .616)) * (var(--ouvre, 0) + var(--tard, 0)) / 2)) }
-.vif .parc > div { position: absolute; inset: 0; border: 0; border-radius: 0; display: grid; grid-template-columns: 45% 1fr; opacity: 0; transition: opacity 0s .8s }
-/* La fiche suivante se pose sur la précédente, dont le texte s'efface d'abord : jamais deux textes mêlés. */
-.vif .parc > .oui { opacity: 1; z-index: 1; transition: opacity .8s }
-.vif .parc > div > div > * { opacity: 0; transition: opacity .15s }
-.vif .parc > .oui > div > * { opacity: 1; transition: opacity .5s .3s }
+.vif .parc > div { position: absolute; inset: 0; border: 0; border-radius: 0; display: grid; grid-template-columns: 45% 1fr; clip-path: inset(100% 0 0 0); transition: clip-path 0s .9s }
+/* La fiche suivante recouvre la précédente comme un volet : jamais deux textes ni deux photos mêlés. */
+.vif .parc > .oui { clip-path: inset(0); z-index: 1; transition: clip-path .9s var(--sortie) }
 .vif .parc img { height: 100%; aspect-ratio: auto; min-height: 0; transform: scale(1.08); transition: transform 2.4s var(--sortie) }
 .vif .parc > .oui img { transform: none }
 .vif .parc > div > div { position: relative; background: var(--blanc); padding: 4.4cqw; display: flex; flex-direction: column; font-size: 2.1cqw; line-height: 1.25 }
 .vif .parc h3 { font-size: 5.4cqw; letter-spacing: -.03em }
 .vif .parc p { margin: 1em 0 auto }
-.vif .parc li { padding: .95em 0; opacity: 0; transform: translateY(1em); transition: opacity .7s, transform .9s var(--sortie) }
-.vif .parc > .oui li { opacity: 1; transform: none }
-.vif .parc li:nth-child(2) { transition-delay: .08s } .vif .parc li:nth-child(3) { transition-delay: .16s } .vif .parc li:nth-child(4) { transition-delay: .24s }
+.vif .parc li { padding: .95em 0 }
 
 .vif .distance { padding: 0 }
-.vif .distance__fixe { position: absolute; inset: 0; margin: 0 } .vif .distance__fixe img { height: 100% }
+.vif .distance__fixe { position: absolute; inset: 0; margin: 0 } .vif .distance__fixe img { height: 100%; object-position: 50% 0 }
 .vif .distance h2 { position: absolute; top: 2rem; left: var(--marge) }
 .vif .distance__copie { position: absolute; right: var(--marge); top: 2.75rem; width: 19rem; margin: 0 }
 
@@ -322,25 +315,30 @@ html:not(.vif) .distance__fixe img { max-height: 44rem; object-position: 50% 75%
   .vif .machines__formes { left: var(--marge); top: 46%; height: min(34rem, 42svh) }
 }
 @media (width <= 1024px) and (aspect-ratio <= 1) {
+  .vif .distance__fixe img { object-position: 50% 60% }
   .vif .montage__panneau { top: 2rem; bottom: auto; margin: 0 auto; left: 0; right: 0; width: min(100% - 2 * var(--marge), 48svh) }
   .vif .montage__etapes { top: calc(4rem + min(100vw - 2 * var(--marge), 48svh) * .925); left: var(--marge); bottom: 1.5rem; height: auto; transform: none }
   .vif .montage__vue { height: 100% }
   .vif .montage__suite { top: auto; bottom: 3rem; left: var(--marge); margin: 0 }
+  .vif .services__fixe { left: 78%; grid-template-columns: 15vw } .vif .services__fixe img:nth-child(n + 5) { display: none }
 }
 @media (width <= 640px) and (aspect-ratio <= 1) {
   .vif .mur { padding-bottom: 2rem }
   .vif .services { align-items: flex-end; padding-bottom: 1.5rem; font-size: 2.9rem }
-  .vif .services__liste { height: 21.875rem; overflow: hidden; width: 100%; mask-image: linear-gradient(#000 82%, #0000) }
+  .vif .services { --sl: clamp(11rem, 100svh - 20.5rem, 21.875rem) }
+  .vif .services__liste { height: var(--sl); overflow: hidden; width: 100%; mask-image: linear-gradient(#000 82%, #0000) }
   .vif .services ul { gap: 1.25rem; transition: transform .97s var(--sortie) }
   .vif .services { overflow: visible }
-  .vif .services__detail { left: var(--marge); bottom: 23.9rem; text-align: left; max-width: 20rem }
+  .vif .services__fixe { inset: 1rem var(--marge) calc(var(--sl) + 6rem); grid-template-columns: repeat(3, min(6.5rem, 15svh)) } .vif .services__fixe img:nth-child(n + 4) { display: none }
+  .vif .services__detail { left: var(--marge); bottom: calc(var(--sl) + 2.025rem); text-align: left; max-width: 20rem }
   .vif .montage__panneau { top: 1rem; width: min(100% - 2 * var(--marge), 40svh) }
   .vif .montage__etapes { top: calc(1.75rem + min(100vw - 2 * var(--marge), 40svh) * .925); bottom: 1rem }
   .vif .montage li b { font-size: 1.5rem }
   .vif .pro__mots h2 { top: 2rem }
   .vif .pro__mots > p { top: 12.5rem; left: var(--marge); right: auto } .vif .pro__mots > p + p { top: 16.6rem; left: var(--marge) }
-  .vif .fil { width: calc(100% - 2 * var(--marge)) }
-  .vif .parc { width: calc(100% - 2 * var(--marge)); aspect-ratio: 1.25; --p1: 39svh; --p2: 5rem }
+  /* La fiche et la messagerie se partagent la hauteur : la messagerie prend ce que la fiche laisse, sans jamais passer dessous. */
+  .vif .fil { width: calc(100% - 2 * var(--marge)); --fo: clamp(15rem, 100svh - 6.6rem - (100vw - 2 * var(--marge)) / var(--r, 1.25), 22rem); --t1: calc(100svh - var(--fo) - 1rem); --t2: var(--t1); height: calc(8.625rem + (var(--fo) - 8.625rem) * var(--ouvre, 0)) }
+  .vif .parc { width: calc(100% - 2 * var(--marge)); aspect-ratio: 1.25; --p1: 39svh; --p2: 4.7rem }
   .vif .parc > div { grid-template-columns: 38% 1fr }
   .vif .parc > div > div { font-size: 3.4cqw }
   .vif .parc h3 { font-size: 6.4cqw }
@@ -353,3 +351,5 @@ html:not(.vif) .distance__fixe img { max-height: 44rem; object-position: 50% 75%
   .vif .machines .choix button { background: var(--blanc) } .vif .machines .choix button[aria-pressed='true'] { background: var(--encre) }
   .vif .machines__formes { top: 44%; height: 14.75rem }
 }
+@media (width <= 640px) and (aspect-ratio <= 1) and (height < 800px) { .vif .parc { --e: .55; --p1: 19.4rem } }
+@media (width <= 640px) and (aspect-ratio <= 1) and (height < 620px) { .vif .parc { --e: .35; aspect-ratio: 1.9 } .vif .fil { --r: 1.9 } .vif .parc li:nth-child(n + 3), .vif .hero__textes p + p { display: none } }

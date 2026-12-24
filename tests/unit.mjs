@@ -33,6 +33,48 @@ t("aucune affiche ne saute d'une image à l'autre", () => {
   assert.equal(sauts.length, 0, `${sauts.length} sauts, dont ${sauts.slice(0, 8).join(' | ')}`)
 })
 
+// Deux photos qui se recouvrent à l'écran : jamais l'une à travers l'autre, ni vue par transparence, ni passée devant d'un coup.
+const produit = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+const plaque = ([x, y, z, rx, ry, rz, l, , o]) => { // rotation ZXY, comme dans scene.js
+  const [a, b, c, d, e, f] = [Math.cos(rx), Math.sin(rx), Math.cos(ry), Math.sin(ry), Math.cos(rz), Math.sin(rz)]
+  const u = [c * e - b * d * f, c * f + b * d * e, -a * d], v = [-a * f, a * e, b]
+  return { c: [x, y, z], u, v, n: [d * e + b * c * f, d * f - b * c * e, a * c], l: l / 2, h: (l * 2) / 3, o }
+}
+const recouvre = (A, B, oeil) => { // B vue depuis A : { devant, derriere } selon les points de A
+  let devant = 0, derriere = 0
+  for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) {
+    const P = [0, 1, 2].map((k) => A.c[k] + (i / 3.2) * A.l * A.u[k] + (j / 3.2) * A.h * A.v[k]), r = [P[0], P[1], P[2] - oeil], k = produit(B.n, r)
+    if (Math.abs(k) < 1e-6) continue
+    const s = produit(B.n, [B.c[0], B.c[1], B.c[2] - oeil]) / k, q = [r[0] * s - B.c[0], r[1] * s - B.c[1], oeil + r[2] * s - B.c[2]]
+    if (s > 0 && Math.abs(produit(q, B.u)) < B.l * .97 && Math.abs(produit(q, B.v)) < B.h * .97) s < 1 ? devant++ : derriere++
+  }
+  return { devant, derriere }
+}
+t('aucune photo ne traverse une autre, sur tout le récit', () => {
+  const fautes = new Map(), noter = (quoi, l, p) => { const k = `${quoi} ${l}px p${p.toFixed(1)}`; fautes.set(k, (fautes.get(k) ?? 0) + 1) }
+  for (const [l, h] of [[1536, 730], [390, 844], [820, 1180]]) {
+    const m = mesures(l, h), oeil = h * 1.75
+    let avant = new Map()
+    for (let p = 0, temps = 3; p < 51.4; p += .04, temps += .045) {
+      const q = Array.from({ length: N }, (_, i) => pose(i, p, temps, m, { cadre })).map((v) => v && v[8] > .02 && v[6] > 2 && Math.abs(v[1]) < h * .5 + v[6] ? plaque(v) : null), ordre = new Map()
+      for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+        const A = q[i], B = q[j]
+        if (!A || !B || Math.hypot(A.c[0] - B.c[0], A.c[1] - B.c[1]) > (A.h + B.h) * 1.8) continue
+        const { devant, derriere } = recouvre(A, B, oeil)
+        if (devant + derriere < 2) continue
+        if (devant > 1 && derriere > 1) noter('coupe', l, p)
+        const dessus = B.c[2] >= A.c[2] ? B : A
+        if (dessus.o < .97) noter('transparente', l, p)
+        const s = Math.abs(A.c[2] - B.c[2]) < 1e-6 ? 1 : Math.sign(B.c[2] - A.c[2]), cle = i * N + j
+        if (avant.has(cle) && avant.get(cle) !== s) noter('passe devant', l, p)
+        ordre.set(cle, s)
+      }
+      avant = ordre
+    }
+  }
+  assert.equal(fautes.size, 0, `${fautes.size} endroits : ${[...fautes.keys()].filter((_, i, a) => i % Math.ceil(a.length / 14) === 0).join(' | ')}`)
+})
+
 t('le milieu de chaque étape tombe bien dans cette étape', () => {
   for (const [nom, n] of [['services', 7], ['montage', 4], ['wifi', 4], ['machines', 5]]) for (let i = 0; i < n; i++) assert.equal(etape(milieu(S[nom], n, i), ...S[nom], n), i, nom)
   assert.equal(part(-5, 0, 1), 0)
