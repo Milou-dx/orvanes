@@ -1,10 +1,10 @@
-import { WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, Vector4, CanvasTexture, SRGBColorSpace, Texture, DoubleSide, RepeatWrapping, Group, MeshBasicMaterial, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, SrcAlphaFactor, DirectionalLight, PMREMGenerator, Color, NeutralToneMapping, NoColorSpace } from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, Vector4, Matrix3, CanvasTexture, Texture, DoubleSide, RepeatWrapping, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, NoColorSpace } from 'three'
+import coins from './coins.json'
 import { N, AFFICHES, pose, mesures } from './poses.js'
 import { RYTHME, SCENES, part, doux, mix, borne } from './temps.js'
 import { societe, wifi, machines } from '../contenu.js'
 
+const CADRE_HAUT = .96 // hauteur de l'image des appareils pour une largeur d'écran, sur téléphone
 const RATIOS = machines.map((s) => s.cadre)
 
 const SOMMET = `uniform float uCourbe, uFlou; varying vec2 vUv;
@@ -36,7 +36,7 @@ void main(){ vec3 c = vec3(0.); vec3 p = vec3(0.); float bord = length(vUv - .5)
   float a = uAlpha * coupe(); gl_FragColor = vec4(c / p * mix(.4, .92, min(1., smoothstep(.0, .3, vUv.y) * smoothstep(1.05, .68, vUv.y) + smoothstep(.45, .8, vUv.x))), 1.) * a; }`
 
 // Fondu dessiné dans l'ordre voulu (renderOrder), avant les objets opaques et non après.
-const calque = (blendSrc) => ({ transparent: false, blending: CustomBlending, blendSrc, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, depthWrite: false })
+const calque = { transparent: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, depthWrite: false }
 
 const charger = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('image ' + src)); i.src = src })
 
@@ -94,61 +94,43 @@ export async function creer(canvas, progres, abandonner) {
   const decor = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ vertexShader: PLEIN, fragmentShader: `precision highp float; varying vec2 vUv; uniform float uAlpha; ${COUPE}
 void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 2.2), q * vec2(1.5, 2.2)) * 1.6), sol = smoothstep(.46, .0, vUv.y);
   vec3 c = mix(vec3(.60, .625, .68), vec3(.86, .875, .915), halo); c = mix(c, vec3(.655, .675, .725), sol * .75); c *= 1. - .16 * dot(vUv - .5, vUv - .5) * 2.;
-  gl_FragColor = vec4(c + (grain() - .5) / 200., 1.) * uAlpha; }`, depthTest: false, ...calque(OneFactor), uniforms: { ...commun, uAlpha: { value: 0 } } }))
+  gl_FragColor = vec4(c + (grain() - .5) / 200., 1.) * uAlpha; }`, depthTest: false, ...calque, uniforms: { ...commun, uAlpha: { value: 0 } } }))
   decor.frustumCulled = false
   decor.renderOrder = -10
   decor.visible = false
   scene.add(decor)
 
   let tel = null
-  const studio = new PMREMGenerator(rendu)
-  // Studio photo : fond gris et grands panneaux lumineux, dont les reflets dessinent le métal.
-  const plateau = new Scene()
-  plateau.background = new Color(.16, .17, .2)
-  for (const [x, y, z, l, h, force] of [[-6, 1, 1, 2, 9, 14], [6, 0, 1.5, 1.4, 9, 12], [0, 7, 1, 8, 2.5, 9], [-3.2, 3.6, 7, 2.6, 2.6, 7], [3.4, -1, 7, .7, 5, 5], [0, -6, 3, 7, 2, 2], [4, 1, -5, 3, 7, 3], [-4, 1, -5, 3, 7, 3]]) {
-    const panneau = new Mesh(new PlaneGeometry(l, h), new MeshBasicMaterial({ color: new Color(force, force, force), side: DoubleSide }))
-    panneau.position.set(x, y, z)
-    panneau.lookAt(0, 0, 0)
-    plateau.add(panneau)
-  }
-  scene.environment = studio.fromScene(plateau, .008).texture
-  studio.dispose()
-  rendu.toneMapping = NeutralToneMapping // garde le relief dans les reflets au lieu de les brûler
-  const soleil = new DirectionalLight(0xffffff, 1.8)
-  soleil.position.set(-400, 600, 900)
-  scene.add(soleil)
-
   /* Tout compiler et tout envoyer à la carte graphique avant d'ouvrir : pas d'accroc à la première apparition. */
   onde.visible = true
   for (const t of [...textures, tAtlas]) rendu.initTexture(t)
   await rendu.compileAsync(scene, camera)
   onde.visible = false
   /* Le Mac et le téléphone n'arrivent qu'à la fin du récit : ils se chargent une fois le site ouvert, une texture par image. */
-  const chargerTelephone = async () => {
-    const lire = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-    const [mac, iphone, ombre] = await Promise.all([lire.loadAsync('/modeles/macbook.glb'), lire.loadAsync('/modeles/iphone18.glb'), charger(`/modeles/ombre-${m.moyen ? 'haut' : 'large'}.webp`)])
-    const t = duo(mac.scene, iphone.scene, ombre, m.moyen)
+  const chargerAppareils = async () => {
+    const format = m.moyen ? 'haut' : 'large', lire = (n) => charger(`/modeles/${format}-${n}.webp`)
+    const envoyer = async (im) => { const t = new Texture(im); t.colorSpace = NoColorSpace; t.premultiplyAlpha = true; t.anisotropy = 4; t.needsUpdate = true; rendu.initTexture(t); await new Promise(requestAnimationFrame); return t }
+    const t = duo(await envoyer(await lire('fin')), await envoyer(await lire('masque')), coins[format], format === 'haut')
+    const vues = await Promise.all(coins[format].mac.map((_, i) => lire(String(i).padStart(2, '0'))))
+    for (const im of vues) t.vues.push(await envoyer(im))
     t.ecran(0)
-    const cartesTel = new Set()
-    t.groupe.traverse((o) => o.material && Object.values(o.material).forEach((v) => v?.isTexture && cartesTel.add(v)))
-    for (const c of cartesTel) { c.anisotropy = 8; rendu.initTexture(c); await new Promise(requestAnimationFrame) }
-    await rendu.compileAsync(t.groupe, camera, scene)
-    t.groupe.visible = false
-    scene.add(t.groupe)
+    t.image(0)
+    await rendu.compileAsync(t.plan, camera, scene)
+    t.plan.visible = false
+    scene.add(t.plan)
     tel = t
   }
-  setTimeout(() => chargerTelephone().catch((e) => console.info('Téléphone non chargé :', e.message)), 1500)
+  setTimeout(() => chargerAppareils().catch((e) => console.info('Mac et iPhone non chargés :', e.message)), 1500)
   let echelle = 1, lent = 0, vide = false, gros = false, fin3d = true
   const natif = () => Math.min(devicePixelRatio || 1, m.vw < 800 ? 2 : 1.9)
-  // Jamais sous la définition de l'écran : étiré, tout devient flou. Le téléphone, léger, est dessiné deux fois plus fin.
+  // Jamais sous la définition de l'écran : étiré, tout devient flou. Le Mac et l'iPhone, une seule image, sont dessinés plus fin.
   const regler = () => {
     const dpr = gros ? Math.max(natif(), Math.min(3, Math.max(2, devicePixelRatio || 1), Math.sqrt(9e6 / (m.vw * m.vh))) * (fin3d ? 1 : .75)) : Math.max(1, natif() * echelle)
     rendu.setPixelRatio(dpr); rendu.setSize(m.vw, m.vh, false); commun.uDpr.value = dpr
-    if (gros) tel.definition(cm() * dpr)
+    if (gros) tel.definition(hauteur() * dpr)
   }
-  // Pixels par centimètre : le Mac et le téléphone gardent leurs vraies proportions.
-  const cm = () => (m.moyen ? Math.min((vwCadre() * .9) / 43, (m.vh * .5) / 27) : Math.min((m.vw * .84) / 56, (m.vh * .86 - 13.5 * m.rem) / 28.5))
-  const vwCadre = () => Math.min(m.vw, m.vh * .75)
+  // Hauteur de l'image du Mac et de l'iPhone, pour qu'ils tiennent sous le titre.
+  const hauteur = () => (tel.haut ? Math.min(m.vw * CADRE_HAUT, m.vh * .72) : Math.min((m.vw * 1.04 * 9) / 16, (m.vh * .86 - 13.2 * m.rem) / .83))
 
   let m = mesures(innerWidth, innerHeight), ratio = RATIOS[0]
   const effet = onde.material.uniforms.uEffet.value
@@ -227,19 +209,14 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
         onde.material.uniforms.uAlpha.value = part(p, 30.45, 30.75) * (1 - part(p, 34.85, 35.25))
       }
 
-      if (tel) tel.groupe.visible = decor.visible = gros
+      if (tel) tel.plan.visible = decor.visible = gros
       if (gros) {
-        const entre = doux(part(p, 43.4, 44.8)), sort = doux(part(p, 47.2, 47.8)), k = cm()
+        const entre = doux(part(p, 43.4, 44.8)), sort = doux(part(p, 47.2, 47.8))
         decor.material.uniforms.uAlpha.value = doux(part(p, 43.4, 44.1)) * (1 - sort)
-        tel.capot.rotation.x = mix(1.5, 0, doux(part(p, 43.8, 45.4)))
-        // La caméra tourne un peu autour de la table ; le téléphone vient se poser à côté du Mac.
-        tel.groupe.scale.setScalar(k * mix(.9, 1 + .05 * part(p, 45.2, 47.2), entre))
-        tel.groupe.rotation.set(mix(.42, .15, entre) + Math.sin(temps * .4) * .006, mix(-.5, .1, entre) - .16 * part(p, 45, 47.2) + Math.sin(temps * .5) * .012, 0)
-        tel.groupe.position.set(m.moyen ? -.5 * k : -1.5 * k, mix(-vh * .75, m.moyen ? -vh * .24 : -vh * .355, entre) + sort * vh * 1.1, 0)
-        const pose = doux(part(p, 44.4, 45.6))
-        tel.iphone.position.y = mix(7, 0, pose)
-        tel.iphone.rotation.y = tel.angle + mix(-2.6, 0, pose)
-        tel.ombre.material.opacity = .62 * entre * (1 - sort)
+        const h = hauteur() * mix(.94, 1 + .035 * part(p, 45.2, 47.2), entre)
+        tel.plan.scale.set(h * tel.format, h, 1)
+        tel.plan.position.set(0, mix(-vh * .8, tel.haut ? -vh * .06 : -vh * .47 + h * .435, entre) + sort * vh * 1.1, 0)
+        tel.image(part(p, 43.9, 45.5) * (tel.vues.length - 1))
         tel.ecran(temps)
       }
       // Rien à montrer (offres, pied de page) : on efface une fois, puis la carte graphique se repose.
@@ -251,43 +228,42 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
   }
 }
 
-/* MacBook Pro et iPhone 18 Pro (public/modeles/LICENCE.txt), en centimètres, posés sur un sol dont l'ombre est calculée d'avance.
+const APPAREILS = `precision highp float; uniform sampler2D uA, uB, uFin, uMasque, uMac, uTel; uniform float uMel, uNet, uAllume; uniform mat3 uVersMac, uVersTel, uMacA, uMacB, uDansA, uDansB; varying vec2 vUv;
+vec4 ecran(sampler2D t, mat3 h, vec2 q){ vec3 r = h * vec3(q, 1.); vec2 u = r.xy / r.z, w = max(fwidth(u), vec2(1e-5)), d = smoothstep(-w * .5, w * .5, u) * smoothstep(-w * .5, w * .5, 1. - u); return texture2D(t, vec2(u.x, 1. - u.y)) * d.x * d.y * step(0., r.z); }
+// 1 sur le capot (écran et bordure), 0 ailleurs.
+float capot(mat3 h, vec2 q){ vec3 r = h * vec3(q, 1.); vec2 u = r.xy / r.z, d = smoothstep(vec2(-.045, -.06), vec2(-.035, -.05), u) * smoothstep(vec2(1.045, 1.075), vec2(1.035, 1.065), u); return d.x * d.y * step(0., r.z); }
+vec2 vers(mat3 h, vec3 e){ vec3 r = h * e; return vec2(r.x / r.z, 1. - r.y / r.z); }
+// Entre deux images, le capot est redressé dans sa perspective : un simple fondu le dédoublerait.
+vec4 ouvrir(vec2 q){ vec4 a = texture2D(uA, vUv), b = texture2D(uB, vUv); vec3 e = uVersMac * vec3(q, 1.); vec2 pa = vers(uMacA, e), pb = vers(uMacB, e);
+  float ca = capot(uDansA, q), cb = capot(uDansB, q), wa = (1. - uMel) * (1. - texture2D(uMasque, pa).r), wb = uMel * (1. - texture2D(uMasque, pb).r), w = wa + wb;
+  vec4 fond = (a * (1. - ca) * (1. - uMel) + b * (1. - cb) * uMel + mix(a, b, uMel) * .001) / ((1. - ca) * (1. - uMel) + (1. - cb) * uMel + .001);
+  return mix(fond, (texture2D(uA, pa) * wa + texture2D(uB, pb) * wb) / max(w, 1e-4), capot(uVersMac, q) * (1. - texture2D(uMasque, vUv).r) * smoothstep(0., .2, w)); }
+void main(){ vec2 q = vec2(vUv.x, 1. - vUv.y); vec4 c = uNet > .999 ? texture2D(uFin, vUv) : mix(ouvrir(q), texture2D(uFin, vUv), uNet);
+  vec4 mac = ecran(uMac, uVersMac, q) * uAllume * (1. - texture2D(uMasque, vUv).r), tel = ecran(uTel, uVersTel, q);
+  c = c * (1. - mac.a) + mac; c = c * (1. - tel.a) + tel;
+  gl_FragColor = c * smoothstep(0., .1, min(vUv.x, 1. - vUv.x)) * smoothstep(0., .12, vUv.y) * smoothstep(1., .97, vUv.y); }`
+
+// De l'écran vu en perspective à l'image (0 → 1, y vers le bas), et l'inverse.
+const versImage = ([[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) => {
+  const a = x1 - x2, b = x3 - x2, s = x0 - x1 + x2 - x3, c = y1 - y2, d = y3 - y2, u = y0 - y1 + y2 - y3, k = a * d - b * c, g = (s * d - b * u) / k, h = (a * u - s * c) / k
+  return new Matrix3().set(x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h, 1)
+}
+const versEcran = (c) => versImage(c).invert()
+
+/* MacBook Pro et iPhone 18 Pro : images calculées par scripts/appareils.py, une par position du capot.
    Les écrans sont dessinés ici : le mail part du téléphone, arrive sur le Mac, puis la réponse revient. */
-function duo(mac, iphone, imOmbre, haut) {
-  const L = 402, H = 874, ML = 1512, MH = 978 // définition des écrans, en points
+function duo(fin, masque, { mac, tel }, haut) {
+  const L = 402, H = 874, ML = 1512, MH = 982 // définition des écrans, en points
   const toile = (l, h) => {
     const cv = document.createElement('canvas'); cv.width = l; cv.height = h
-    const tex = new CanvasTexture(cv); tex.colorSpace = SRGBColorSpace; tex.anisotropy = 16
+    const tex = new CanvasTexture(cv); tex.colorSpace = NoColorSpace; tex.premultiplyAlpha = true; tex.anisotropy = 16
     return [cv, tex, cv.getContext('2d')]
   }
-  const [cv, tex, g] = toile(L * 2, H * 2), [cvMac, texMac, gMac] = toile(ML, MH)
-  const groupe = new Group(), carre = new PlaneGeometry(1, 1)
-  const ecranMac = mac.getObjectByName('Screen'), capot = mac.getObjectByName('LidPivot')
-  ecranMac.material = new MeshBasicMaterial({ map: texMac, toneMapped: false })
-  mac.position.set(haut ? 0 : -8, 1.1, haut ? -3.5 : -3.5)
-  mac.rotation.y = haut ? .175 : .244
-  const tel = new Group(), face = new Mesh(carre, new MeshBasicMaterial({ map: tex, toneMapped: false, alphaTest: .5, alphaToCoverage: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }))
-  iphone.scale.setScalar(3.72)
-  iphone.traverse((o) => /cadre|corps|dos/.test(o.material?.name) && o.material.color.multiplyScalar(.8))
-  face.scale.set(6.645, 14.505, 1)
-  face.position.z = .48
-  const corps = new Group(); corps.add(iphone, face); corps.position.y = 7.55; corps.rotation.x = -.122
-  tel.add(corps)
-  const angle = -.28
-  tel.position.set(haut ? 10.2 : 16.2, 0, haut ? 13.5 : 10)
-  const tOmbre = new Texture(imOmbre); tOmbre.needsUpdate = true
-  const ombre = new Mesh(carre, new MeshBasicMaterial({ map: tOmbre, toneMapped: false, ...calque(SrcAlphaFactor) }))
-  ombre.rotation.x = -Math.PI / 2
-  ombre.scale.set(80, 80, 1)
-  ombre.position.set(haut ? 2 : 4, 0, 0)
-  ombre.renderOrder = -5
-  groupe.add(mac, tel, ombre)
-  if (!haut) { // un second téléphone, de dos
-    const dos = new Group(), c = iphone.clone()
-    c.rotation.x = .087; c.position.y = 7.55
-    dos.add(c); dos.position.set(23, 0, 3.5); dos.rotation.y = 2.72
-    groupe.add(dos)
-  }
+  const [cv, tex, g] = toile(L * 2, H * 2), [cvMac, texMac, gMac] = toile(ML, MH), vues = []
+  const u = Object.fromEntries(Object.entries({ uA: fin, uB: fin, uFin: fin, uMasque: masque, uMac: texMac, uTel: tex, uMel: 0, uNet: 0, uAllume: 0, uVersMac: new Matrix3(), uMacA: new Matrix3(), uMacB: new Matrix3(), uDansA: new Matrix3(), uDansB: new Matrix3(), uVersTel: versEcran(tel) }).map(([n, value]) => [n, { value }]))
+  const plan = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: APPAREILS, depthTest: false, ...calque, uniforms: u }))
+  plan.frustumCulled = false
+  plan.renderOrder = -5
   g.scale(2, 2)
   let dernier = '', dernierMac = ''
   /* Boîte de réception d'Orvanes sur le Mac */
@@ -298,7 +274,18 @@ function duo(mac, iphone, imOmbre, haut) {
     const c = gMac
     const b = (x, y, l, h, r, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, l, h, r); c.fill() }
     const e = (t, x, y, taille, poids = 400, col = '#1d1d1f', a = 'left') => { c.font = `${poids} ${taille}px "Inter Tight Variable", Arial, sans-serif`; c.fillStyle = col; c.textAlign = a; c.fillText(t, x, y) }
-    b(0, 0, ML, MH, 0, '#000')
+    const lueur = (x, y, ray, col) => { const d = c.createRadialGradient(x, y, 0, x, y, ray); d.addColorStop(0, col); d.addColorStop(1, col + '00'); b(0, 0, ML, MH, 0, d) }
+    c.save(); c.clearRect(0, 0, ML, MH); c.beginPath(); c.roundRect(0, 0, ML, MH, [20, 20, 2, 2]); c.clip()
+    b(0, 0, ML, MH, 0, '#2b3350'); lueur(200, 1000, 900, '#a4485a'); lueur(1350, 80, 850, '#6f8fd0'); lueur(1300, 1050, 700, '#e0936a')
+    b(0, 0, ML, 37, 0, '#00000030')
+    e('Mail', 34, 24, 15, 700, '#fff')
+    ;['Fichier', 'Édition', 'Présentation', 'Boîte', 'Message', 'Fenêtre', 'Aide'].reduce((x, mot) => { e(mot, x, 24, 15, 500, '#fff'); return x + c.measureText(mot).width + 21 }, 84)
+    e('Lun. 9:41', ML - 28, 24, 15, 500, '#fff', 'right')
+    c.strokeStyle = '#ffffffa0'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(ML - 134, 12, 25, 13, 4); c.stroke(); b(ML - 132, 14, 21, 9, 2.5, '#fff'); b(ML - 107.5, 16, 2, 5, 1, '#ffffffa0')
+    c.strokeStyle = '#fff'; c.lineWidth = 2.2; for (const ray of [5, 10]) { c.beginPath(); c.arc(ML - 156, 24, ray, -Math.PI * .75, -Math.PI * .25); c.stroke() } b(ML - 158, 21.5, 4, 4, 2, '#fff')
+    b(ML / 2 - 92, -10, 184, 42, 9, '#000')
+    c.shadowColor = '#0008'; c.shadowBlur = 50 * c.getTransform().a; c.shadowOffsetY = 18 * c.getTransform().a; b(56, 64, 1400, 872, 12, '#fff'); c.shadowColor = 'transparent'
+    c.beginPath(); c.roundRect(56, 64, 1400, 872, 12); c.clip(); c.translate(56, 29.7); c.scale(1400 / ML, 1400 / ML)
     b(0, 37, ML, MH - 37, 0, '#fff')
     b(0, 37, 260, MH - 37, 0, '#ececf0'); b(260, 37, 420, MH - 37, 0, '#f8f8fa'); b(260, 37, 1, MH, 0, '#dcdce1'); b(680, 37, 1, MH, 0, '#dcdce1')
     ;['#ff5f57', '#febc2e', '#28c840'].forEach((x, i) => b(22 + i * 24, 60, 14, 14, 7, x))
@@ -321,6 +308,7 @@ function duo(mac, iphone, imOmbre, haut) {
     e('Orvanes', 748, 426, 18, 600); e(envoye > .5 ? 'Envoyé' : 'Réponse', 1446, 426, 16, 500, envoye > .5 ? '#1f8a3b' : '#8a8a8e', 'right')
     ;['Bonjour,', 'On peut regarder ça à distance.', 'Ouvrez « Assistance rapide » dans Windows, on vous donne le code.', 'Vous voyez tout ce qu’on fait. Sinon, on passe chez vous.', '', 'Orvanes'].slice(0, Math.ceil(tape * 6)).forEach((x, i) => e(x, 748, 472 + i * 36, 21))
     c.restore()
+    c.restore()
     texMac.needsUpdate = true
   }
   const police = (t, w = 400) => { g.font = `${w} ${t}px "Inter Tight Variable", Arial, sans-serif` }
@@ -336,7 +324,7 @@ function duo(mac, iphone, imOmbre, haut) {
     g.fillStyle = '#000'; g.beginPath(); g.arc(340, 38, 1.7, 0, 7); g.fill()
     g.strokeStyle = '#0006'; g.lineWidth = 1; g.beginPath(); g.roundRect(355.5, 28.5, 24, 12, 3.8); g.stroke()
     boite(357.5, 30.5, 20, 8, 2.2, '#000'); boite(381, 32.5, 1.4, 4, .7, '#0006')
-    boite(149, 14, 104, 33, 16.5, '#000')
+    boite(153, 14, 96, 34, 17, '#000')
   }
   const clavier = () => {
     boite(0, 584, L, 290, 0, '#d1d3d9')
@@ -349,7 +337,16 @@ function duo(mac, iphone, imOmbre, haut) {
     touche('123', 6, 759, 92, '#abafb8'); touche('espace', 104, 759, 194); touche('retour', 304, 759, 92, '#abafb8')
   }
   return {
-    groupe, capot, iphone: tel, angle, ombre,
+    plan, haut, vues, format: fin.image.width / fin.image.height,
+    // `x` : position du capot, en images.
+    image(x) {
+      const i = Math.min(vues.length - 1, Math.floor(x)), j = Math.min(vues.length - 1, i + 1), f = x - i
+      u.uA.value = vues[i]; u.uB.value = vues[j]; u.uMel.value = f; u.uNet.value = part(x, vues.length - 1.4, vues.length - 1)
+      const A = versImage(mac[i]), B = versImage(mac[j])
+      u.uMacA.value.copy(A); u.uMacB.value.copy(B); u.uDansA.value.copy(A.invert()); u.uDansB.value.copy(B.invert())
+      u.uVersMac.value.copy(versEcran(mac[i].map(([a, b], k) => [mix(a, mac[j][k][0], f), mix(b, mac[j][k][1], f)])))
+      u.uAllume.value = part(x, 0, 1.5)
+    },
     // Les écrans sont dessinés à la taille exacte où ils s'affichent : réduits ou agrandis, leur texte baverait.
     definition(k) {
       const caler = (c, t, ctx, l, h, taille) => {
@@ -360,8 +357,8 @@ function duo(mac, iphone, imOmbre, haut) {
         t.dispose()
         dernier = dernierMac = ''
       }
-      caler(cv, tex, g, L, H, 14.5 * k)
-      caler(cvMac, texMac, gMac, ML, MH, 22.2 * k)
+      caler(cv, tex, g, L, H, .5 * k)
+      caler(cvMac, texMac, gMac, ML, MH, .56 * k)
     },
     ecran(temps) {
       const cycle = (temps % 8) / 8, lettres = Math.floor(borne(cycle / .5) * total), parti = cycle > .58, reponse = Math.round(doux(part(cycle, .66, .7)) * 12) / 12
