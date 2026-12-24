@@ -1,0 +1,4 @@
+---
+const { lignes } = Astro.props
+---
+<ul class="prix">{lignes.map(([quoi, prix]) => <li>{quoi}<b>{prix}</b></li>)}</ul>

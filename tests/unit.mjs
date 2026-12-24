@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { N, pose, mesures } from '../src/js/poses.js'
-import { offres } from '../src/contenu.js'
+import { offres, echanges, entreprises } from '../src/contenu.js'
 import { etape, milieu, part, S } from '../src/js/temps.js'
 
 let echecs = 0
@@ -39,12 +39,14 @@ t('le milieu de chaque étape tombe bien dans cette étape', () => {
 
 t('chaque service a un prix sur chaque ligne, et son prix d’entrée existe', () => {
   for (const [type, services] of Object.entries(offres)) for (const s of services) {
-    assert(s.tarifs.length && s.quand && s.fait, s.nom)
+    assert(s.tarifs.length && s.quand && s.fait && (s.groupe || s.fort), s.nom)
     for (const [quoi, prix] of s.tarifs) assert.match(prix, /^(dès )?\d+\u00a0€/, `${type}, ${s.nom}, ${quoi}`)
     assert(s.tarifs.some(([, prix]) => prix.replace('dès ', '').startsWith(s.des)), `${type}, ${s.nom} : ${s.des}`)
     const montants = s.tarifs.map(([, prix]) => parseInt(prix.replace('dès ', '')))
     assert.equal(parseInt(s.des), Math.min(...montants), `${type}, ${s.nom}`)
   }
 })
+
+t('chaque exemple de mail renvoie à un service qui existe', () => { for (const e of echanges) assert(entreprises.some((s) => s.nom === e.service), e.service) })
 
 process.exit(echecs ? 1 : 0)

@@ -77,6 +77,9 @@ await Promise.all([
     await page.locator('[data-choix=offres] button').nth(1).evaluate((b) => b.click())
     assert.equal(await page.locator('.tarifs:not([hidden]) h3').first().innerText(), 'Forfait maintenance')
     for (const s of await page.locator('.tarif').all()) assert.match(await s.textContent(), /€/)
+    const reseau = page.locator('.tarif', { has: page.getByText('Réseau', { exact: true }) })
+    await reseau.locator('summary').evaluate((b) => b.click())
+    assert(await reseau.getByText('VLAN', { exact: false }).first().isVisible())
   }),
   t('mouvement réduit : tout se lit sans animation ni scène', async () => {
     const { page, erreurs } = await ouvrir(nav, url, bureau, { gl: false, reducedMotion: 'reduce' })

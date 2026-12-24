@@ -3,6 +3,7 @@ import '../styles/accueil.css'
 import Base from '../layouts/Base.astro'
 import Lettres from '../components/Lettres.astro'
 import Bouton from '../components/Bouton.astro'
+import Prix from '../components/Prix.astro'
 import Choix from '../components/Choix.astro'
 import Marque from '../components/Marque.astro'
 import { RYTHME, SCENES } from '../js/temps.js'
@@ -92,7 +93,7 @@ const deux = (n) => String(n).padStart(2, '0')
               <ol class="fil__corps">{echanges.map((e) => <li><p class="fil__dit">{e.dit}</p><div class="fil__outil"><img src={`/affiches/${e.affiche}.webp`} alt="" width="44" height="44" loading="lazy" /><span>{e.outil}</span><span>{e.detail}</span></div><p class="fil__rep">{e.repond}</p></li>)}</ol>
               <div class="fil__saisie" aria-hidden="true"><span></span><i></i><em>Écrire un mail…</em><b>↵</b></div>
             </div>
-            <div class="parc">{echanges.map((e) => <div><img src={`/affiches/${e.affiche}.webp`} alt="" width="750" height="1000" loading="lazy" /><div><h3>{entreprises[e.service].nom}</h3><p>{entreprises[e.service].detail} <b>Dès {entreprises[e.service].des}</b></p><ul>{e.taches.map((t) => <li>{t}</li>)}</ul></div></div>)}</div>
+            <div class="parc">{echanges.map((e) => { const s = entreprises.find((x) => x.nom === e.service); return <div><img src={`/affiches/${e.affiche}.webp`} alt="" width="750" height="1000" loading="lazy" /><div><h3>{s.nom}</h3><p>{s.detail} <b>Dès {s.des}</b></p><ul>{e.taches.map((t) => <li>{t}</li>)}</ul></div></div> })}</div>
             <ul class="pro__services">{entreprises.map((s) => <li><b>{s.nom}</b> : {s.detail} Dès {s.des}.</li>)}</ul>
           </div>
         </section>
@@ -130,15 +131,23 @@ const deux = (n) => String(n).padStart(2, '0')
       <p class="offres__intro" data-vue data-texte>On vous annonce le prix ou la durée avant de commencer. Vous dites oui, on s’y met.</p>
       <Choix nom="offres" label="Type de client" options={Object.keys(offres)} />
       {Object.entries(offres).map(([type, services], i) => (
-        <ul class="tarifs" hidden={i > 0} aria-label={type}>
-          {services.map((s) => (
-            <li class:list={['tarif', s.fort && 'tarif--fort']}>
-              <div><h3>{s.nom}</h3><p>{s.detail}</p><a class="souligne" href={mailto(`${s.nom} (${type.toLowerCase()})`)}>{s.action}</a></div>
-              <dl><div><dt>Quand nous écrire</dt><dd>{s.quand}</dd></div><div><dt>Ce qu’on fait</dt><dd>{s.fait}</dd></div></dl>
-              <ul>{s.tarifs.map(([quoi, prix]) => <li>{quoi}<b>{prix}</b></li>)}</ul>
-            </li>
+        <div class="tarifs" role="group" hidden={i > 0} aria-label={type}>
+          {services.filter((s) => s.fort).map((s) => <div class="phare"><div><h3>{s.nom}</h3><p>{s.fait}</p><a class="souligne" href={mailto(s.nom)}>{s.action}</a></div><Prix lignes={s.tarifs} /></div>)}
+          {[...new Set(services.filter((s) => s.groupe).map((s) => s.groupe))].map((g) => (
+            <section class="famille">
+              <h3>{g}</h3>
+              <div>{services.filter((s) => s.groupe === g).map((s) => (
+                <details class="tarif" name={`tarifs-${i}`}>
+                  <summary><h4>{s.nom}</h4><span class="tarif__quoi">{s.detail}</span><b>{s.tarifs.length > 1 || s.tarifs[0][1].startsWith('dès') ? 'dès ' : ''}{s.des}</b><i aria-hidden="true"></i></summary>
+                  <div class="tarif__plus">
+                    <dl><dt>Quand nous écrire</dt><dd>{s.quand}</dd><dt>Ce qu’on fait</dt><dd>{s.fait}</dd></dl>
+                    <div><Prix lignes={s.tarifs} /><a class="souligne" href={mailto(`${s.nom} (${type.toLowerCase()})`)}>{s.action}</a></div>
+                  </div>
+                </details>
+              ))}</div>
+            </section>
           ))}
-        </ul>
+        </div>
       ))}
       <noscript><style is:inline>.tarifs[hidden] { display: block }</style></noscript>
       <p class="offres__zone">{zone}</p>
