@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
-import { N, pose, mesures } from '../src/js/poses.js'
+import { N, colonne, pose, mesures } from '../src/js/poses.js'
 import { chromium } from 'playwright'
 import { ouvrir } from './navigateur.mjs'
 import { milieu, S } from '../src/js/temps.js'
@@ -58,13 +58,16 @@ await Promise.all([
     for (const [width, height] of [[390, 664], [375, 553], [390, 844], [820, 1180], [1366, 625], [1536, 730]]) {
       const { page } = await ouvrir(nav, url, { width, height }, sansScene), m = mesures(width, height), oeil = height * 1.75
       // Cadre à l'écran de toutes les photos à l'instant p, comparé aux textes visibles.
-      for (const [p, textes] of [[0, '.hero__titre .mot, .hero__textes p'], [9.2, null], [10.2, null], [11.4, null], [12.4, null], [13.7, null], [14.9, null], [16.2, null]]) {
+      for (const [p, textes] of [[0, '.hero__titre .mot, .hero__textes p'], [9.2, null], [10.2, null], [11.4, null], [12.4, null], [13.7, null], [14.9, null], [16.2, null], [51.05, '.machines__mots .mot, .machines__mots p']]) {
         await page.evaluate((p) => window.__aller(p), p); await pret(page, 700)
+        const c = await page.evaluate(() => { const r = document.querySelector('.machines__formes').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } }), cadre = { x: c.x - width / 2, y: height / 2 - c.y }
         const zones = await page.evaluate((s) => [...document.querySelectorAll(s ?? '.services__detail, .services li button')].flatMap((e) => { const r = document.createRange(); r.selectNodeContents(e); const haut = e.closest('.services__liste')?.getBoundingClientRect().top ?? 0; return [...r.getClientRects()].filter((b) => b.top >= haut - 4).map((b) => [b.left, b.top, b.right, b.bottom]) }).filter((b) => b[3] > b[1] && b[1] < innerHeight), textes)
         for (let i = 0; i < N; i++) {
-          const q = pose(i, p, 3, m); if (!q || q[8] < .05) continue
+          const q = pose(i, p, 3, m, { cadre }); if (!q || q[8] < .05) continue
           const k = oeil / (oeil - q[2]), x = width / 2 + q[0] * k, y = height / 2 - q[1] * k, r = q[6] * k * .45 // disque inscrit dans la photo
-          const touche = zones.find(([a, b, c, d]) => x + r > a && x - r < c && y + r > b && y - r < d)
+          const [x0, y0, x1, y1] = p > 8.15 && p < 16.95 ? colonne(m) : [0, 0, width, height] // la scène coupe les photos des services au bord de leur colonne
+          const [g, h, dr, ba] = [Math.max(x - r, x0), Math.max(y - r, y0), Math.min(x + r, x1), Math.min(y + r, y1)]
+          const touche = g < dr && h < ba ? zones.find(([a, b, c, d]) => dr > a && g < c && ba > b && h < d) : null
           assert(!touche, `${width}×${height}, position ${p} : photo ${i} (${Math.round(x)}, ${Math.round(y)}) sur le texte ${touche?.map(Math.round)}`)
         }
       }

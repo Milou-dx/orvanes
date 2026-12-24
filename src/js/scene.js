@@ -1,6 +1,6 @@
 import { WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, Vector4, Matrix3, CanvasTexture, Texture, DoubleSide, RepeatWrapping, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, NoColorSpace } from 'three'
 import coins from './coins.json'
-import { N, AFFICHES, pose, mesures } from './poses.js'
+import { N, AFFICHES, colonne, pose, mesures, ranger } from './poses.js'
 import { RYTHME, SCENES, part, doux, mix, borne } from './temps.js'
 import { societe, wifi, machines } from '../contenu.js'
 
@@ -28,9 +28,14 @@ void main(){ vec4 s = vec4(0.);
 
 const PLEIN = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy * 2., .999, 1.); }`
 // Mur d'affiches en plein écran : la déformation, les franges et la traînée disent la qualité du signal.
-const ONDE = `precision highp float; uniform sampler2D uAtlas; uniform vec3 uEffet; uniform vec2 uEcran; uniform float uTemps, uAlpha; varying vec2 vUv; ${COUPE}
+const ONDE = `precision highp float; uniform sampler2D uAtlas; uniform vec3 uEffet; uniform vec2 uEcran; uniform float uTemps, uAlpha; uniform vec2 uEclat; varying vec2 vUv; ${COUPE}
 vec2 lieu(vec2 u, float k){ vec2 q = u - .5; q.x *= uEcran.x / uEcran.y; float r = dot(q, q); q *= 1. - uEffet.x * .75 * r + k; q.x += sin(q.y * 9. + uTemps * 1.3) * uEffet.x * .025; return vec2(q.x / .75, q.y) * .5 + vec2(.5 + uTemps * .012, .5); }
-void main(){ vec3 c = vec3(0.); vec3 p = vec3(0.); float bord = length(vUv - .5);
+// Éclat de prisme : les photos étirées en rayons depuis le centre, entre deux cercles opaques (uEclat : extérieur, intérieur).
+void eclat(){ vec2 q = (vUv - .5) * vec2(uEcran.x / uEcran.y, 1.); float r = length(q), w = fwidth(r); vec2 n = q / max(r, 1e-4); vec3 c = vec3(0.), p = vec3(0.);
+  for (int i = 0; i < 8; i++) { float t = (float(i) + grain()) / 8.; vec3 m = vec3(smoothstep(.8, 0., t), 1. - abs(t - .5) * 1.7, smoothstep(.2, 1., t)); c += texture2D(uAtlas, n * (.3 + (t - .5) * .1 + r * .07) + .5 + uTemps * .012).rgb * m; p += m; }
+  c = pow(c / p, vec3(.8)) * 1.35; float s = r * (1. + .55 * dot(c, vec3(.33))), a = smoothstep(uEclat.x + w, uEclat.x - w, s) * smoothstep(uEclat.y - w, uEclat.y + w, s); // bords effilés selon les rayons
+  if (a < .004) discard; gl_FragColor = vec4(min(c, 1.) * a, a); }
+void main(){ if (uEclat.x > 0.) { eclat(); return; } vec3 c = vec3(0.); vec3 p = vec3(0.); float bord = length(vUv - .5);
   if (uEffet.y + uEffet.z < .02) { c = texture2D(uAtlas, lieu(vUv, 0.)).rgb; p = vec3(1.); }
   else for (int i = 0; i < 8; i++) { float t = (float(i) + grain()) / 8.; vec3 w = vec3(smoothstep(.8, 0., t), 1. - abs(t - .5) * 1.7, smoothstep(.2, 1., t)); float k = (t - .5) * bord * (uEffet.y * .3 + uEffet.z * .1); c += texture2D(uAtlas, lieu(vUv, k)).rgb * w; p += w; }
   float a = uAlpha * coupe(); gl_FragColor = vec4(c / p * mix(.4, .92, min(1., smoothstep(.0, .3, vUv.y) * smoothstep(1.05, .68, vUv.y) + smoothstep(.45, .8, vUv.x))), 1.) * a; }`
@@ -79,13 +84,14 @@ export async function creer(canvas, progres, abandonner) {
   tAtlas.colorSpace = NoColorSpace
   tAtlas.wrapS = tAtlas.wrapT = RepeatWrapping
   const coupeOnde = new Vector4(), rayonOnde = { value: 0 }
-  const onde = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ vertexShader: PLEIN, fragmentShader: ONDE, depthTest: false, ...melangeur, uniforms: { uAtlas: { value: tAtlas }, uEffet: { value: { x: 1, y: 0, z: 0 } }, uEcran: { value: new Vector2() }, uTemps: { value: 0 }, uAlpha: { value: 1 }, uCoupe: { value: coupeOnde }, uRayon: rayonOnde, uDpr: commun.uDpr } }))
+  const onde = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ vertexShader: PLEIN, fragmentShader: ONDE, depthTest: false, ...melangeur, uniforms: { uAtlas: { value: tAtlas }, uEffet: { value: { x: 1, y: 0, z: 0 } }, uEcran: { value: new Vector2() }, uTemps: { value: 0 }, uEclat: { value: new Vector2() }, uAlpha: { value: 1 }, uCoupe: { value: coupeOnde }, uRayon: rayonOnde, uDpr: commun.uDpr } }))
   onde.frustumCulled = false
   onde.visible = false
   scene.add(onde)
 
   /* Fond noir du cadre « site » */
-  const fond = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ vertexShader: PLEIN, fragmentShader: `precision highp float; uniform float uAlpha; ${COUPE} void main(){ gl_FragColor = vec4(0., 0., 0., 1.) * uAlpha * coupe(); }`, depthTest: false, ...melangeur, uniforms: { ...commun, uAlpha: { value: 1 } } }))
+  const coupeFond = new Vector4(), rayonFond = { value: 0 }
+  const fond = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ vertexShader: PLEIN, fragmentShader: `precision highp float; uniform float uAlpha; ${COUPE} void main(){ gl_FragColor = vec4(0., 0., 0., 1.) * uAlpha * coupe(); }`, depthTest: false, ...melangeur, uniforms: { ...commun, uCoupe: { value: coupeFond }, uRayon: rayonFond, uAlpha: { value: 1 } } }))
   fond.frustumCulled = false
   fond.renderOrder = -1
   scene.add(fond)
@@ -132,7 +138,8 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
   // Hauteur de l'image du Mac et de l'iPhone, pour qu'ils tiennent sous le titre.
   const hauteur = () => (tel.haut ? Math.min(m.vw * CADRE_HAUT, (m.vh - (m.etroit ? 16.3 : 21.5) * m.rem) / .85) : Math.min((m.vw * 1.04 * 9) / 16, (m.vh * .86 - 13.2 * m.rem) / .83))
 
-  let m = mesures(innerWidth, innerHeight), ratio = RATIOS[0]
+  let m = mesures(innerWidth, innerHeight), ratio = RATIOS[0], avant = NaN
+  const ordre = cartes.map((_, i) => i)
   const effet = onde.material.uniforms.uEffet.value
 
   return {
@@ -148,7 +155,7 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
       camera.fov = (2 * Math.atan(vh / 2 / d) * 180) / Math.PI
       camera.updateProjectionMatrix()
     },
-    dessiner({ p, temps: reel, dt, wifi: w, machines: iMachine, cadreMachine, panneau, fin }) {
+    dessiner({ p, temps: reel, dt, wifi: w, machines: iMachine, cadreMachine, panneau: photo, parc, montage, fin }) {
       const temps = reel * .62 // vitesse des mouvements continus
       const { vw, vh } = m, suivre = (v) => 1 - Math.exp(-v * dt)
       // Machine trop juste : on baisse la définition de la 3D plutôt que la fluidité.
@@ -167,6 +174,9 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
       let cadre = null
       const auMur = doux(part(p, 2.9, 3.45)) // fini avant que le texte paraisse à droite
       if (auMur > 0 && p < 6.8) m.moyen ? (c.y = mix(0, Math.max(vh * .48, (m.etroit ? 19.6 : 21.3) * m.rem), auMur)) : (c.z = mix(vw, 44.375 * m.rem, auMur))
+      // Les photos des services restent dans leur colonne, à côté de la liste.
+      const range = doux(part(p, 7.85, 8.15)) * (1 - doux(part(p, 16.95, 17.2)))
+      if (range) { const [x0, , , y1] = colonne(m); c.x = x0 * range; c.y = (vh - y1) * range }
       fond.visible = false
       if (p > 47.6 && p < 51.6 && cadreMachine) {
         ratio += (RATIOS[iMachine] - ratio) * suivre(6)
@@ -174,18 +184,21 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
         let h = cadreMachine.height * Math.min(1, .86 / Math.sqrt(ratio)), l = h * ratio
         if (l > cadreMachine.width) { l = cadreMachine.width; h = l / ratio }
         const k = doux(part(p, 47.8, 48.3)) * (1 - doux(part(p, 51.2, 51.5)))
-        h *= k // le cadre s'ouvre comme un volet, sans transparence
-        c.set(x - l / 2, y - h / 2, x + l / 2, y + h / 2)
-        commun.uRayon.value = Math.min(1.25 * m.rem, h / 2)
+        l *= k // le cadre pivote comme une carte qu'on retourne, sans transparence
+        coupeFond.set(x - l / 2, y - h / 2, x + l / 2, y + h / 2)
+        rayonFond.value = Math.min(1.25 * m.rem, l / 2)
+        if (p < 50.95) { c.copy(coupeFond); commun.uRayon.value = rayonFond.value } // à la fin, la couronne sort du cadre
         cadre = { x: x - vw / 2, y: y - vh / 2 }
         fond.visible = k > .01
       }
 
       const cartesVisibles = p < 22 || fond.visible || fin != null
+      const poses = cartesVisibles ? cartes.map((_, i) => pose(i, p, temps, m, { cadre, montage, fin }) || null) : []
+      if (cartesVisibles) ranger(ordre, poses, vh, !(Math.abs(p - avant) < .5)).forEach((i, r) => { cartes[i].renderOrder = 1 + r / N })
+      avant = cartesVisibles ? p : NaN
       cartes.forEach((carte, i) => {
         carte.visible = false
-        if (!cartesVisibles) return
-        const q = pose(i, p, temps, m, { cadre, fin })
+        const q = poses[i]
         const a = q ? q[8] : 0
         if (a < .01) return
         carte.visible = true
@@ -196,21 +209,23 @@ void main(){ vec2 q = vUv - vec2(.52, .74); float halo = exp(-dot(q * vec2(1.5, 
         u.uCourbe.value = q[7]; u.uAlpha.value = a; u.uFlou.value = q[9]
       })
 
-      onde.visible = p > 30.35 && p < 35.4
-      if (onde.visible) {
+      const eclat = onde.material.uniforms.uEclat.value, rayon = Math.hypot(vw / vh, 1) * .9
+      eclat.set(p > 43.25 && p < 44.2 ? Math.max(.001, doux(part(p, 43.25, 43.6)) * rayon) : 0, doux(part(p, 43.65, 44.2)) * rayon)
+      onde.visible = (p > 30.35 && p < 36.15) || eclat.x > 0
+      if (eclat.x > 0) onde.material.uniforms.uTemps.value = temps
+      else if (onde.visible) {
         const [, , a, b, d] = wifi[w]
         const s = suivre(3); effet.x += (a - effet.x) * s; effet.y += (b - effet.y) * s; effet.z += (d - effet.z) * s
-        const k = doux(part(p, 30.65, 31.15)) // part exactement de la photo du montage, encore posée dessus
+        const sort = part(p, 34.85, 35.4), k = doux(part(p, 30.65, 31.15)) * (1 - doux(sort)), panneau = sort && parc ? parc : photo // part exactement de la photo du montage, encore posée dessus
         coupeOnde.set(mix(panneau.left, 0, k), mix(vh - panneau.bottom, 0, k), mix(panneau.right, vw, k), mix(vh - panneau.top, vh, k))
         rayonOnde.value = mix(1.25 * m.rem, 0, k)
         onde.material.uniforms.uTemps.value = temps
-        onde.material.uniforms.uAlpha.value = 1 - part(p, 34.85, 35.25)
       }
 
       if (tel) tel.plan.visible = decor.visible = gros
       if (gros) {
         const entre = doux(part(p, 43.4, 44.8)), sort = doux(part(p, 47.2, 47.8))
-        decor.material.uniforms.uAlpha.value = doux(part(p, 43.4, 44.1)) * (1 - sort)
+        decor.material.uniforms.uAlpha.value = p < 43.62 ? 0 : 1 - sort // apparaît derrière l'éclat, qui couvre alors tout l'écran
         const h = hauteur() * mix(.94, 1 + .035 * part(p, 45.2, 47.2), entre)
         tel.plan.scale.set(h * tel.format, h, 1)
         tel.plan.position.set(0, mix(-vh * .8, tel.haut ? (m.etroit ? -.75 : -1.9) * m.rem - h * .02 : -vh * .47 + h * .435, entre) + sort * vh * 1.1, 0)

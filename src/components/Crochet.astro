@@ -1,0 +1,5 @@
+---
+// Mot entre parenthèses qui défile en boucle, comme dans les titres de la référence.
+const { mot } = Astro.props
+---
+<span class="crochet"><span class="sr">{mot}</span><span class="l" aria-hidden="true">(<span class="defile"><i>{mot}</i><b><i>{mot}</i><i>{mot}</i></b></span>)</span></span>

@@ -10,6 +10,14 @@
 .hero__titre { width: 100%; display: flex; justify-content: space-between; font-weight: 500; font-size: var(--h1); line-height: .9; padding: 0 .1875rem 0 .125rem }
 .hero__titre > span:first-child { width: 4.6em }
 .hero__titre > span:last-child { width: 4.9em; text-align: right }
+/* Mot qui défile entre parenthèses */
+.crochet { white-space: nowrap }
+.defile { display: inline-block; position: relative; overflow-x: clip }
+.defile > i { visibility: hidden }
+.defile i { font-style: normal }
+.defile b { position: absolute; top: 0; left: 0; display: flex; font-weight: inherit; animation: defile 4.6s linear infinite }
+.defile b i { padding-right: .25em }
+@keyframes defile { to { transform: translateX(-50%) } }
 .hero__textes { --pas: 13.875rem; display: flex; flex-direction: column; gap: .75rem }
 .hero__textes p { max-width: 17.375rem }
 .hero__textes p:nth-child(2) { margin-left: var(--pas) }

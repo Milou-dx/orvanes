@@ -2,6 +2,7 @@
 import '../styles/accueil.css'
 import Base from '../layouts/Base.astro'
 import Lettres from '../components/Lettres.astro'
+import Crochet from '../components/Crochet.astro'
 import Bouton from '../components/Bouton.astro'
 import Fiche from '../components/Fiche.astro'
 import Choix from '../components/Choix.astro'
@@ -27,7 +28,7 @@ const deux = (n) => String(n).padStart(2, '0')
       <div class="recit__plateau">
         <canvas class="scene" aria-hidden="true"></canvas>
         <section class="hero" data-scene={h.hero}>
-          <h1 class="hero__titre"><span data-titre><Lettres texte="Votre PC rame" /></span><span data-titre><Lettres texte="On le fait (repartir)" /></span></h1>
+          <h1 class="hero__titre"><span data-titre><Lettres texte="Votre PC rame" /></span><span data-titre><Lettres texte="On le fait" /> <Crochet mot="repartir" /></span></h1>
           <div class="hero__textes">
             <p data-texte>On dépanne et on monte des PC autour de Merlimont.</p>
             <p data-texte>Écrivez-nous ce qui ne va pas, on vous répond avec un prix.</p>
@@ -140,7 +141,7 @@ const deux = (n) => String(n).padStart(2, '0')
     </section>
 
     <section class="fin" id="contact">
-      <h2 class="grand" data-vue data-titre><Lettres texte="Dites-nous" /><br /><Lettres texte="ce qui (coince)" /></h2>
+      <h2 class="grand" data-vue data-titre><Lettres texte="Dites-nous" /><br /><Lettres texte="ce qui" /> <Crochet mot="coince" /></h2>
       <p data-vue data-texte>Donnez le modèle du PC si vous l’avez, ce qui se passe, et votre ville. On vous répond avec un prix.</p>
       <div class="fin__actions"><Bouton grand texte="Demander un devis" href={mailto('Demande de devis')} /><Bouton grand clair texte="Voir les tarifs" href="#offres" /></div>
     </section>
